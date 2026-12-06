@@ -1,42 +1,9 @@
 /* ==========================================================================
    css/sections/recondition-and-filters.css
-   Recondition view-only sections, filter tab rows, custom dropdowns
+   Filter tab rows, custom dropdowns
    Bajaj Admin Panel — stylesheet order is defined in index.html (cascade matters).
    ========================================================================== */
 
-/* ── Recondition ID: view-only sections ──────────────────────────────
-   These pages are visible to a Recondition ID for reference, but every
-   control that would change something is removed rather than left to
-   fail on tap. The JS guards (blockIfReconditionOnly / _deleteEntry)
-   still run underneath — this is the visual half of the same rule, not
-   the security boundary on its own. Recondition Stock and Exchange
-   Stock (Mela + Showroom) are deliberately NOT in this list: those
-   they fully control. */
-body.role-recondition #secPrice .kebab-btn,
-body.role-recondition #secPrice .cta-primary,
-body.role-recondition #secPrice button[onclick*="openCategoryModal"],
-body.role-recondition #secFin .kebab-btn,
-body.role-recondition #secFin .cta-primary,
-body.role-recondition #secEvents .kebab-btn,
-body.role-recondition #secEvents .cta-primary,
-body.role-recondition #secStorage .cta-primary,
-body.role-recondition #secStorage button[onclick*="openSystemLimits"],
-body.role-recondition #secStorage #fullBackupBtn,
-body.role-recondition #secStorage #restoreBackupCard,
-body.role-recondition #secTrash button[onclick*="emptyTrash"],
-body.role-recondition #secTrash button[onclick*="permanentlyDelete"],
-body.role-recondition #secDocs .cta-primary,
-body.role-recondition #secDocs button[onclick*="uploadDocument"],
-body.role-recondition #priceBulkImportCard{
-  display: none !important;
-}
-.ex-status-tab:hover{ color:#1F2430; }
-.ex-status-tab.active{ background:#fff; color:#0FA4AF; box-shadow:0 1px 3px rgba(15,23,42,.1); }
-.ex-status-tab.active .pill-count{ background:#0FA4AF; color:#fff; }
-.ex-sendto-tab{ color:#7C8494; display:inline-flex; align-items:center; gap:5px; }
-.ex-sendto-tab:hover{ color:#1F2430; }
-.ex-sendto-tab.active{ background:#fff; color:#B45309; box-shadow:0 1px 3px rgba(15,23,42,.1); }
-.ex-sendto-tab.active .pill-count{ background:#964734; color:#fff; }
 /* Filter tab rows scroll horizontally on narrow screens instead of
    wrapping — a tab dropping to its own second line looked broken, and a
    sideways swipe is a more natural mobile gesture than a wrapped grid. */

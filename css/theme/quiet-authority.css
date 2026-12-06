@@ -1,0 +1,248 @@
+/* ==========================================================================
+   css/theme/quiet-authority.css
+   UI/UX refinement layer — "Quiet authority" (banking back-office look).
+   Loaded LAST (after css/tailwind.css). Pure CSS: no JS, IDs, classes or
+   Firebase logic are touched. Delete this one <link> to revert everything.
+   Print output is intentionally left alone (all rules are screen-only).
+   ========================================================================== */
+@media screen{
+
+/* ── 1. Tokens: neutral slate surfaces, teal brand kept, gold as accent ── */
+:root{
+  --bg-page:#F5F7FA; --bg-surface:#fff; --bg-surface-2:#F1F4F8; --bg-surface-3:#E6EBF1;
+  --border:#E3E8EE; --border-soft:#EDF0F4; --border-strong:#C9D2DC;
+  --text-primary:#0F1B2D; --text-secondary:#2B3A4D; --text-tertiary:#475569; --text-muted:#64748B; --text-faint:#94A3B8;
+  --brand-soft-bg:#E3F4F5; --brand-soft-bg-2:#D3EDEF; --brand-soft-border:#A8DCE0;
+  --gold:#B08D3C; --gold-soft:#F6EFDD;
+  --radius:8px; --radius-lg:10px;
+  --shadow-sm:0 1px 2px rgba(15,27,45,.06);
+  --shadow-md:0 8px 24px rgba(15,27,45,.10), 0 1px 3px rgba(15,27,45,.05);
+  --shadow-lift:0 20px 50px rgba(15,27,45,.18);
+  --focus-ring:0 0 0 3px rgba(15,164,175,.28);
+  --font-ui:'Inter','DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-num:'IBM Plex Mono','JetBrains Mono',ui-monospace,monospace;
+}
+body, body.app-active{ background:var(--bg-page); font-family:var(--font-ui); font-feature-settings:'cv11','ss01'; }
+button, input, select, textarea{ font-family:inherit; }
+
+/* ── 2. Typography: drop the cursive headings, use a calm hierarchy ── */
+.section-title, .font-display{
+  font-family:var(--font-ui) !important; font-weight:700; letter-spacing:-.02em;
+  color:var(--text-primary); line-height:1.15;
+}
+.section-title.text-3xl, #greetingText{ font-size:1.6rem !important; }
+.section-title[class*="clamp"]{ font-size:clamp(1.5rem,2.6vw,2rem) !important; margin-top:2px; }
+.section-title.text-2xl{ font-size:1.125rem !important; }
+.section-title .text-amber-500{ color:var(--gold) !important; }
+.section-label{ font-size:.68rem; letter-spacing:.12em; color:var(--text-muted); }
+.section-label::before{ content:''; display:inline-block; width:14px; height:2px; background:var(--gold); margin-right:8px; vertical-align:middle; }
+/* numbers line up in columns */
+td, th, .sm-stat-value, #invTotalChip, .font-mono, [id$="Count"], [id$="Total"]{ font-variant-numeric:tabular-nums; }
+.font-mono, .sn-input{ font-family:var(--font-num) !important; }
+
+/* ── 3. Contrast: slate-400 text (2.6:1) → readable 4.6:1 ── */
+.text-slate-400{ color:#64748B; }
+.placeholder\:text-slate-400::placeholder, input::placeholder, textarea::placeholder{ color:#94A3B8; }
+.text-slate-300{ color:#94A3B8; }
+
+/* ── 4. Cards: flat, 10px radius, no hover-jumping ── */
+.yng-card-shell, #secDashboard .sm-card, .sm-card, .stat-chip{
+  border-radius:var(--radius-lg) !important; border:1px solid var(--border) !important;
+  background:#fff; box-shadow:var(--shadow-sm) !important;
+}
+.yng-card-shell:hover, .stat-chip:hover{ transform:none !important; box-shadow:var(--shadow-sm) !important; border-color:var(--border-strong) !important; }
+#secDashboard .sm-stat-value{ font-family:var(--font-ui); font-weight:700; font-size:2.25rem; letter-spacing:-.03em; color:var(--text-primary); }
+.top-bar-grad{ background:linear-gradient(90deg,var(--brand-dark),var(--brand)); height:3px; }
+
+/* ── 5. Buttons: solid, calm, 8px radius, tactile press (no shimmer) ── */
+.cta-primary, .cta-secondary, .cta-amber{
+  border-radius:var(--radius); font-weight:600; letter-spacing:0; padding:10px 18px; font-size:.8125rem;
+  box-shadow:var(--shadow-sm); border-width:1px;
+}
+.cta-primary::before, .price-badge::before{ display:none; }
+.cta-primary{ background:var(--brand-dark); border-color:var(--brand-dark); }
+.cta-primary:hover:not(:disabled){ background:#01363B; border-color:#01363B; transform:none; box-shadow:var(--shadow-md); }
+.cta-secondary{ color:var(--brand-dark); border-color:var(--border-strong); background:#fff; }
+.cta-secondary:hover{ background:var(--bg-surface-2); color:var(--brand-dark); transform:none; box-shadow:var(--shadow-sm); }
+.cta-amber{ background:var(--gold); }
+.cta-amber:hover:not(:disabled){ background:#96762F; transform:none; }
+.cta-primary:active:not(:disabled), .cta-secondary:active, .cta-amber:active:not(:disabled){ transform:translateY(1px); }
+.price-badge{ animation:none; box-shadow:none; border-radius:6px; background:var(--brand-dark); }
+
+/* ── 6. Forms: 1px borders, clear focus, comfortable hit-area ── */
+input[type="text"], input[type="number"], input[type="date"], input[type="email"], input[type="password"],
+input[type="search"], input[type="tel"], select, textarea{ border-radius:var(--radius) !important; }
+.border-2.border-slate-200{ border-width:1px !important; border-color:var(--border-strong) !important; background:#fff !important; }
+.border-2.border-slate-200:hover{ border-color:#94A3B8 !important; }
+input:focus, select:focus, textarea:focus{ border-color:var(--brand) !important; box-shadow:var(--focus-ring) !important; }
+label.text-\[10px\]{ font-size:11px !important; letter-spacing:.06em; color:var(--text-tertiary) !important; }
+.lfield{ border-radius:var(--radius); border:1px solid var(--border-strong); background:#fff; height:46px; }
+.lfield:focus{ box-shadow:var(--focus-ring); }
+.login-cta{ border-radius:var(--radius); background:var(--brand-dark); letter-spacing:.02em; text-transform:none; font-size:14.5px; box-shadow:var(--shadow-sm); }
+.login-cta:hover{ background:#01363B; transform:none; }
+
+/* ── 7. Keyboard accessibility: visible focus everywhere ── */
+:focus-visible{ outline:2px solid var(--brand); outline-offset:2px; border-radius:6px; }
+input:focus-visible, select:focus-visible, textarea:focus-visible{ outline:none; }
+
+/* ── 8. Tables: sticky tinted header, quiet rows, clear hover ── */
+table thead th{
+  background:#F7F9FB !important; color:var(--text-muted) !important; font-size:11px !important;
+  font-weight:700 !important; letter-spacing:.06em !important; border-bottom:1px solid var(--border) !important;
+}
+table thead tr{ background:#F7F9FB !important; }
+table tbody td{ border-bottom:1px solid var(--border-soft); }
+tbody tr:hover{ background:#F4F8FA; }
+@media (min-width:641px){
+  .overflow-x-auto{ scrollbar-width:thin; }
+}
+@media (max-width:640px){
+  .responsive-table tbody tr{ border-radius:var(--radius-lg); border-color:var(--border); box-shadow:var(--shadow-sm); }
+}
+
+/* ── 9. Badges: tighter, rectangular-ish ── */
+.badge{ border-radius:6px; font-weight:600; padding:2px 8px; }
+.badge-amber{ background:var(--gold-soft); color:#7A5F22; border-color:#E8D9B0; }
+
+/* ── 10. Shell: sidebar, topbar, nav ── */
+.sidebar{ width:244px; border-right:1px solid var(--border); }
+.sidebar-section-label{ font-size:10.5px; font-weight:700; letter-spacing:.1em; color:var(--text-faint); padding:14px 10px 6px; }
+.sidebar-link{ border-radius:var(--radius); font-weight:500; font-size:13.5px; padding:8px 12px; }
+.sidebar-link:hover{ background:var(--bg-surface-2); }
+.sidebar-link.bg-blue-50{ background:var(--brand-soft-bg) !important; color:var(--brand-dark) !important; font-weight:600; }
+.sidebar-link.bg-blue-50 i{ color:var(--brand) !important; }
+.topbar{ height:60px; background:rgba(255,255,255,.94); border-bottom:1px solid var(--border); }
+.topbar-title .heading{ font-weight:700; font-size:15px; letter-spacing:-.01em; }
+.topbar-search, .topbar-icon-btn, .topbar-menu-btn{ border-radius:var(--radius); }
+.topbar-icon-btn:hover{ transform:none; }
+.topbar-search{ background:var(--bg-surface-2); }
+.topbar-search kbd{ font-family:var(--font-num); }
+.topbar-profile{ border-radius:999px; }
+.profile-menu, .qsheet{ border-radius:var(--radius-lg); box-shadow:var(--shadow-md); }
+.qsheet-item .qicon{ border-radius:10px; box-shadow:none; }
+
+/* ── 11. Modals: calmer backdrop, consistent radius ── */
+.form-modal-overlay, .qsheet-overlay{ background:rgba(15,27,45,.45); backdrop-filter:blur(3px); }
+
+/* ── 12. Layout rhythm on big PC screens ── */
+@media (min-width:1280px){
+  .main-scroll > div{ padding-left:32px; padding-right:32px; }
+}
+
+/* ── 13. Toasts ── */
+#toast{ border-radius:var(--radius-lg); }
+#toastIconWrap{ border-radius:8px; }
+#toast, #toastIconWrap i{ animation-timing-function:ease-out; }
+
+
+/* ══ v2 — Drawer-only navigation (mobile + PC), cards, dropdowns ══ */
+
+/* A. One navigation: the app drawer (sidebar) on phone AND PC. The bottom tab
+      bar, its round + button and the boxed "All sections" sheet were removed. */
+.topbar-icon-btn[aria-label="Create"]{ display:flex !important; background:var(--brand-dark) !important; border-color:var(--brand-dark) !important; color:#fff !important; }
+.topbar-icon-btn[aria-label="Create"]:hover{ background:#01363B !important; }
+.topbar{ gap:10px; padding:0 14px; }
+.topbar-menu-btn{ background:#fff; width:38px; height:38px; }
+@media (max-width:640px){
+  .topbar{ gap:8px; padding:0 12px; }
+  .topbar-icon-btn, .topbar-menu-btn{ width:38px; height:38px; }
+  .topbar > .ml-auto{ gap:8px !important; }
+}
+/* Footer stays visible on phones (it used to be hidden under the old tab bar) */
+.main-scroll > footer{ display:block; }
+
+/* B. The drawer itself */
+.sidebar{
+  width:min(296px, 86vw); border-right:none; box-shadow:var(--shadow-lift);
+  background:#fff; overscroll-behavior:contain;
+}
+.sidebar-brand{ padding:16px 16px 14px; background:linear-gradient(180deg,#F7FAFB,#fff); }
+.sidebar-brand .font-display{ font-size:1.05rem !important; letter-spacing:.08em !important; font-weight:700; }
+.sidebar-brand #hamburger{ width:36px; height:36px; border-radius:var(--radius); color:var(--text-muted); background:var(--bg-surface-2); }
+.sidebar-brand #hamburger:hover{ background:var(--bg-surface-3); color:var(--text-primary); }
+.sidebar-nav{ padding:8px 10px 16px; gap:1px; scrollbar-width:thin; }
+.sidebar-section-label{ padding:16px 12px 6px; font-size:10.5px; color:var(--text-faint); }
+.sidebar-link{
+  min-height:42px; padding:9px 12px; font-size:14px; border-radius:var(--radius); text-align:left; width:100%;
+  color:var(--text-secondary); background:transparent; transition:background .12s ease, color .12s ease;
+}
+.sidebar-link i{ width:20px; font-size:14px; color:var(--text-muted); }
+.sidebar-link:hover{ background:var(--bg-surface-2); color:var(--text-primary); }
+.sidebar-link.bg-blue-50::before{ left:-10px; height:20px; }
+.sidebar-foot{ background:#F9FBFC; padding:12px; }
+.sidebar-logout-btn{ border-radius:var(--radius); min-height:42px; }
+.sidebar-overlay{ background:rgba(15,27,45,.42); backdrop-filter:blur(2px); }
+
+/* C. Cards: lists inside cards breathe, quiet separators */
+.sm-card{ padding:20px; }
+#dashBusinessSummary, #dashTopModels{ min-width:0; }
+#dashBusinessSummary > *, #dashTopModels > *{ min-width:0; }
+#dashBusinessSummary > * > *, #dashTopModels > * > *{ min-width:0; }
+#dashBusinessSummary > *:not(:last-child), #dashTopModels > *:not(:last-child){ border-bottom:1px solid var(--border-soft); }
+#secDashboard .grid > *{ min-width:0; }
+#secDashboard .sm-card{ overflow:hidden; }
+#dashBusinessSummary *[class*="font-"]:last-child, #dashTopModels *[class*="font-"]:last-child{ white-space:nowrap; }
+#dashBusinessSummary [class*="font-black"], #dashBusinessSummary [class*="font-extrabold"]{ font-variant-numeric:tabular-nums; }
+@media (max-width:640px){
+  #secDashboard .sm-card{ padding:16px; }
+  #dashBusinessSummary *[class*="text-"][class*="font-"]:last-child{ font-size:.95rem; }
+}
+/* record cards on phones: tighter, calmer */
+@media (max-width:640px){
+  .responsive-table tbody tr{ margin:0 0 10px; }
+  .responsive-table tbody td{ padding:8px 14px !important; min-height:40px; font-size:13.5px; }
+  .responsive-table tbody td::before{ font-size:10.5px; font-weight:600; letter-spacing:.06em; color:var(--text-muted); }
+  .responsive-table tbody td[data-th="Actions"]{ background:#FAFBFC; }
+}
+
+/* D. Dropdowns: one consistent trigger + menu look */
+.cs-trigger, .model-filter-btn{
+  min-height:38px; background:#fff !important; border:1px solid var(--border-strong) !important; border-radius:var(--radius) !important;
+  padding:7px 12px; font-size:13px; font-weight:500; color:var(--text-primary); box-shadow:var(--shadow-sm);
+  transition:border-color .12s ease, box-shadow .12s ease, background .12s ease;
+}
+.cs-trigger:hover, .model-filter-btn:hover{ border-color:var(--brand) !important; box-shadow:var(--shadow-sm) !important; background:#fff !important; }
+.cs-trigger.open, .cs-trigger:focus-visible, .model-filter-btn.menu-open{ border-color:var(--brand) !important; box-shadow:var(--focus-ring) !important; }
+.cs-trigger .cs-chev, .model-filter-btn .fa-chevron-down{ color:var(--text-muted); }
+.cs-menu, .model-filter-menu{
+  border:1px solid var(--border); border-radius:var(--radius-lg); box-shadow:var(--shadow-md); padding:6px;
+  animation:fadeUp .14s ease both;
+}
+.cs-option, .model-filter-option{ border-radius:6px; font-size:13px; font-weight:500; color:var(--text-secondary); min-height:36px; align-items:center; }
+.cs-option:hover, .cs-option.hl, .model-filter-option:hover{ background:var(--bg-surface-2); }
+.cs-option.selected, .model-filter-option.active{ background:var(--brand-soft-bg); color:var(--brand-dark); font-weight:600; }
+.cs-option .cs-check{ color:var(--brand); }
+.cs-search{ background:var(--bg-surface-2); border:1px solid var(--border); border-radius:var(--radius); }
+.cs-search:focus-within{ border-color:var(--brand); box-shadow:var(--focus-ring); }
+/* bulk-action menus */
+[id^="bulk"][id$="Menu"]{ border-radius:var(--radius-lg) !important; box-shadow:var(--shadow-md) !important; border-color:var(--border) !important; padding:6px !important; }
+[id^="bulk"][id$="Menu"] button{ border-radius:6px; min-height:36px; }
+#invSearchDropdown, [id$="SearchDropdown"]{ border-radius:var(--radius-lg) !important; box-shadow:var(--shadow-md) !important; border-color:var(--border) !important; }
+
+/* E. Status tabs (All / Available / Booked / Sold): segmented control */
+.inv-filter-scroll{ background:var(--bg-surface-2) !important; border:1px solid var(--border) !important; border-radius:var(--radius-lg) !important; padding:3px !important; }
+.inv-status-tab, .hh-status-tab{ border-radius:7px !important; font-weight:600 !important; color:var(--text-muted); padding:6px 12px !important; }
+.inv-status-tab.active, .hh-status-tab.active{ background:#fff; color:var(--brand-dark); box-shadow:var(--shadow-sm); }
+.pill-count{ border-radius:6px !important; font-variant-numeric:tabular-nums; }
+
+/* F. Toolbar buttons inside card headers: 1px outlines, aligned heights */
+.yng-card-shell button.border-2{ border-width:1px !important; }
+.yng-card-shell .flex-wrap > button.border-2, .yng-card-shell .flex-wrap > button.cta-secondary, .yng-card-shell .flex-wrap > button.cta-primary{ min-height:36px; }
+.yng-card-shell .flex-wrap > .section-title{ margin-right:2px; }
+
+/* G. Phones: filter controls share rows instead of stacking one per line */
+@media (max-width:640px){
+  [id$="ModelFilterWrap"], [id$="AreaFilterWrap"]{ flex:1 1 calc(50% - 6px) !important; min-width:0; }
+  [id$="ModelFilterWrap"] .model-filter-btn, [id$="AreaFilterWrap"] .cs-trigger, [id$="AreaFilterWrap"] button{ width:100%; }
+  [id$="SearchWrap"]{ width:100% !important; margin-left:0 !important; order:5; }
+  .yng-card-shell > .flex.flex-wrap{ gap:8px !important; padding:14px !important; }
+  .yng-card-shell > .flex.flex-wrap > .inv-filter-scroll{ margin-left:0 !important; width:100%; order:3; }
+  .model-filter-menu{ max-width:calc(100vw - 32px); }
+}
+
+}/* /@media screen */
+
+/* ── Motion: respect the OS "reduce motion" setting ── */
+@media (prefers-reduced-motion:reduce){
+  *, *::before, *::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+}
