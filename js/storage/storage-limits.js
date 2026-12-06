@@ -112,7 +112,6 @@ window.populateSystemLimitsFields = ()=>{
   if(currentUserRole !== 'owner') return;
   document.getElementById('limitMaxBikes').value = MAX_BIKES;
   document.getElementById('limitMaxInventory').value = MAX_TOTAL_INVENTORY_UNITS;
-  document.getElementById('limitMaxExchange').value = MAX_EXCHANGE_STOCK;
   document.getElementById('limitMaxAccessories').value = MAX_ACCESSORIES;
   document.getElementById('limitMaxFinanceSchemes').value = MAX_FINANCE_SCHEMES;
   document.getElementById('limitMaxChalans').value = MAX_CHALANS;
@@ -144,7 +143,6 @@ window.saveSystemLimits = async (opts={})=>{
   if(currentUserRole !== 'owner'){ toast('Only a Master ID can change record limits.','err'); return false; }
   const maxBikes = parseInt(document.getElementById('limitMaxBikes').value);
   const maxInventory = parseInt(document.getElementById('limitMaxInventory').value);
-  const maxExchange = parseInt(document.getElementById('limitMaxExchange').value);
   const maxAccessories = parseInt(document.getElementById('limitMaxAccessories').value);
   const maxFinanceSchemes = parseInt(document.getElementById('limitMaxFinanceSchemes').value);
   const maxChalans = parseInt(document.getElementById('limitMaxChalans').value);
@@ -155,7 +153,7 @@ window.saveSystemLimits = async (opts={})=>{
   const maxAreas = parseInt(document.getElementById('limitMaxAreas').value);
   const com1stParty = parseInt(document.getElementById('limitCom1stParty').value);
   const com3rdParty = parseInt(document.getElementById('limitCom3rdParty').value);
-  if(![maxBikes,maxInventory,maxExchange,maxAccessories,maxFinanceSchemes,maxChalans,maxImportant,maxAliases,maxEvents,maxFinCats,maxAreas].every(v=>Number.isInteger(v) && v>0)){
+  if(![maxBikes,maxInventory,maxAccessories,maxFinanceSchemes,maxChalans,maxImportant,maxAliases,maxEvents,maxFinCats,maxAreas].every(v=>Number.isInteger(v) && v>0)){
     toast('Enter a valid whole number greater than 0 for each limit.','err');
     return false;
   }
@@ -164,14 +162,13 @@ window.saveSystemLimits = async (opts={})=>{
     return false;
   }
   const invCount = await getAccurateTotalInventoryCount(true);
-  const exCombinedCount = await getAccurateCombinedExchangeCount(true);
-  const checks = [[maxBikes, allMasterBikes.length, 'models'], [maxInventory, invCount, 'inventory units'], [maxExchange, exCombinedCount, 'exchange stock units (Mela + Showroom combined)'], [maxAccessories, accessories.length, 'accessories'], [maxFinanceSchemes, financeSchemes.length, 'finance schemes'], [maxChalans, chalanData.length, 'chalan records'], [maxImportant, importantData.length, 'important info entries'], [maxAliases, modelAliasesData.length, 'model aliases'], [maxEvents, events.length, 'events'], [maxFinCats, financeCategories.length, 'finance categories'], [maxAreas, stockAreas.length, 'storage areas']];
+  const checks = [[maxBikes, allMasterBikes.length, 'models'], [maxInventory, invCount, 'inventory units'], [maxAccessories, accessories.length, 'accessories'], [maxFinanceSchemes, financeSchemes.length, 'finance schemes'], [maxChalans, chalanData.length, 'chalan records'], [maxImportant, importantData.length, 'important info entries'], [maxAliases, modelAliasesData.length, 'model aliases'], [maxEvents, events.length, 'events'], [maxFinCats, financeCategories.length, 'finance categories'], [maxAreas, stockAreas.length, 'storage areas']];
   for(const [limit, used, label] of checks){
     if(limit < used){ toast(`Can't set the ${label} limit below the ${used} already on file.`,'err'); return false; }
   }
   try{
-    await setDoc(doc(db,'settings','limits'), { maxBikes, maxTotalInventory:maxInventory, maxExchangeStock:maxExchange, maxAccessories, maxFinanceSchemes, maxChalans, maxImportantInfo:maxImportant, maxModelAliases:maxAliases, maxEvents, maxFinanceCategories:maxFinCats, maxStockAreas:maxAreas, commission1stParty:com1stParty, commission3rdParty:com3rdParty }, { merge:true });
-    logActivity('Record Limits Changed', 'settings', { model: `Models:${maxBikes} Inv:${maxInventory} Exchange:${maxExchange} Acc:${maxAccessories} Fin:${maxFinanceSchemes} Chalan:${maxChalans} Info:${maxImportant} Alias:${maxAliases} Events:${maxEvents} FinCats:${maxFinCats} Areas:${maxAreas}` });
+    await setDoc(doc(db,'settings','limits'), { maxBikes, maxTotalInventory:maxInventory, maxAccessories, maxFinanceSchemes, maxChalans, maxImportantInfo:maxImportant, maxModelAliases:maxAliases, maxEvents, maxFinanceCategories:maxFinCats, maxStockAreas:maxAreas, commission1stParty:com1stParty, commission3rdParty:com3rdParty }, { merge:true });
+    logActivity('Record Limits Changed', 'settings', { model: `Models:${maxBikes} Inv:${maxInventory} Acc:${maxAccessories} Fin:${maxFinanceSchemes} Chalan:${maxChalans} Info:${maxImportant} Alias:${maxAliases} Events:${maxEvents} FinCats:${maxFinCats} Areas:${maxAreas}` });
     if(!opts.silent) toast('Record limits updated.');
     if(!opts.keepOpen) closeSystemLimitsModal();
     return true;

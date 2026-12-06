@@ -129,7 +129,7 @@ function daysLeft(deletedAt){
   return Math.max(0, diffDays);
 }
 
-const TRASH_LABELS = { inventory:'Inventory', hh_inventory:'HH Inventory', exchange_stock:'Mela Exchange', exchange_stock_showroom:'Showroom Exchange', recondition_stock:'Recondition Stock', payment_ledger:'Payment Ledger', bikes:'Price List', finance_schemes:'Finance Scheme', accessories:'Accessory', profiles:'Team', events:'Event', documents:'Document', important_info:'Important Info', chalans:'Chalan Records', model_aliases:'Model Aliases' };
+const TRASH_LABELS = { inventory:'Inventory', hh_inventory:'HH Inventory', bikes:'Price List', finance_schemes:'Finance Scheme', accessories:'Accessory', profiles:'Team', events:'Event', documents:'Document', important_info:'Important Info', chalans:'Chalan Records', model_aliases:'Model Aliases' };
 
 function renderTrashTable(){
   const tbody = document.getElementById('trashTableBody');
@@ -176,10 +176,6 @@ function renderTrashTable(){
 window.restoreFromTrash = async (trashId)=>{
   const t = trashData.find(x=>x.id===trashId);
   if(!t) return;
-  if(currentUserRole === 'recondition' && !['recondition_stock','exchange_stock','exchange_stock_showroom'].includes(t.originalCollection)){
-    toast('Recondition ID can only restore Recondition Stock or Exchange Stock items.','err');
-    return;
-  }
   const label = TRASH_LABELS[t.originalCollection] || t.originalCollection;
   const ok = await showConfirm({
     title: 'Restore this item?',

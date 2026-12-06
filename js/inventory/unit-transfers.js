@@ -26,7 +26,7 @@ async function getAccurateNextSn(colName){
     return (Number(snap.docs[0].data().sn) || 0) + 1;
   }catch(e){
     console.error('getAccurateNextSn failed, falling back to loaded-page max', e);
-    const arr = colName==='hh_inventory' ? hhInvData : (colName==='exchange_stock' ? exchangeData : invData);
+    const arr = colName==='hh_inventory' ? hhInvData : invData;
     return arr.length ? Math.max(...arr.map(x=>Number(x.sn)||0)) + 1 : 1;
   }
 }

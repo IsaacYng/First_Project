@@ -130,7 +130,7 @@ function renderTeamMembersList(){
     const canSeeRoles = currentUserRole === 'owner';
     const roleBadge = !canSeeRoles ? ''
       : m.role==='owner' ? '<span class="badge badge-blue ml-1">Master ID</span>'
-      : m.role==='recondition' ? '<span class="badge badge-neutral ml-1">Recondition ID</span>' : '';
+      : '';
     // Same reasoning for the email address — it's half of a login. Your own
     // address still shows (you already know it); everyone else's is hidden
     // unless you're a Master ID who needs it to send a password reset.
@@ -166,7 +166,7 @@ window.addTeamMember = async ()=>{
   const name = document.getElementById('newStaffName').value.trim();
   const email = document.getElementById('newStaffEmail').value.trim();
   const pass = document.getElementById('newStaffPass').value;
-  const role = document.getElementById('newStaffRole').value === 'recondition' ? 'recondition' : 'staff';
+  const role = 'staff';
   let maxSessions = parseInt(document.getElementById('newStaffMaxSessions')?.value, 10);
   if(!(maxSessions >= 1)) maxSessions = 3;
   if(maxSessions > 20) maxSessions = 20;

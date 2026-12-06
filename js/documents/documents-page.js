@@ -16,12 +16,7 @@ function renderDocumentsPage(){
   const wrap = document.getElementById('docsListWrap');
   if(!wrap) return;
   if(!documentsReady){ renderDocumentsSkeleton(); startDocsForceReadyTimer(); return; }
-  // A Recondition ID's Document Vault is just the Blue Books — the rest of
-  // the vault (bank letters, licences, staff paperwork) isn't theirs to
-  // see. Filtering the source list here means every count, tab and card
-  // below is automatically limited too, rather than needing a check in
-  // each place.
-  const docsView = currentUserRole === 'recondition' ? documents.filter(d=>d.category === 'Blue Book') : documents;
+  const docsView = documents;
   // Keep each tab's count in sync with the full (unfiltered) list, not just
   // whatever's currently showing — otherwise switching filters would make
   // the numbers drift.
@@ -33,14 +28,7 @@ function renderDocumentsPage(){
     el.textContent = n ? String(n) : '';
     el.classList.toggle('hidden', !n);
   });
-  const blueBookCountEl = document.getElementById('docCountBlueBook');
-  if(blueBookCountEl){
-    const n = docsView.filter(d=>d.category==='Blue Book').length;
-    blueBookCountEl.textContent = n ? String(n) : '';
-    blueBookCountEl.classList.toggle('hidden', !n);
-  }
   const filtered0 = docTypeFilter==='all' ? docsView
-    : docTypeFilter==='bluebook' ? docsView.filter(d=>d.category==='Blue Book')
     : docsView.filter(d => (DOC_TYPE_GROUPS[docTypeFilter]||[]).includes(String(d.fileExt||'').toLowerCase()));
   const q = (docSearchTerm||'').trim().toLowerCase();
   const filtered = q

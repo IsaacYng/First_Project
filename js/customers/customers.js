@@ -9,7 +9,7 @@
 /* ═══════════════════════════════════════════════════════════════════════
    CUSTOMERS — a computed view, not a stored collection. Built fresh on
    every render from whatever's already loaded in Inventory, HH Inventory,
-   Chalans, and Exchange Stock, grouped by the customer name typed into
+   and Chalans, grouped by the customer name typed into
    each record. No new Firestore collection, no extra storage cost, no
    separate "add customer" step to remember — it just reflects what's
    already on file.
@@ -29,7 +29,7 @@ function buildCustomerIndex(){
     const name = (rawName||'').trim();
     if(!name) return null;
     const key = name.toLowerCase();
-    if(!map.has(key)) map.set(key, { name, purchases:[], chalans:[], exchanges:[], lastActivity:null, contact:'', address:'' });
+    if(!map.has(key)) map.set(key, { name, purchases:[], chalans:[], lastActivity:null, contact:'', address:'' });
     return map.get(key);
   };
   const bump = (rec, date)=>{ if(date && (!rec.lastActivity || date > rec.lastActivity)) rec.lastActivity = date; };
@@ -46,12 +46,6 @@ function buildCustomerIndex(){
     rec.chalans.push({ model:c.model, chalanNo:c.chalanNo, deliveryDate:c.deliveryDate, date, id:c.id });
     if(c.contact) rec.contact = c.contact;
     if(c.address) rec.address = c.address;
-    bump(rec, date);
-  });
-  [...exchangeData, ...exchangeSrData].forEach(e=>{
-    const rec = touch(e.customerName); if(!rec) return;
-    const date = toDateSafe(e.addedAt);
-    rec.exchanges.push({ model:e.model, regNo:e.regNo, valuation:e.valuation, date });
     bump(rec, date);
   });
 
@@ -71,7 +65,7 @@ function renderCustomersPage(){
   document.getElementById('customersTotalChip').textContent = `${all.length} customer${all.length!==1?'s':''}`;
 
   if(!list.length){
-    wrap.innerHTML = `<div class="col-span-full py-16 text-center text-slate-400"><i class="fas fa-address-card text-3xl opacity-25 block mb-2"></i><p class="text-sm">${all.length ? 'No matching customers.' : 'No customer activity on file yet — Sold units, Chalans, and Exchanges will show up here automatically.'}</p></div>`;
+    wrap.innerHTML = `<div class="col-span-full py-16 text-center text-slate-400"><i class="fas fa-address-card text-3xl opacity-25 block mb-2"></i><p class="text-sm">${all.length ? 'No matching customers.' : 'No customer activity on file yet — Sold units and Chalans will show up here automatically.'}</p></div>`;
     return;
   }
 
@@ -90,7 +84,6 @@ function renderCustomersPage(){
       <div class="flex gap-2 flex-wrap text-[11px] font-bold">
         <span class="px-2 py-1 rounded-md bg-emerald-50 text-emerald-600"><i class="fas fa-motorcycle mr-1"></i>${c.purchases.length} bought</span>
         <span class="px-2 py-1 rounded-md bg-blue-50 text-bajaj-blue"><i class="fas fa-file-invoice mr-1"></i>${c.chalans.length} chalan</span>
-        <span class="px-2 py-1 rounded-md bg-orange-50 text-orange-600"><i class="fas fa-right-left mr-1"></i>${c.exchanges.length} exchange</span>
       </div>
     </div>`;
   }).join('');
@@ -120,7 +113,6 @@ window.openCustomerDetail = (name)=>{
     </div>` : ''}
     ${section('Purchases', 'fa-motorcycle', c.purchases, p=>`<div class="flex items-center justify-between px-3 py-2 bg-emerald-50/50 rounded-lg text-sm"><span class="font-semibold text-slate-700">${escapeHtml(p.model||'—')}${p.soldFrom?` <span class="text-[10px] text-slate-400 font-normal">· ${escapeHtml(p.soldFrom)}</span>`:''}</span><span class="text-slate-400 text-xs">${fmt(p.date)}</span></div>`)}
     ${section('Chalans', 'fa-file-invoice', c.chalans, ch=>`<div class="flex items-center justify-between px-3 py-2 bg-blue-50/50 rounded-lg text-sm"><span class="font-semibold text-slate-700">${escapeHtml(ch.model||'—')} ${ch.chalanNo?'#'+escapeHtml(ch.chalanNo):''}</span><span class="text-slate-400 text-xs">${fmt(ch.date)}</span></div>`)}
-    ${section('Exchanges', 'fa-right-left', c.exchanges, e=>`<div class="flex items-center justify-between px-3 py-2 bg-orange-50/50 rounded-lg text-sm"><span class="font-semibold text-slate-700">${escapeHtml(e.model||'—')}</span><span class="text-slate-400 text-xs">${e.valuation?'Rs. '+Number(e.valuation).toLocaleString('en-IN'):''} · ${fmt(e.date)}</span></div>`)}
   `;
   const modal = document.getElementById('customerDetailModal');
   modal.classList.remove('hidden');

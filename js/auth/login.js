@@ -15,6 +15,7 @@ document.getElementById('loginBtn').addEventListener('click', () => {
     errEl.classList.remove('hidden'); errEl.classList.add('flex');
     document.getElementById('loginErrText').textContent='Please enter email and password.'; return;
   }
+  try{ sessionStorage.removeItem('yng_lastSection'); localStorage.removeItem('yng_lastSection'); }catch(e){}
   setBtnState(true);
   // "Keep me signed in" -> local persistence (survives browser restart);
   // unchecked -> session only (cleared when the tab/browser closes).

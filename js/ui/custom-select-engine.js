@@ -139,11 +139,6 @@ function initCustomSelects(){
   enhanceNativeSelect(document.getElementById('sStatus'), { placeholder:'Status' });
   enhanceNativeSelect(document.getElementById('sArea'), { placeholder:'Area / Location' });
   enhanceNativeSelect(document.getElementById('hhStatus'), { placeholder:'Status' });
-  enhanceNativeSelect(document.getElementById('exInspection'), { placeholder:'Inspection' });
-  enhanceNativeSelect(document.getElementById('exSrInspection'), { placeholder:'Inspection' });
   enhanceNativeSelect(document.getElementById('newStaffRole'), { placeholder:'Role' });
-  enhanceNativeSelect(document.getElementById('exBlueBook'), { placeholder:'Blue Book' });
-  enhanceNativeSelect(document.getElementById('exKey'), { placeholder:'Key' });
-  enhanceNativeSelect(document.getElementById('exFile'), { placeholder:'File' });
 }
 document.addEventListener('DOMContentLoaded', initCustomSelects);

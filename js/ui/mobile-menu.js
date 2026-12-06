@@ -8,15 +8,9 @@ function toggleMobileMenu(){
   document.getElementById('sidebar').classList.toggle('open');
   document.getElementById('sidebarOverlay').classList.toggle('open');
 }
-// The top hamburger used to always open the old plain sidebar overlay —
-// on mobile that meant two different "see everything" experiences (this
-// one, and the bottom bar's nicer More sheet). Routes to the same sheet
-// on mobile for one consistent way to navigate; desktop keeps the
-// original sidebar toggle since there's no bottom bar there.
-function handleTopHamburger(){
-  if(window.matchMedia('(max-width:768px)').matches){ openSectionsSheet(); }
-  else { toggleMobileMenu(); }
-}
+// The top hamburger opens the app drawer on every screen size.
+// (The bottom tab bar and the boxed "All sections" sheet are retired.)
+function handleTopHamburger(){ toggleMobileMenu(); }
 function closeMobileMenu(){
   document.getElementById('sidebar').classList.remove('open');
   document.getElementById('sidebarOverlay').classList.remove('open');

@@ -93,7 +93,7 @@ let STORAGE_CAP_BYTES = 5 * 1024 * 1024 * 1024;
 
 const BYTE_UNITS = { KB:1024, MB:1024**2, GB:1024**3, TB:1024**4 };
 
-const RECORD_SIZE_ESTIMATE = { bike: 500, inventoryUnit: 1200, exchangeUnit: 700, accessory: 100, financeScheme: 300, chalan: 500, event: 800, financeCategory: 100, stockArea: 80 };
+const RECORD_SIZE_ESTIMATE = { bike: 500, inventoryUnit: 1200, accessory: 100, financeScheme: 300, chalan: 500, event: 800, financeCategory: 100, stockArea: 80 };
 
 const OTHER_COLLECTIONS_ESTIMATE = 5 * 1024 * 1024; // rough allowance for activity log / trash / events / team photos
 
@@ -144,7 +144,6 @@ function loadSystemLimits(){
       const d = snap.data();
       if(d.maxBikes) MAX_BIKES = d.maxBikes;
       if(d.maxTotalInventory) MAX_TOTAL_INVENTORY_UNITS = d.maxTotalInventory;
-      if(d.maxExchangeStock) MAX_EXCHANGE_STOCK = d.maxExchangeStock;
       if(d.maxEvents) MAX_EVENTS = d.maxEvents;
       if(d.maxFinanceCategories) MAX_FINANCE_CATEGORIES = d.maxFinanceCategories;
       if(d.maxStockAreas) MAX_STOCK_AREAS = d.maxStockAreas;

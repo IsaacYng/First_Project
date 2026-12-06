@@ -48,24 +48,6 @@ window._selectRow = (type, id)=>{
     window.toggleSelectChalan(id, true);
     const cb = document.querySelector(`.chalan-row-checkbox[data-id="${id}"]`);
     if(cb){ cb.checked = true; cb.closest('tr')?.classList.add('row-selected'); cb.scrollIntoView({behavior:'smooth', block:'center'}); }
-  } else if(type==='exchange_stock'){
-    window.setExchangeSelectMode(true);
-    window.toggleSelectExchangeUnit(id, true);
-    renderExchangeTable();
-    const cb = document.querySelector(`.ex-row-checkbox[data-id="${id}"]`);
-    if(cb){ cb.scrollIntoView({behavior:'smooth', block:'center'}); }
-  } else if(type==='exchange_stock_showroom'){
-    window.setExchangeSrSelectMode(true);
-    window.toggleSelectExchangeSrUnit(id, true);
-    renderExchangeSrTable();
-    const cb = document.querySelector(`.ex-sr-row-checkbox[data-id="${id}"]`);
-    if(cb){ cb.scrollIntoView({behavior:'smooth', block:'center'}); }
-  } else if(type==='recondition_stock'){
-    window.setReconStockSelectMode(true);
-    window.toggleSelectReconStockUnit(id, true);
-    renderReconStockTable();
-    const cb = document.querySelector(`.recon-row-checkbox[data-id="${id}"]`);
-    if(cb){ cb.scrollIntoView({behavior:'smooth', block:'center'}); }
   }
 };
 
@@ -78,10 +60,7 @@ window._jumpToRow = (type, id)=>{
   const SELECTORS = {
     inventory: '.inv-row-checkbox',
     hh_inventory: '.hhinv-row-checkbox',
-    chalans: '.chalan-row-checkbox',
-    exchange_stock: '.ex-row-checkbox',
-    exchange_stock_showroom: '.ex-sr-row-checkbox',
-    recondition_stock: '.recon-row-checkbox'
+    chalans: '.chalan-row-checkbox'
   };
   const sel = SELECTORS[type];
   if(!sel) return;

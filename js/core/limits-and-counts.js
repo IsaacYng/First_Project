@@ -26,10 +26,6 @@
    from the gear icon in Storage. */
 let MAX_TOTAL_INVENTORY_UNITS = 20000;
 
-let MAX_EXCHANGE_STOCK = 10000; // shared cap — Mela + Showroom Exchange combined, same idea as Inventory + HH Inventory sharing MAX_TOTAL_INVENTORY_UNITS
-
-let MAX_RECONDITION_STOCK = 10000; // Recondition Stock's own independent cap — deliberately separate from MAX_EXCHANGE_STOCK, since the two stocks are unrelated
-
 let MAX_EVENTS = 500;
 
 let MAX_FINANCE_CATEGORIES = 100;
@@ -51,7 +47,7 @@ let MAX_MODEL_ALIASES = 1000;
 // What "Use Recommended Maximums" fills the System Limits form with — kept
 // beside the defaults above so the two can't drift apart.
 const RECOMMENDED_LIMITS = {
-  limitMaxBikes:500, limitMaxInventory:20000, limitMaxExchange:10000, limitMaxAccessories:500,
+  limitMaxBikes:500, limitMaxInventory:20000, limitMaxAccessories:500,
   limitMaxFinanceSchemes:200, limitMaxChalans:20000, limitMaxImportant:1000, limitMaxAliases:1000,
   limitMaxEvents:500, limitMaxFinCats:100, limitMaxAreas:100
 };
@@ -98,73 +94,3 @@ async function updateStorageUsageChip(){
   chip.innerHTML = `<i class="fas ${icon} text-[10px]"></i> ${used} / ${MAX_TOTAL_INVENTORY_UNITS} storage used`;
 }
 
-// Exchange Stock is tracked and capped independently of the Inventory +
-// HH Inventory combined count — it's a genuinely separate collection with
-// its own document budget, same reasoning as Chalans/Model Aliases having
-// their own caps rather than being folded into the main inventory number.
-let cachedExchangeCount = null;
-
-let cachedExchangeCountAt = 0;
-
-async function getAccurateExchangeCount(forceRefresh){
-  const now = Date.now();
-  if(!forceRefresh && cachedExchangeCount!==null && (now-cachedExchangeCountAt) < TOTAL_COUNT_CACHE_MS){
-    return cachedExchangeCount;
-  }
-  try{
-    const snap = await getCountFromServer(collection(db,'exchange_stock'));
-    cachedExchangeCount = snap.data().count;
-  }catch(e){
-    console.error('Accurate exchange_stock count fetch failed — falling back to loaded-data estimate', e);
-    cachedExchangeCount = exchangeData.length;
-  }
-  cachedExchangeCountAt = now;
-  return cachedExchangeCount;
-}
-
-let cachedExchangeSrCount = null;
-
-let cachedExchangeSrCountAt = 0;
-
-async function getAccurateExchangeSrCount(forceRefresh){
-  const now = Date.now();
-  if(!forceRefresh && cachedExchangeSrCount!==null && (now-cachedExchangeSrCountAt) < TOTAL_COUNT_CACHE_MS){
-    return cachedExchangeSrCount;
-  }
-  try{
-    const snap = await getCountFromServer(collection(db,'exchange_stock_showroom'));
-    cachedExchangeSrCount = snap.data().count;
-  }catch(e){
-    console.error('Accurate exchange_stock_showroom count fetch failed — falling back to loaded-data estimate', e);
-    cachedExchangeSrCount = exchangeSrData.length;
-  }
-  cachedExchangeSrCountAt = now;
-  return cachedExchangeSrCount;
-}
-
-// The actual limit-enforcement number — Mela + Showroom Exchange share one
-// 2000-unit budget, not 2000 each, same idea as Inventory + HH Inventory
-// sharing MAX_TOTAL_INVENTORY_UNITS. The two functions above stay around
-// just for the per-collection breakdown shown in Storage.
-let cachedCombinedExchangeCount = null;
-
-let cachedCombinedExchangeCountAt = 0;
-
-async function getAccurateCombinedExchangeCount(forceRefresh){
-  const now = Date.now();
-  if(!forceRefresh && cachedCombinedExchangeCount!==null && (now-cachedCombinedExchangeCountAt) < TOTAL_COUNT_CACHE_MS){
-    return cachedCombinedExchangeCount;
-  }
-  try{
-    const [meSnap, srSnap] = await Promise.all([
-      getCountFromServer(collection(db,'exchange_stock')),
-      getCountFromServer(collection(db,'exchange_stock_showroom'))
-    ]);
-    cachedCombinedExchangeCount = meSnap.data().count + srSnap.data().count;
-  }catch(e){
-    console.error('Accurate combined exchange count fetch failed — falling back to loaded-data estimate', e);
-    cachedCombinedExchangeCount = exchangeData.length + exchangeSrData.length;
-  }
-  cachedCombinedExchangeCountAt = now;
-  return cachedCombinedExchangeCount;
-}

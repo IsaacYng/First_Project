@@ -8,7 +8,7 @@
 
 // ─────────────────────────────────────────────────────────────────────
 // Mela areas — a managed list of melas/events (like categories), so the
-// same mela is tagged consistently across HH Inventory and Mela Exchange
+// same mela is tagged consistently across HH Inventory
 // when several melas run at once. Add/remove here; pick it on each unit.
 // ─────────────────────────────────────────────────────────────────────
 let melaAreas = [];
@@ -36,7 +36,7 @@ window.openMelaManager = ()=>{
         '<button type="button" class="import-modal-close" onclick="closeMelaManager()"><i class="fas fa-xmark"></i></button>'+
         '<div class="p-6">'+
           '<div class="flex items-center gap-2 section-title text-2xl mb-1"><i class="fas fa-store text-amber-500 text-lg"></i> Manage Melas</div>'+
-          '<p class="text-xs text-slate-500 mb-4">Add each mela/event once, then pick it on HH Inventory &amp; Mela Exchange units so every mela\u2019s stock stays separated.</p>'+
+          '<p class="text-xs text-slate-500 mb-4">Add each mela/event once, then pick it on HH Inventory units so every mela\u2019s stock stays separated.</p>'+
           '<div class="flex gap-2 mb-4">'+
             '<input id="newMelaInput" type="text" placeholder="e.g. Phidim Mela 2026" class="flex-1 bg-slate-50 border-2 border-slate-200 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-bajaj-blue transition-all" onkeydown="if(event.key===\'Enter\')addMelaArea()"/>'+
             '<button onclick="addMelaArea()" class="cta-primary !py-2 !px-4 !text-sm flex-shrink-0"><i class="fas fa-plus"></i> Add</button>'+

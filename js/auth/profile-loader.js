@@ -129,8 +129,7 @@ async function loadProfile(uid) {
     if(teamBtn) teamBtn.classList.remove('hidden'); // everyone can view the team; only Master ID can manage it
     // Activity Log shows EVERYONE's actions across the whole system — a
     // Normal ID only gets to see their own via "My Activity" in Profile.
-    const ALL_NAV_IDS = ['navFinanceTool','navSheetTool','navDashboard','navPrice','navInv','navHHInv','navAllInv','navExchange','navExchangeSr','navReconStock','navPaymentLedger',
-      'navCustomers','navFin','navAcc','navDocs','navStorage','navEvents','navStock','navHHStock','navChalans',
+    const ALL_NAV_IDS = ['navFinanceTool','navSheetTool','navDashboard','navPrice','navInv','navHHInv','navAllInv','navCustomers','navFin','navAcc','navDocs','navStorage','navEvents','navStock','navHHStock','navChalans',
       'navHistory','navTrash','navImportant','navModelAliases'];
     ALL_NAV_IDS.forEach(id=>document.getElementById(id)?.classList.remove('hidden'));
 
@@ -162,52 +161,13 @@ async function loadProfile(uid) {
     // first), but they're clutter for staff whose job is Add/Sell/Chalan,
     // so keep them Master-only to keep the toolbar focused on what staff
     // actually need.
-    ['fixSnBtn','fixHHSnBtn','fixExchangeSnBtn','resolveDupBtnInv','resolveDupBtnHH','resolveDupBtnAll'].forEach(id=>{
+    ['fixSnBtn','fixHHSnBtn','resolveDupBtnInv','resolveDupBtnHH','resolveDupBtnAll'].forEach(id=>{
       const btn = document.getElementById(id);
       if(btn) btn.classList.toggle('hidden', currentUserRole !== 'owner');
     });
     const toolsLabel = document.getElementById('navToolsLabel');
     if(toolsLabel) toolsLabel.classList.remove('hidden');
 
-    // Recondition ID — a narrow role for whoever handles reconditioning
-    // on traded-in bikes. They manage their own Recondition Stock in
-    // full, and — as originally — also have full control of Exchange
-    // Stock (Mela + Showroom), plus the reference pages they need while
-    // reconditioning. Not Dashboard, which surfaces business-wide
-    // numbers that aren't their concern.
-    const isRecondition = currentUserRole === 'recondition';
-    if(pmRole && isRecondition){
-      pmRole.textContent = 'Recondition ID';
-      pmRole.className = 'badge badge-neutral';
-      pmRole.style.cssText = 'font-size:9px;padding:1px 6px;vertical-align:middle;';
-    }
-    // Recondition ID sees Recondition Stock, Exchange Stock (Mela +
-    // Showroom, full control) and view-only reference pages — every
-    // other nav item is hidden outright rather than shown read-only.
-    // Explicit map, not a derived-from-key guess — several IDs
-    // (navHHInv, navAllInv, navHHStock) don't follow a simple
-    // capitalize pattern. blockIfReconditionOnly() stays in place on
-    // every write path too, as defense-in-depth in case a section is
-    // ever reached some other way.
-    const RECON_NAV_MAP = {
-      financeTool:'navFinanceTool', sheetTool:'navSheetTool',
-      dashboard:'navDashboard', price:'navPrice', inv:'navInv', hhinv:'navHHInv', allinv:'navAllInv',
-      exchange:'navExchange', exchangeSr:'navExchangeSr', reconditionStock:'navReconStock', paymentLedger:'navPaymentLedger', customers:'navCustomers', fin:'navFin', acc:'navAcc',
-      docs:'navDocs', storage:'navStorage', events:'navEvents', stock:'navStock', hhstock:'navHHStock',
-      chalans:'navChalans', history:'navHistory', trash:'navTrash', important:'navImportant', modelAliases:'navModelAliases'
-    };
-    const RECON_FULL = ['reconditionStock','exchange','exchangeSr'];
-    const RECON_READONLY = ['docs','storage','price','events','trash','sheetTool'];
-    if(isRecondition){
-      Object.entries(RECON_NAV_MAP).forEach(([key,id])=>{
-        const keep = RECON_FULL.includes(key) || RECON_READONLY.includes(key);
-        if(!keep) document.getElementById(id)?.classList.add('hidden');
-      });
-    }
-    // Drives the CSS below that strips Add/Edit/Delete controls out of the
-    // read-only sections, so those pages genuinely look view-only rather
-    // than showing buttons that just error out when tapped.
-    document.body.classList.toggle('role-recondition', isRecondition);
     document.body.classList.toggle('role-owner', currentUserRole === 'owner');
     // Section labels stay visible for every role — they're what makes the
     // menu readable. A label is only hidden when nothing under it survived

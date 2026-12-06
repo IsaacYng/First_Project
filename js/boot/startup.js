@@ -13,21 +13,20 @@
 // before their own (possibly narrower) listeners load, and no reads still
 // billing against a session that's over.
 function teardownAllListenersAndData(){
-  [invUnsub, hhInvUnsub, exchangeUnsub, exchangeSrUnsub, reconStockUnsub, paymentLedgerUnsub, chalanUnsub, modelAliasesUnsub,
+  [invUnsub, hhInvUnsub, chalanUnsub, modelAliasesUnsub,
    trashUnsub, activityLogUnsub, importantUnsub, bikesUnsub, finCatsUnsub, finSchemesUnsub,
    accessoriesUnsub, documentsUnsub].forEach(u=>{ try{ if(typeof u === 'function') u(); }catch(e){ console.error('listener teardown failed', e); } });
-  invUnsub = hhInvUnsub = exchangeUnsub = exchangeSrUnsub = reconStockUnsub = paymentLedgerUnsub = chalanUnsub = modelAliasesUnsub =
+  invUnsub = hhInvUnsub = chalanUnsub = modelAliasesUnsub =
     trashUnsub = activityLogUnsub = importantUnsub = bikesUnsub = finCatsUnsub = finSchemesUnsub =
     accessoriesUnsub = documentsUnsub = null;
 
-  invData = []; hhInvData = []; exchangeData = []; exchangeSrData = []; reconStockData = []; paymentLedgerData = [];
+  invData = []; hhInvData = []; 
   allMasterBikes = []; accessories = []; financeSchemes = []; financeCategories = [];
   documents = []; events = []; chalanData = []; trashData = []; importantData = [];
   modelAliasesData = []; stockAreas = []; teamMembers = [];
 
   // Cached server-side counts belong to the session that fetched them.
-  cachedTotalUnitCount = null; cachedExchangeCount = null;
-  cachedExchangeSrCount = null; cachedCombinedExchangeCount = null;
+  cachedTotalUnitCount = null;
 
   // Report snapshots too — these are plain page-level caches, but they'd
   // otherwise still show the previous user's numbers.
@@ -58,27 +57,17 @@ onAuthStateChanged(auth, async (user) => {
     document.body.classList.add('app-active');
     document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
     await loadProfile(user.uid);
-    // A Recondition ID's default landing is their own Recondition Stock,
-    // not Dashboard — the Dashboard surfaces dealership-wide numbers that
-    // aren't theirs to see, and switchSec's own guard would just bounce
-    // them back here anyway the moment anything tried to render on the
-    // wrong page.
-    if(currentUserRole === 'recondition') {
-      switchSec('reconditionStock');
-    } else {
-      let savedSection = null;
-      try{ savedSection = localStorage.getItem('yng_lastSection'); }catch(e){}
-      if(savedSection && savedSection !== 'dashboard' && typeof SEC_IDS !== 'undefined' && SEC_IDS[savedSection] && document.getElementById(SEC_IDS[savedSection])){
-        switchSec(savedSection);
-      }
+    // Refresh (F5) keeps whatever page was open — that is remembered per
+    // browser TAB (sessionStorage). A fresh login, or a brand-new tab,
+    // has no remembered page, so it always opens on the Dashboard.
+    let savedSection = null;
+    try{ savedSection = sessionStorage.getItem('yng_lastSection'); }catch(e){}
+    if(savedSection && savedSection !== 'dashboard' && typeof SEC_IDS !== 'undefined' && SEC_IDS[savedSection] && document.getElementById(SEC_IDS[savedSection])){
+      switchSec(savedSection);
     }
     loadMasterPriceList();
     loadLiveStock();
     loadHHInventory();
-    loadExchangeStock();
-    loadExchangeSrStock();
-    loadReconStock();
-    loadPaymentLedger();
     loadFinanceSchemes();
     // Was missing entirely — the function existed but nothing ever called
     // it, so `financeCategories` stayed empty and Model Categories always
@@ -114,6 +103,7 @@ onAuthStateChanged(auth, async (user) => {
     // them. It also stops Firestore reads billing against a session
     // nobody is using anymore.
     teardownAllListenersAndData();
+    try{ sessionStorage.removeItem('yng_lastSection'); localStorage.removeItem('yng_lastSection'); }catch(e){}
     document.getElementById('login-section').style.display = 'flex';
     document.getElementById('admin-section').style.display = 'none';
     document.body.classList.remove('app-active');

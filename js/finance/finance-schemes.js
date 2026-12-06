@@ -131,22 +131,3 @@ window.cancelFinEdit=()=>{
   closeFinFormModal();
 };
 
-/* ═══════════════════════════════════════════════════════════════════════
-   EXCHANGE STOCK — old bikes taken in trade from customers. Tracked
-   separately from Inventory/HH Inventory since these aren't Bajaj/master-
-   price-list models and carry their own paperwork status (Blue Book/Key/
-   File) that matters for resale readiness.
-   ═══════════════════════════════════════════════════════════════════════ */
-let exchangeData = [];
-
-let exchangeUnsub = null;
-
-let currentEditExchangeId = null;
-
-let exchangeStatusFilter = 'all';
-
-let exchangeSendToFilter = 'all';
-
-let exchangeModelFilter = 'all';
-
-let exchangeMelaFilter = 'all';

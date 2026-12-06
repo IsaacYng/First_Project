@@ -111,7 +111,7 @@ function startDashForceReadyTimer(){
 }
 
 function renderDashboardSkeleton(){
-  ['dashModelsCount','dashAvailableCount','dashSoldMonthCount','dashChalanMonthCount','dashExchangeCount'].forEach(id=>{
+  ['dashModelsCount','dashAvailableCount','dashSoldMonthCount','dashChalanMonthCount'].forEach(id=>{
     const el=document.getElementById(id); if(el) el.innerHTML='<span class="skel skel-num"></span>';
   });
   const rev=document.getElementById('dashRevenueMonth'); if(rev) rev.innerHTML='<span class="skel" style="width:120px;height:28px"></span>';
@@ -158,8 +158,6 @@ function renderDashboard(){
 
   renderSalesTrendChart();
 
-  const exchangeInStockEl = document.getElementById('dashExchangeCount');
-  if(exchangeInStockEl) exchangeInStockEl.textContent = [...exchangeData, ...exchangeSrData].filter(u=>(u.status||'In Stock')==='In Stock').length;
 
   // "Low stock" as a dashboard-level alert card was more noise than
   // signal — with lots of models in the price list and only a handful
@@ -187,8 +185,7 @@ function renderDashboard(){
   // Business Summary — real rupee totals rather than unit counts, since
   // this is the "important hisab" (accounts) a dashboard should actually
   // lead with: what the current floor stock is worth, what's sold so far
-  // this month, and what's tied up in exchange units waiting to be
-  // resold.
+  // this month.
   const summaryEl = document.getElementById('dashBusinessSummary');
   if(summaryEl){
     const priceOf = model => allMasterBikes.find(b=>b.name===resolveModelName(model))?.price || 0;
@@ -202,13 +199,9 @@ function renderDashboard(){
         return at.getMonth()===now.getMonth() && at.getFullYear()===now.getFullYear();
       })
       .reduce((sum,u)=>sum + priceOf(u.model), 0);
-    const exchangeValue = [...exchangeData, ...exchangeSrData]
-      .filter(u=>(u.status||'In Stock')==='In Stock')
-      .reduce((sum,u)=>sum + (Number(u.valuation)||0), 0);
     const rows = [
       { label:'Current Stock Value', sub:`${[...invData, ...hhInvData].filter(u=>u.status==='Available').length} units available`, value:stockValue, icon:'fa-warehouse', color:'#0FA4AF' },
       { label:'Sold This Month', sub:`${soldThisMonth} unit${soldThisMonth!==1?'s':''} sold`, value:soldValueThisMonth, icon:'fa-chart-line', color:'#059669' },
-      { label:'Exchange Stock Value', sub:`${[...exchangeData, ...exchangeSrData].filter(u=>(u.status||'In Stock')==='In Stock').length} old bikes in stock (Mela + Showroom)`, value:exchangeValue, icon:'fa-right-left', color:'#EA580C' },
     ];
     summaryEl.innerHTML = rows.map(r=>`
       <div class="flex items-center justify-between gap-3">

@@ -94,8 +94,6 @@ async function updateStorageOverview(){
   const quotaCheck = document.getElementById('storageQuotaCards');
   if(!quotaCheck) return;
   const invCount = await getAccurateTotalInventoryCount();
-  const exCount = await getAccurateExchangeCount();
-  const exSrCount = await getAccurateExchangeSrCount();
   const used = getTotalStorageUsed();
 
   // Headline chips — the three things worth knowing before reading any of
@@ -161,9 +159,6 @@ async function updateStorageOverview(){
     { icon:'fa-warehouse', color:'#059669', label:'All Inventory', count: invCount, maxCount: MAX_TOTAL_INVENTORY_UNITS, sec:'allinv',
       usedBytes: invCount*RECORD_SIZE_ESTIMATE.inventoryUnit, maxBytes: MAX_TOTAL_INVENTORY_UNITS*RECORD_SIZE_ESTIMATE.inventoryUnit,
       sub: `${invCount} / ${MAX_TOTAL_INVENTORY_UNITS} units — up to ${formatBytes(MAX_TOTAL_INVENTORY_UNITS*RECORD_SIZE_ESTIMATE.inventoryUnit)} at full capacity` },
-    { icon:'fa-right-left', color:'#EA580C', label:'Exchange Stock (Mela + Showroom)', count: exCount+exSrCount, maxCount: MAX_EXCHANGE_STOCK, sec:'exchange',
-      usedBytes: (exCount+exSrCount)*RECORD_SIZE_ESTIMATE.exchangeUnit, maxBytes: MAX_EXCHANGE_STOCK*RECORD_SIZE_ESTIMATE.exchangeUnit,
-      sub: `${exCount+exSrCount} / ${MAX_EXCHANGE_STOCK} units (${exCount} Mela + ${exSrCount} Showroom) — up to ${formatBytes(MAX_EXCHANGE_STOCK*RECORD_SIZE_ESTIMATE.exchangeUnit)} at full capacity` },
     { icon:'fa-helmet-safety', color:'#7C3AED', label:'Accessories', count: accessories.length, maxCount: MAX_ACCESSORIES, sec:'acc',
       usedBytes: accessories.length*RECORD_SIZE_ESTIMATE.accessory, maxBytes: MAX_ACCESSORIES*RECORD_SIZE_ESTIMATE.accessory,
       sub: `${accessories.length} / ${MAX_ACCESSORIES} items — up to ${formatBytes(MAX_ACCESSORIES*RECORD_SIZE_ESTIMATE.accessory)} at full capacity` },
@@ -237,12 +232,10 @@ async function updateStorageOverview(){
   if(restoreCard) restoreCard.classList.toggle('hidden', currentUserRole !== 'owner');
   // Downloading a backup is safe for any staff to do (it's read-only,
   // doesn't touch live data) — only *restoring* one back into Firestore
-  // needs to be Master-only. Recondition ID is the one exception: a full
-  // backup contains every collection, not just Recondition/Exchange
-  // Stock, so it's outside what they're meant to have access to.
+  // needs to be Master-only.
   const backupBtn = document.getElementById('fullBackupBtn');
   if(backupBtn){
-    const canDownloadBackup = currentUserRole !== 'recondition';
+    const canDownloadBackup = true;
     backupBtn.classList.toggle('hidden', !canDownloadBackup);
     backupBtn.classList.toggle('flex', canDownloadBackup);
   }
@@ -257,7 +250,6 @@ async function updateStorageOverview(){
     const cloudBytes = documents.filter(d=>d.storageUrl).reduce((s,d)=>s+(d.sizeBytes||0),0);
     const firestoreBytes = (allMasterBikes.length*RECORD_SIZE_ESTIMATE.bike)
       + (invCount*RECORD_SIZE_ESTIMATE.inventoryUnit)
-      + ((exCount+exSrCount)*RECORD_SIZE_ESTIMATE.exchangeUnit)
       + (accessories.length*RECORD_SIZE_ESTIMATE.accessory)
       + (financeSchemes.length*RECORD_SIZE_ESTIMATE.financeScheme)
       + (chalanData.length*RECORD_SIZE_ESTIMATE.chalan)

@@ -43,4 +43,4 @@ window.cdropPick = (e, setter, value)=>{
 
 document.addEventListener('click', ()=>{ document.querySelectorAll('.cdrop-menu').forEach(m=>m.classList.add('hidden')); });
 
-let exchangeSearchTerm = '';
+

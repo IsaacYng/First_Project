@@ -7,7 +7,6 @@
 'use strict';
 
 window.downloadFullBackup = ()=>{
-  if(currentUserRole === 'recondition'){ toast('Recondition ID can only download Recondition Stock, Exchange Stock, and Blue Book files individually — not the full backup.','err'); return; }
   const btn = document.getElementById('fullBackupBtn');
   if(btn){ btn.disabled = true; btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Preparing…'; }
   try{
@@ -31,22 +30,6 @@ window.downloadFullBackup = ()=>{
       'Owner Name':s.owner==='other'?(s.ownerName||''):'', 'Status':s.status||'', 'HH Flag':s.hhFlag||'', 'Customer':s.customerName||'',
       'Sold From':s.soldFrom||'', 'Sold Date':fmtDate(s.soldAt), 'Added Date':fmtDate(s.addedAt)
     })));
-    addSheet('Exchange Stock (Mela)', exchangeData.map(s=>({
-      'S.N':s.sn||'', 'Model':s.model||'', 'Make Year':s.makeYear||'', 'RegNo':s.regNo||'', 'Valuation':s.valuation||0,
-      'Additional Valuation':s.additionalValuation||0, 'Payable Amount':s.payableAmount ?? ((s.valuation||0)-(s.additionalValuation||0)),
-      'Blue Book':s.blueBook==='yes'?'Yes':'No', 'Key':s.key==='yes'?'Yes':'No', 'File':s.file==='yes'?'Yes':'No',
-      'Ownership Transfer':s.inspectionStatus||'Pending', 'Blue Book File':documents.find(d=>d.id===s.blueBookDocId)?.fileName||'',
-      'Customer':s.customerName||'', 'Contact':s.contact||'', 'Pass Area':s.passArea||'', 'Mela':s.mela||'', 'Send To':s.sendTo||'', 'Status':s.status||'', 'Remarks':s.remarks||'',
-      'Added Date':fmtDate(s.addedAt)
-    })));
-    addSheet('Exchange Stock (Showroom)', exchangeSrData.map(s=>({
-      'S.N':s.sn||'', 'Model':s.model||'', 'Make Year':s.makeYear||'', 'RegNo':s.regNo||'', 'Valuation':s.valuation||0,
-      'Additional Valuation':s.additionalValuation||0, 'Payable Amount':s.payableAmount ?? ((s.valuation||0)-(s.additionalValuation||0)),
-      'Blue Book':s.blueBook==='yes'?'Yes':'No', 'Key':s.key==='yes'?'Yes':'No', 'File':s.file==='yes'?'Yes':'No',
-      'Ownership Transfer':s.inspectionStatus||'Pending', 'Blue Book File':documents.find(d=>d.id===s.blueBookDocId)?.fileName||'',
-      'Customer':s.customerName||'', 'Contact':s.contact||'', 'Send To':s.sendTo||'', 'Status':s.status||'', 'Remarks':s.remarks||'',
-      'Added Date':fmtDate(s.addedAt)
-    })));
     addSheet('Price List', allMasterBikes.map(b=>({
       'Model':b.name||'', 'Category':b.category||'', 'Price':b.price||0,
       '1st Party Insurance':b.firstPartyInsurance||0, '3rd Party Insurance':b.thirdPartyInsurance||0
@@ -68,7 +51,7 @@ window.downloadFullBackup = ()=>{
     })));
     addSheet('Customers', buildCustomerIndex().map(c=>({
       'Name':c.name, 'Contact':c.contact||'', 'Address':c.address||'',
-      'Purchases':c.purchases.length, 'Chalans':c.chalans.length, 'Exchanges':c.exchanges.length,
+      'Purchases':c.purchases.length, 'Chalans':c.chalans.length,
       'Last Activity': c.lastActivity ? c.lastActivity.toLocaleDateString('en-GB') : ''
     })));
     addSheet('Important Info', importantData.map(i=>({ 'Type':i.type||'', 'Value 1':i.value1||'', 'Value 2':i.value2||'', 'Note':i.note||'' })));
@@ -183,27 +166,6 @@ document.getElementById('restoreBackupBtn')?.addEventListener('click', async ()=
       hhFlag: (r['HH Flag']==='Sales'||r['HH Flag']==='Hide') ? r['HH Flag'] : null,
       customerName:String(r['Customer']||''), soldFrom:String(r['Sold From']||'')
     }), ()=>hhInvData.length < MAX_TOTAL_INVENTORY_UNITS);
-
-    await importSnCollection('Exchange Stock (Mela)', 'exchange_stock', r => ({
-      model:String(r['Model']||''), makeYear:String(r['Make Year']||''), regNo:String(r['RegNo']||''), valuation:Number(r['Valuation'])||0, additionalValuation:Number(r['Additional Valuation'])||0, payableAmount:(Number(r['Valuation'])||0)-(Number(r['Additional Valuation'])||0),
-      blueBook:yn(r['Blue Book']), key:yn(r['Key']), file:yn(r['File']), inspectionStatus: (r['Ownership Transfer']===undefined ? r['Inspection'] : r['Ownership Transfer'])==='Pass' ? 'Pass' : 'Pending', customerName:String(r['Customer']||''), contact:String(r['Contact']||''), passArea:String(r['Pass Area']||''), mela:String(r['Mela']||''),
-      sendTo:String(r['Send To']||'Bikers Phidim'), status:String(r['Status']||'In Stock'), remarks:String(r['Remarks']||'')
-    }), ()=>(exchangeData.length + exchangeSrData.length) < MAX_EXCHANGE_STOCK);
-
-    await importSnCollection('Exchange Stock (Showroom)', 'exchange_stock_showroom', r => ({
-      model:String(r['Model']||''), makeYear:String(r['Make Year']||''), regNo:String(r['RegNo']||''), valuation:Number(r['Valuation'])||0, additionalValuation:Number(r['Additional Valuation'])||0, payableAmount:(Number(r['Valuation'])||0)-(Number(r['Additional Valuation'])||0),
-      blueBook:yn(r['Blue Book']), key:yn(r['Key']), file:yn(r['File']), inspectionStatus: (r['Ownership Transfer']===undefined ? r['Inspection'] : r['Ownership Transfer'])==='Pass' ? 'Pass' : 'Pending', customerName:String(r['Customer']||''), contact:String(r['Contact']||''),
-      sendTo:String(r['Send To']||'Bikers Phidim'), status:String(r['Status']||'In Stock'), remarks:String(r['Remarks']||'')
-    }), ()=>(exchangeData.length + exchangeSrData.length) < MAX_EXCHANGE_STOCK);
-
-    // Backward compatibility — older backup files exported before the
-    // Showroom/Mela split still say plain "Exchange Stock"; treat that as
-    // Mela (the original meaning) so an old backup still restores cleanly.
-    await importSnCollection('Exchange Stock', 'exchange_stock', r => ({
-      model:String(r['Model']||''), makeYear:String(r['Make Year']||''), regNo:String(r['RegNo']||''), valuation:Number(r['Valuation'])||0, additionalValuation:Number(r['Additional Valuation'])||0, payableAmount:(Number(r['Valuation'])||0)-(Number(r['Additional Valuation'])||0),
-      blueBook:yn(r['Blue Book']), key:yn(r['Key']), file:yn(r['File']), inspectionStatus: (r['Ownership Transfer']===undefined ? r['Inspection'] : r['Ownership Transfer'])==='Pass' ? 'Pass' : 'Pending', customerName:String(r['Customer']||''), contact:String(r['Contact']||''), passArea:String(r['Pass Area']||''), mela:String(r['Mela']||''),
-      sendTo:String(r['Send To']||'Bikers Phidim'), status:String(r['Status']||'In Stock'), remarks:String(r['Remarks']||'')
-    }), ()=>(exchangeData.length + exchangeSrData.length) < MAX_EXCHANGE_STOCK);
 
     await importPlainCollection('Price List', 'bikes', r => ({
       name:String(r['Model']||''), category:String(r['Category']||''), price:Number(r['Price'])||0,

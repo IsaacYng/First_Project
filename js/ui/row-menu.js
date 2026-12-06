@@ -212,47 +212,6 @@ window._toggleKebab = (btn, type, id) => {
       { label:'Edit', icon:'fa-pen', onClick:()=>window._editInventory(id) },
       { label:'Delete', icon:'fa-trash-can', danger:true, onClick:()=>window._deleteEntry('inventory', id) }
     ]);
-  } else if(type === 'exchange_stock'){
-    const s = exchangeData.find(x=>x.id===id);
-    const cur = s?.status || 'In Stock';
-    const statusAction = cur === 'Sold'
-      ? [{ label:'Mark In Stock', icon:'fa-rotate-left', onClick:()=>window._setExchangeStatus(id, 'In Stock') }]
-      : [{ label:'Mark Sold', icon:'fa-tag', onClick:()=>window._setExchangeStatus(id, 'Sold') }];
-    openKebabMenuFor(btn, [
-      { label:'Select', icon:'fa-square-check', onClick:()=>window._selectRow('exchange_stock', id) },
-      ...statusAction,
-      { label:'Edit', icon:'fa-pen', onClick:()=>window._editExchange(id) },
-      { label:'Delete', icon:'fa-trash-can', danger:true, onClick:()=>window._deleteEntry('exchange_stock', id) }
-    ]);
-  } else if(type === 'exchange_stock_showroom'){
-    const s = exchangeSrData.find(x=>x.id===id);
-    const cur = s?.status || 'In Stock';
-    const statusAction = cur === 'Sold'
-      ? [{ label:'Mark In Stock', icon:'fa-rotate-left', onClick:()=>window._setExchangeSrStatus(id, 'In Stock') }]
-      : [{ label:'Mark Sold', icon:'fa-tag', onClick:()=>window._setExchangeSrStatus(id, 'Sold') }];
-    openKebabMenuFor(btn, [
-      { label:'Select', icon:'fa-square-check', onClick:()=>window._selectRow('exchange_stock_showroom', id) },
-      ...statusAction,
-      { label:'Edit', icon:'fa-pen', onClick:()=>window._editExchangeSr(id) },
-      { label:'Delete', icon:'fa-trash-can', danger:true, onClick:()=>window._deleteEntry('exchange_stock_showroom', id) }
-    ]);
-  } else if(type === 'payment_ledger'){
-    openKebabMenuFor(btn, [
-      { label:'Edit', icon:'fa-pen', onClick:()=>window._editPaymentLedger(id) },
-      { label:'Delete', icon:'fa-trash-can', danger:true, onClick:()=>window._deleteEntry('payment_ledger', id) }
-    ]);
-  } else if(type === 'recondition_stock'){
-    const s = reconStockData.find(x=>x.id===id);
-    const cur = s?.status || 'In Stock';
-    const statusAction = cur === 'Sold'
-      ? [{ label:'Mark In Stock', icon:'fa-rotate-left', onClick:()=>window._setReconStockStatus(id, 'In Stock') }]
-      : [{ label:'Mark Sold', icon:'fa-tag', onClick:()=>window._setReconStockStatus(id, 'Sold') }];
-    openKebabMenuFor(btn, [
-      { label:'Select', icon:'fa-square-check', onClick:()=>window._selectRow('recondition_stock', id) },
-      ...statusAction,
-      { label:'Edit', icon:'fa-pen', onClick:()=>window._editReconStock(id) },
-      { label:'Delete', icon:'fa-trash-can', danger:true, onClick:()=>window._deleteEntry('recondition_stock', id) }
-    ]);
   } else if(type === 'finance_schemes'){
     openKebabMenuFor(btn, [
       { label:'Edit', icon:'fa-pen', onClick:()=>window._editFinance(id) },

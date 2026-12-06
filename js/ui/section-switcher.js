@@ -7,9 +7,9 @@
 'use strict';
 
 /* ─── Nav ─── */
-const SEC_TITLES = { financeTool:'DP Allocations', sheetTool:'EMI Rate Sheet', dashboard:'Dashboard', price:'Master Price List', inv:'Live Inventory', hhinv:'HH Inventory (Outdoor/Mela)', allinv:'All Inventory (Combined)', exchange:'Mela Exchange (Old Bikes)', exchangeSr:'Showroom Exchange (Old Bikes)', customers:'Customers', fin:'HFL Finance Options', acc:'Accessories Inventory', docs:'Document Vault', storage:'Storage', events:'Events & Offers', stock:'Stock Report', hhstock:'HH Stock Report', chalans:'Chalan Records', history:'Activity Log', trash:'Trash', important:'Important Info', modelAliases:'Model Aliases' };
+const SEC_TITLES = { financeTool:'DP Allocations', sheetTool:'EMI Rate Sheet', dashboard:'Dashboard', price:'Master Price List', inv:'Live Inventory', hhinv:'HH Inventory (Outdoor/Mela)', allinv:'All Inventory (Combined)', customers:'Customers', fin:'HFL Finance Options', acc:'Accessories Inventory', docs:'Document Vault', storage:'Storage', events:'Events & Offers', stock:'Stock Report', hhstock:'HH Stock Report', chalans:'Chalan Records', history:'Activity Log', trash:'Trash', important:'Important Info', modelAliases:'Model Aliases' };
 
-const SEC_IDS = { financeTool:'secFinanceTool', sheetTool:'secSheetTool', dashboard:'secDashboard', price:'secPrice', inv:'secInv', hhinv:'secHHInv', allinv:'secAllInv', exchange:'secExchange', exchangeSr:'secExchangeSr', reconditionStock:'secReconditionStock', paymentLedger:'secPaymentLedger', customers:'secCustomers', fin:'secFin', acc:'secAcc', docs:'secDocs', storage:'secStorage', events:'secEvents', stock:'secStock', hhstock:'secHHStock', chalans:'secChalans', history:'secHistory', trash:'secTrash', important:'secImportant', modelAliases:'secModelAliases' };
+const SEC_IDS = { financeTool:'secFinanceTool', sheetTool:'secSheetTool', dashboard:'secDashboard', price:'secPrice', inv:'secInv', hhinv:'secHHInv', allinv:'secAllInv', customers:'secCustomers', fin:'secFin', acc:'secAcc', docs:'secDocs', storage:'secStorage', events:'secEvents', stock:'secStock', hhstock:'secHHStock', chalans:'secChalans', history:'secHistory', trash:'secTrash', important:'secImportant', modelAliases:'secModelAliases' };
 
 // Starts a page's Firestore listener the first time that page is opened,
 // then remembers it's running so re-visiting costs nothing. Keeps sign-in
@@ -76,17 +76,6 @@ function showNavLoader(){
 }
 
 window.switchSec=(sec)=>{
-  // A Recondition ID exists to manage their own Recondition Stock and
-  // Exchange Stock (Mela + Showroom), plus view a few reference pages —
-  // sending them anywhere else in the app exposes business data (pricing,
-  // other customers' records, dealership finances) that isn't their job
-  // to see, so every section but the allowed ones redirects back here
-  // regardless of how the navigation was triggered.
-  const RECON_ALLOWED_SECTIONS = ['reconditionStock','exchange','exchangeSr','docs','storage','price','events','trash','sheetTool'];
-  if(currentUserRole === 'recondition' && !RECON_ALLOWED_SECTIONS.includes(sec)){
-    toast("Recondition ID doesn't have access to that section.",'err');
-    sec = 'reconditionStock';
-  }
   if(sec==='history' && currentUserRole !== 'owner'){
     toast("Only a Master ID can view the full Activity Log — your own recent activity is in My Profile.",'err');
     sec = 'price';
@@ -103,11 +92,11 @@ window.switchSec=(sec)=>{
     toast("Only a Master ID can manage Model Aliases.",'err');
     sec = 'price';
   }
-  // Remembered across reloads (see onAuthStateChanged) so refreshing the
-  // page lands back on whatever page was actually open, instead of always
-  // resetting to Dashboard. Saved after all the role-redirects above run,
+  // Remembered for this browser tab only (sessionStorage): a refresh lands
+  // back on the page that was open, while a new tab or a fresh login
+  // starts on the Dashboard. Saved after all the role-redirects above run,
   // so it's always the section the user actually ended up seeing.
-  try{ localStorage.setItem('yng_lastSection', sec); }catch(e){}
+  try{ sessionStorage.setItem('yng_lastSection', sec); }catch(e){}
   // Belt-and-suspenders: force display via inline style directly, on TOP of
   // the class toggle — inline styles always win regardless of any CSS
   // specificity/cascade conflict that might exist in a given environment,
@@ -140,8 +129,6 @@ window.switchSec=(sec)=>{
     }
   }
   if(sec==='allinv') renderAllInventoryTable();
-  if(sec==='exchange') renderExchangeTable();
-  if(sec==='exchangeSr') renderExchangeSrTable();
   if(sec==='customers') renderCustomersPage();
   if(sec==='docs') renderDocumentsPage();
   if(sec==='storage') updateStorageOverview();

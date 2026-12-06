@@ -24,42 +24,8 @@ window._saveSn=async(col,id,val)=>{
   }catch(e){ toast('Failed: '+friendlyError(e),'err'); }
 };
 
-// When an Exchange unit is deleted, its Blue Book file in Document Vault
-// has nothing pointing at it anymore — so it follows the unit into Trash
-// (same 7-day window) instead of quietly occupying storage forever.
-// Failures here are logged but never block the unit's own deletion.
-async function trashLinkedBlueBook(docId){
-  try{
-    const d = documents.find(x=>x.id===docId);
-    if(!d) return;
-    await moveToTrash('documents', docId, d);
-    await deleteDoc(doc(db,'documents',docId));
-  }catch(e){
-    console.error('Blue Book cleanup failed for doc', docId, e);
-  }
-}
-
-function blockIfReconditionOnly(){
-  if(currentUserRole === 'recondition'){
-    toast('Recondition ID can view this, but only Recondition Stock and Exchange Stock can be edited.','err');
-    return true;
-  }
-  return false;
-}
-
 window._deleteEntry=async(col,id)=>{
-  if(currentUserRole === 'recondition'){
-    const RECONDITION_ALLOWED_COLLECTIONS = ['recondition_stock','exchange_stock','exchange_stock_showroom'];
-    // Blue Book files belong to the Recondition Stock units they're
-    // attached to, so a Recondition ID manages those too — but only Blue
-    // Books, never the rest of the Document Vault.
-    const isOwnBlueBook = col === 'documents' && documents.find(d=>d.id===id)?.category === 'Blue Book';
-    if(!RECONDITION_ALLOWED_COLLECTIONS.includes(col) && !isOwnBlueBook){
-      toast('Recondition ID can only change Recondition Stock, Exchange Stock, and Blue Book files — everything else is view-only.','err');
-      return;
-    }
-  }
-  if(col==='documents' && currentUserRole !== 'owner' && currentUserRole !== 'recondition'){
+  if(col==='documents' && currentUserRole !== 'owner'){
     // A Normal ID can only delete a document they uploaded themselves —
     // anyone else's upload still needs a Master ID.
     const d = documents.find(x=>x.id===id);
@@ -137,52 +103,8 @@ window._deleteEntry=async(col,id)=>{
         }
       }
       toast('HH unit moved to Trash — S.N renumbered automatically.');
-    } else if(col==='exchange_stock'){
-      const target = exchangeData.find(x=>x.id===id);
-      const deletedSn = target ? Number(target.sn)||0 : 0;
-
-      if(target) await moveToTrash('exchange_stock', id, target);
-      await deleteDoc(doc(db,col,id));
-      if(target) logActivity('Deleted', 'exchange_stock', target);
-      // The unit's Blue Book file goes to Trash with it, rather than
-      // sitting in Document Vault forever with nothing pointing at it.
-      // Same 7-day recovery window, so restoring the unit and re-linking
-      // the file is still possible.
-      if(target?.blueBookDocId) await trashLinkedBlueBook(target.blueBookDocId);
-
-      if(deletedSn){
-        const toShift = exchangeData.filter(x=>x.id!==id && Number(x.sn)>deletedSn);
-        if(toShift.length){
-          const batch = writeBatch(db);
-          toShift.forEach(x=>batch.update(doc(db,'exchange_stock',x.id),{sn:Number(x.sn)-1}));
-          await batch.commit();
-        }
-      }
-      toast('Exchange unit moved to Trash — S.N renumbered automatically.');
-    } else if(col==='exchange_stock_showroom'){
-      // Showroom Exchange needs its own branch, exactly like Mela
-      // Exchange above — falling through to the generic `else` meant its
-      // records were deleted with no Trash copy (unrecoverable) and no
-      // S.N renumbering, unlike every other collection in the app.
-      const target = exchangeSrData.find(x=>x.id===id);
-      const deletedSn = target ? Number(target.sn)||0 : 0;
-
-      if(target) await moveToTrash('exchange_stock_showroom', id, target);
-      await deleteDoc(doc(db,col,id));
-      if(target) logActivity('Deleted', 'exchange_stock_showroom', target);
-      if(target?.blueBookDocId) await trashLinkedBlueBook(target.blueBookDocId);
-
-      if(deletedSn){
-        const toShift = exchangeSrData.filter(x=>x.id!==id && Number(x.sn)>deletedSn);
-        if(toShift.length){
-          const batch = writeBatch(db);
-          toShift.forEach(x=>batch.update(doc(db,'exchange_stock_showroom',x.id),{sn:Number(x.sn)-1}));
-          await batch.commit();
-        }
-      }
-      toast('Showroom exchange unit moved to Trash — S.N renumbered automatically.');
     } else {
-      const srcArr = col==='finance_schemes' ? financeSchemes : (col==='accessories' ? accessories : (col==='events' ? events : (col==='documents' ? documents : (col==='payment_ledger' ? paymentLedgerData : []))));
+      const srcArr = col==='finance_schemes' ? financeSchemes : (col==='accessories' ? accessories : (col==='events' ? events : (col==='documents' ? documents : [])));
       const target = srcArr.find(x=>x.id===id);
       if(target) await moveToTrash(col, id, target);
       await deleteDoc(doc(db,col,id));
