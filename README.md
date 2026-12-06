@@ -1,6 +1,6 @@
 # Bajaj Admin Panel
 
-Admin panel for Samriddhi And Brothers Auto (Bikers Phidim / Go! YNG) — inventory, HH stock, exchange, finance tools, reports and more.
+Admin panel for Samriddhi And Brothers Auto (Bikers Phidim / Go! YNG) — inventory, HH stock, finance tools, reports and more.
 Plain HTML + CSS + JavaScript and Firebase. Tailwind utilities are pre-built into a static file (`css/tailwind.css`), so no Tailwind CDN is loaded at runtime.
 
 ## Structure
@@ -8,7 +8,7 @@ Plain HTML + CSS + JavaScript and Firebase. Tailwind utilities are pre-built int
 - `css/` — stylesheets by area (base, auth, layout, components, sections, tools, print)
   - `css/tailwind.css` — generated file (do not edit by hand), loaded last
 - `tailwind.config.js`, `src/tailwind-input.css`, `package.json` — only needed to regenerate `css/tailwind.css`
-- `js/` — scripts by feature (inventory, hh, exchange, finance, chalan, reports, auth, ...)
+- `js/` — scripts by feature (inventory, hh, finance, chalan, reports, auth, ...)
   - `js/boot/startup.js` must always load **last**
 
 ## Run locally
@@ -35,3 +35,14 @@ python3 -m http.server 8000
   ```
   then commit the updated `css/tailwind.css`. Plain CSS you write in `css/*.css` needs no rebuild.
 - When adding a JS file, put its `<script defer>` line in `index.html` before `js/boot/startup.js`. Do not reorder CSS links.
+
+## UI theme ("Quiet authority")
+- `css/theme/quiet-authority.css` — the whole UI/UX refinement layer (tokens, typography, buttons, forms, tables, shell, a11y focus, reduced-motion). Pure CSS, screen-only (print untouched).
+- It is loaded **after** `css/tailwind.css`. Remove its `<link>` in `index.html` to revert instantly.
+- Change colours/radius/shadows from the `:root` variables at the top of that file.
+
+## Removed from this project
+Exchange (Mela + Showroom), Payment Ledger, Recondition Stock, Blue Book tools and the "Recondition ID" role now live in a separate project. Their sections, scripts, CSS, limits, backup sheets and role logic were removed here.
+
+## Page memory
+A browser refresh stays on the open page (kept per tab in sessionStorage, key `yng_lastSection`). A new tab or a fresh login always opens the Dashboard.
