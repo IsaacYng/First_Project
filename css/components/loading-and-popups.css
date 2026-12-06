@@ -1,0 +1,32 @@
+/* ==========================================================================
+   css/components/loading-and-popups.css
+   Skeleton/section loading shimmer, bulk-import popup, live activity popups
+   Bajaj Admin Panel — stylesheet order is defined in index.html (cascade matters).
+   ========================================================================== */
+
+/* Skeleton loading shimmer — shown on the dashboard while the Firestore
+   data is still arriving, so numbers don't flash "0" before they load. */
+.skel{ display:inline-block; vertical-align:middle; background:linear-gradient(90deg,#EAE0D8 25%,#F5EDE7 50%,#EAE0D8 75%); background-size:200% 100%; animation:skelShimmer 1.3s ease-in-out infinite; border-radius:7px; }
+@keyframes skelShimmer{ 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+.skel-num{ width:58px; height:32px; }
+.skel-line{ height:12px; border-radius:5px; }
+/* Full-section loading shimmer shown briefly on every nav switch */
+.nav-switch-loader{ position:absolute; inset:0; background:var(--bg-page); z-index:45; display:flex; flex-direction:column; gap:14px; padding:24px 20px; transition:opacity .25s ease; overflow:hidden; }
+/* Bulk-import moved into a popup (installImportModals) */
+.import-trigger-btn{ display:inline-flex; align-items:center; gap:8px; padding:10px 18px; border-radius:12px; border:1.5px solid var(--border-strong); background:var(--bg-surface); color:var(--text-secondary); font-size:13px; font-weight:700; box-shadow:var(--shadow-sm); transition:all .15s; margin-bottom:20px; cursor:pointer; }
+.import-trigger-btn:hover{ border-color:var(--brand); color:var(--brand); transform:translateY(-1px); }
+.import-trigger-btn i{ color:#059669; }
+.import-modal-overlay{ position:fixed; inset:0; background:rgba(0,49,53,.5); z-index:70; display:none; align-items:flex-start; justify-content:center; padding:24px 16px; overflow-y:auto; }
+.import-modal-overlay.flex{ display:flex; }
+.import-modal-box{ position:relative; background:var(--bg-surface); border-radius:22px; width:100%; max-width:660px; margin:auto; box-shadow:var(--shadow-lift); }
+.import-modal-close{ position:absolute; top:14px; right:14px; width:34px; height:34px; border:none; background:var(--bg-surface-2); border-radius:10px; color:var(--text-muted); cursor:pointer; z-index:2; display:flex; align-items:center; justify-content:center; }
+.import-modal-close:hover{ background:var(--danger-soft-bg); color:var(--danger); }
+/* Live activity popups ("pop pop") — a colleague's action slides in */
+.live-pop-wrap{ position:fixed; top:72px; right:14px; z-index:800; display:flex; flex-direction:column; gap:10px; max-width:300px; pointer-events:none; }
+.live-pop{ pointer-events:auto; background:#fff; border:1px solid var(--border); border-left:3px solid var(--brand); border-radius:14px; box-shadow:var(--shadow-md); padding:11px 13px; display:flex; align-items:center; gap:11px; cursor:pointer; animation:livePopIn .32s cubic-bezier(.34,1.56,.64,1); }
+@keyframes livePopIn{ from{opacity:0; transform:translateX(34px)} to{opacity:1; transform:translateX(0)} }
+.live-pop.out{ animation:livePopOut .25s ease forwards; }
+@keyframes livePopOut{ to{opacity:0; transform:translateX(34px)} }
+.live-pop .lp-ic{ width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; color:#fff; flex-shrink:0; font-size:13px; }
+.live-pop .lp-who{ font-size:12px; font-weight:800; color:var(--text-primary); }
+.live-pop .lp-what{ font-size:11px; color:var(--text-tertiary); }

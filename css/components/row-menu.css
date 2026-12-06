@@ -1,0 +1,42 @@
+/* ==========================================================================
+   css/components/row-menu.css
+   Row action kebab (3-dot) menu + selected-row glow
+   Bajaj Admin Panel — stylesheet order is defined in index.html (cascade matters).
+   ========================================================================== */
+
+/* ═══ ROW ACTION KEBAB MENU (3-dot) ═══ */
+.kebab-btn{
+  width:32px; height:32px; border-radius:9px; display:flex; align-items:center; justify-content:center;
+  color:#64748B; background:#F8FAFC; border:1.5px solid #E2E8F0; cursor:pointer;
+  transition:all .15s ease; flex-shrink:0;
+}
+.kebab-btn:hover{ background:#EEF2F7; border-color:#CBD5E1; color:#334155; }
+.kebab-btn.active{ background:#EFEFF1; border-color:#0FA4AF; color:#0FA4AF; }
+/* Select/checkbox column stays hidden until "Select" is tapped from a
+   row's action menu (or the bulk bar is otherwise engaged) — keeps the
+   table clean day-to-day instead of always showing tick-boxes. */
+#stockTable .sel-col, #hhInvTable .sel-col, #chalanTable .sel-col, #exchangeTable .sel-col, #exchangeSrTable .sel-col, #reconStockTable .sel-col{ display:none; }
+#stockTable.select-mode .sel-col, #hhInvTable.select-mode .sel-col, #chalanTable.select-mode .sel-col, #exchangeTable.select-mode .sel-col, #exchangeSrTable.select-mode .sel-col, #reconStockTable.select-mode .sel-col{ display:table-cell; }
+/* Selected-row glow — Bajaj blue tint so a ticked unit is obvious at a
+   glance, not just a tiny checkmark easy to lose track of. */
+#stockTable.select-mode tbody tr.row-selected, #hhInvTable.select-mode tbody tr.row-selected, #chalanTable.select-mode tbody tr.row-selected, #exchangeTable.select-mode tbody tr.row-selected, #exchangeSrTable.select-mode tbody tr.row-selected, #reconStockTable.select-mode tbody tr.row-selected {
+  background: #DFF3F4 !important;
+  box-shadow: inset 3px 0 0 #0FA4AF;
+  transition: background .15s ease;
+}
+#stockTable.select-mode tbody tr, #hhInvTable.select-mode tbody tr, #chalanTable.select-mode tbody tr, #exchangeTable.select-mode tbody tr, #exchangeSrTable.select-mode tbody tr, #reconStockTable.select-mode tbody tr { transition: background .15s ease; }
+.kebab-menu{
+  position:fixed; z-index:550; min-width:150px; background:#fff; border-radius:12px;
+  border:1px solid #E2E8F0; box-shadow:0 10px 30px rgba(15,23,42,.14), 0 2px 8px rgba(15,23,42,.06);
+  padding:6px; animation:slideIn .14s ease both;
+}
+.kebab-menu button{
+  width:100%; display:flex; align-items:center; gap:9px; padding:9px 11px; border-radius:8px;
+  font-size:13px; font-weight:600; text-align:left; background:none; border:none; cursor:pointer;
+  color:#334155; transition:background .12s ease;
+}
+.kebab-menu button i{ width:14px; text-align:center; font-size:12px; flex-shrink:0; }
+.kebab-menu button:hover{ background:#F1F5F9; }
+.kebab-menu button.kebab-del{ color:#ef4444; }
+.kebab-menu button.kebab-del:hover{ background:#FDEDED; }
+.kebab-menu button.kebab-edit:hover{ background:#EFEFF1; color:#0FA4AF; }

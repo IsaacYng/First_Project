@@ -1,0 +1,40 @@
+/* ==========================================================================
+   css/sections/storage-overview.css
+   Storage Overview ("Cloudly") cards and folder tiles
+   Bajaj Admin Panel — stylesheet order is defined in index.html (cascade matters).
+   ========================================================================== */
+
+/* ═══════════════════════════════════════════════════════════════════
+   STORAGE OVERVIEW — "Cloudly" redesign, per reference screenshot.
+   Same underlying data/logic as before (updateStorageOverview() still
+   computes the exact same rows[] array); only the render step now
+   splits that array across two containers — #storageQuotaCards (the
+   first few, as colourful pastel quota cards) and #storageFolderGrid
+   (the rest, as compact folder tiles) — instead of one plain list.
+   Every Master-only gate (totalStorageWrap, migrateStorageCard,
+   restoreBackupCard, docStorageSettingsBtn) is untouched. ────────── */
+#secStorage .cloud-card{ background:#fff; border-radius:22px; border:1px solid #DDE0E5; box-shadow:0 1px 3px rgba(16,24,40,.07); }
+#secStorage .quota-card{ border-radius:20px; padding:16px; position:relative; overflow:hidden; }
+#secStorage .quota-card .qc-icon{
+  width:34px; height:34px; border-radius:10px; background:rgba(255,255,255,.7); display:flex; align-items:center; justify-content:center;
+  margin-bottom:10px;
+}
+#secStorage .quota-card .qc-label{ font-size:11px; font-weight:700; color:#5B6272; }
+#secStorage .quota-card .qc-count{ font-size:1.15rem; font-weight:800; color:#0B0D12; margin-top:1px; }
+#secStorage .quota-card .qc-bar-track{ height:5px; border-radius:99px; background:rgba(11,13,18,.08); margin-top:12px; overflow:hidden; }
+#secStorage .quota-card .qc-bar-fill{ height:100%; border-radius:99px; }
+#secStorage .quota-card .qc-view{
+  display:flex; align-items:center; justify-content:space-between; margin-top:10px; font-size:11px; font-weight:700; color:#0B0D12;
+  cursor:pointer; opacity:.75; transition:opacity .15s;
+}
+#secStorage .quota-card .qc-view:hover{ opacity:1; }
+#secStorage .folder-tile{
+  display:flex; align-items:center; gap:10px; background:#FAFAFB; border:1px solid #F0F1F3; border-radius:14px; padding:11px 13px; cursor:pointer;
+  transition:border-color .15s, transform .15s;
+}
+#secStorage .folder-tile:hover{ border-color:var(--brand); transform:translateY(-2px); }
+#secStorage .folder-tile .ft-icon{ width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+#secStorage .folder-tile .ft-label{ font-size:12px; font-weight:700; color:#1F2430; }
+#secStorage .folder-tile .ft-count{ font-size:10.5px; color:#8B93A3; font-weight:600; }
+#secStorage .donut-wrap{ width:170px; height:170px; margin:0 auto; }
+#secStorage .donut-legend-dot{ width:9px; height:9px; border-radius:50%; display:inline-block; flex-shrink:0; }

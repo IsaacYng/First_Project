@@ -1,0 +1,110 @@
+/* ==========================================================================
+   css/sections/recondition-and-filters.css
+   Recondition view-only sections, filter tab rows, custom dropdowns
+   Bajaj Admin Panel — stylesheet order is defined in index.html (cascade matters).
+   ========================================================================== */
+
+/* ── Recondition ID: view-only sections ──────────────────────────────
+   These pages are visible to a Recondition ID for reference, but every
+   control that would change something is removed rather than left to
+   fail on tap. The JS guards (blockIfReconditionOnly / _deleteEntry)
+   still run underneath — this is the visual half of the same rule, not
+   the security boundary on its own. Recondition Stock and Exchange
+   Stock (Mela + Showroom) are deliberately NOT in this list: those
+   they fully control. */
+body.role-recondition #secPrice .kebab-btn,
+body.role-recondition #secPrice .cta-primary,
+body.role-recondition #secPrice button[onclick*="openCategoryModal"],
+body.role-recondition #secFin .kebab-btn,
+body.role-recondition #secFin .cta-primary,
+body.role-recondition #secEvents .kebab-btn,
+body.role-recondition #secEvents .cta-primary,
+body.role-recondition #secStorage .cta-primary,
+body.role-recondition #secStorage button[onclick*="openSystemLimits"],
+body.role-recondition #secStorage #fullBackupBtn,
+body.role-recondition #secStorage #restoreBackupCard,
+body.role-recondition #secTrash button[onclick*="emptyTrash"],
+body.role-recondition #secTrash button[onclick*="permanentlyDelete"],
+body.role-recondition #secDocs .cta-primary,
+body.role-recondition #secDocs button[onclick*="uploadDocument"],
+body.role-recondition #priceBulkImportCard{
+  display: none !important;
+}
+.ex-status-tab:hover{ color:#1F2430; }
+.ex-status-tab.active{ background:#fff; color:#0FA4AF; box-shadow:0 1px 3px rgba(15,23,42,.1); }
+.ex-status-tab.active .pill-count{ background:#0FA4AF; color:#fff; }
+.ex-sendto-tab{ color:#7C8494; display:inline-flex; align-items:center; gap:5px; }
+.ex-sendto-tab:hover{ color:#1F2430; }
+.ex-sendto-tab.active{ background:#fff; color:#B45309; box-shadow:0 1px 3px rgba(15,23,42,.1); }
+.ex-sendto-tab.active .pill-count{ background:#964734; color:#fff; }
+/* Filter tab rows scroll horizontally on narrow screens instead of
+   wrapping — a tab dropping to its own second line looked broken, and a
+   sideways swipe is a more natural mobile gesture than a wrapped grid. */
+.filter-scroll{
+  display:flex; align-items:center; gap:4px; flex-wrap:nowrap;
+  overflow-x:auto; -webkit-overflow-scrolling:touch;
+  scrollbar-width:none; -ms-overflow-style:none;
+  mask-image:linear-gradient(to right, #000 calc(100% - 22px), transparent 100%);
+  -webkit-mask-image:linear-gradient(to right, #000 calc(100% - 22px), transparent 100%);
+}
+.filter-scroll::-webkit-scrollbar{ display:none; }
+.filter-scroll > *{ flex-shrink:0; white-space:nowrap; }
+@media (min-width:900px){
+  .filter-scroll{ mask-image:none; -webkit-mask-image:none; }
+}
+.filter-count-badge{
+  display:inline-flex; align-items:center; justify-content:center;
+  min-width:16px; height:16px; padding:0 4px; border-radius:999px;
+  background:rgba(15,23,42,.08); color:inherit; font-size:9.5px; font-weight:800;
+  margin-left:5px; line-height:1;
+}
+.doc-type-tab.active .filter-count-badge{ background:rgba(0,49,53,.12); }
+/* Custom model-filter dropdown — native <select> option lists can't be
+   restyled consistently across browsers (Android shows a plain blue-
+   highlight system list), so this is a fully custom button+menu instead,
+   matching the rest of the app's look and making the active choice obvious. */
+.model-filter-btn{
+  display:flex; align-items:center; gap:8px; background:#F8FAFC; border:2px solid #E2E8F0;
+  border-radius:999px; padding:0 12px; height:38px; font-size:13px; font-weight:600; color:#334155;
+  min-width:140px; max-width:200px; cursor:pointer; transition:all .15s ease;
+}
+.model-filter-btn:hover{ border-color:#0FA4AF; }
+.model-filter-btn.menu-open{ border-color:#0FA4AF; box-shadow:0 0 0 3px #DFF3F4; }
+/* Consistent dropdown for all list filters (destinations, models, melas) */
+.filter-select{
+  -webkit-appearance:none; appearance:none;
+  background-color:var(--bg-surface);
+  border:1.5px solid var(--border);
+  border-radius:999px;
+  padding:0 34px 0 15px; height:38px; line-height:38px;
+  font-size:12.5px; font-weight:700; color:var(--text-secondary);
+  font-family:'DM Sans',sans-serif; letter-spacing:.01em;
+  min-width:152px; max-width:240px; cursor:pointer; outline:none;
+  transition:border-color .18s ease, box-shadow .18s ease, background-color .18s ease, transform .12s ease;
+  box-shadow:var(--shadow-sm);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239F6A4A' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 13px center; background-size:12px;
+  text-overflow:ellipsis;
+}
+.filter-select:hover{ border-color:var(--brand-soft-border); background-color:var(--brand-soft-bg); transform:translateY(-1px); }
+.filter-select:focus{ border-color:var(--brand); box-shadow:0 0 0 3px rgba(150,71,52,.16); }
+.filter-select option{ color:var(--text-primary); font-weight:600; background:var(--bg-surface); }
+/* Custom themed dropdown menu (so the OPEN list matches the warm theme,
+   not the browser's dark native picker). */
+.cdrop{ position:relative; display:inline-block; }
+.cdrop-btn{ text-align:left; }
+.cdrop-cur{ display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cdrop-menu{
+  position:absolute; z-index:60; top:calc(100% + 6px); left:0; min-width:100%; width:max-content; max-width:min(280px, calc(100vw - 32px));
+  max-height:300px; overflow-y:auto; background:var(--bg-surface); border:1px solid var(--border);
+  border-radius:14px; box-shadow:var(--shadow-md); padding:6px;
+}
+.cdrop-menu.align-right{ left:auto; right:0; }
+.cdrop-menu.hidden{ display:none; }
+.cdrop-menu button{
+  display:block; width:100%; text-align:left; padding:9px 12px; border:none; background:transparent;
+  border-radius:9px; font-size:13px; font-weight:600; color:var(--text-secondary); cursor:pointer;
+  transition:background .12s, color .12s; white-space:nowrap;
+}
+.cdrop-menu button:hover{ background:var(--brand-soft-bg); color:var(--brand); }
+.cdrop-menu button.active{ background:var(--brand-soft-bg); color:var(--brand); }

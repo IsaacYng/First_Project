@@ -1,0 +1,59 @@
+/* ==========================================================================
+   css/components/badges-skeleton-dropzones.css
+   Skeleton shimmer, muted status badges, import drop zones
+   Bajaj Admin Panel — stylesheet order is defined in index.html (cascade matters).
+   ========================================================================== */
+
+/* ═══ Skeleton shimmer (global) — used anywhere a numeric value is
+   still loading from Firestore, instead of a misleading "0" that reads
+   as an actual zero price/count. Add class="skel" to any value element;
+   JS removes it the moment real data arrives. ═══ */
+.skel{
+  color:transparent !important; border-radius:5px; position:relative; overflow:hidden;
+  background:linear-gradient(90deg,var(--bg-surface-3) 25%,var(--bg-surface-2) 37%,var(--bg-surface-3) 63%);
+  background-size:400% 100%; animation:app_shimmer 1.4s ease infinite;
+  display:inline-block; min-width:44px; min-height:1em;
+}
+@keyframes app_shimmer{ 0%{background-position:100% 50%} 100%{background-position:0 50%} }
+
+/* ═══ Muted status badges (design tokens: neutral / blue / amber / red / green) ═══ */
+.badge{ display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:7px; font-size:11px; font-weight:700; letter-spacing:.01em; border:1px solid transparent; line-height:1.5; }
+.badge-neutral{ background:var(--bg-surface-3); color:var(--text-tertiary); border-color:var(--border); }
+.badge-blue{ background:var(--brand-soft-bg-2); color:var(--brand); border-color:var(--brand-soft-border); }
+.badge-amber{ background:var(--amber-soft-bg); color:var(--amber-dark); border-color:var(--amber-soft-border); }
+.badge-red{ background:var(--danger-soft-bg); color:var(--danger-text); border-color:var(--danger-soft-border); }
+.badge-green{ background:var(--success-soft-bg); color:var(--success-text); border-color:var(--success-soft-border); }
+
+/* Refined card / table chrome (elite, low-contrast) */
+.yng-card-shell{ border-color:var(--border) !important; box-shadow:var(--shadow-sm) !important; background:var(--bg-surface) !important; transition:box-shadow .2s ease, transform .2s ease, border-color .2s ease !important; }
+/* Import dropzone drag-over highlight (applied by installImportDropzones) */
+label.drop-active{ border-color:var(--success) !important; background:var(--success-soft-bg) !important; box-shadow:0 0 0 3px rgba(41,143,96,.14) !important; transform:translateY(-1px); }
+label.drop-active *{ pointer-events:none; }
+/* Reference-style upload/import zone (Import products mock) */
+label.imp-zone{ display:flex !important; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:5px; width:100%; min-height:158px; padding:22px 16px !important; }
+.imp-illus{ position:relative; height:46px; width:96px; margin-bottom:6px; }
+.imp-chip{ position:absolute; top:2px; left:34px; width:30px; height:38px; border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:8.5px; font-weight:800; color:#fff; box-shadow:0 5px 12px rgba(0,49,53,.18); }
+.imp-chip.l{ transform:rotate(-12deg) translateX(-22px); background:#2E7D5B; }
+.imp-chip.m{ transform:translateY(-2px); background:var(--brand); z-index:2; }
+.imp-chip.r{ transform:rotate(12deg) translateX(22px); background:var(--chai,#964734); }
+.imp-title{ font-size:14px; font-weight:700; color:var(--text-primary); }
+.imp-sub{ font-size:11.5px; color:var(--text-muted); }
+.imp-browse{ margin-top:9px; padding:7px 20px; border-radius:999px; background:var(--bg-surface); border:1.5px solid var(--border-strong); font-size:12px; font-weight:700; color:var(--text-secondary); box-shadow:var(--shadow-sm); transition:all .15s; }
+label.imp-zone:hover .imp-browse{ border-color:var(--brand); color:var(--brand); }
+.imp-filecard{ display:flex; align-items:center; gap:12px; width:100%; padding:12px 14px 16px; border-radius:14px; background:var(--bg-surface); border:1px solid var(--border); position:relative; text-align:left; }
+.imp-file-ic{ width:36px; height:42px; border-radius:8px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:13px; flex-shrink:0; background:var(--brand); }
+.imp-file-name{ font-size:13px; font-weight:700; color:var(--text-primary); word-break:break-all; line-height:1.25; }
+.imp-file-meta{ font-size:11px; color:var(--text-muted); margin-top:1px; }
+.imp-file-x{ margin-left:auto; width:26px; height:26px; border-radius:8px; border:none; background:transparent; color:var(--text-muted); cursor:pointer; flex-shrink:0; align-self:flex-start; transition:all .15s; }
+.imp-file-x:hover{ background:var(--danger-soft-bg); color:var(--danger); }
+.imp-bar{ position:absolute; left:14px; right:14px; bottom:8px; height:4px; border-radius:99px; background:var(--bg-surface-3); overflow:hidden; }
+.imp-bar-fill{ height:100%; border-radius:99px; background:var(--success); width:0; transition:width .35s ease; }
+/* File inputs must NOT be display:none or mobile browsers won't open the
+   picker when the wrapping label is tapped. This hides it visually while
+   keeping it "present" so native label activation works everywhere. */
+.imp-file-hidden{ position:absolute !important; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; opacity:0; }
+.yng-card-shell:hover{ box-shadow:0 6px 20px rgba(15,23,42,.08) !important; transform:translateY(-1px) !important; border-color:var(--border-strong) !important; }
+table thead tr{ background:var(--bg-surface-2) !important; }
+table th{ color:var(--text-muted) !important; font-weight:700 !important; }
+tbody tr{ border-color:var(--border-soft) !important; transition:background .12s ease !important; }
+tbody tr:hover{ background:var(--bg-surface-2) !important; }

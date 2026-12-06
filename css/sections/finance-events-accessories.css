@@ -1,0 +1,65 @@
+/* ==========================================================================
+   css/sections/finance-events-accessories.css
+   Add-category card, event popup dots, accessories popover
+   Bajaj Admin Panel — stylesheet order is defined in index.html (cascade matters).
+   ========================================================================== */
+
+/* "Add Category" — a soft dashed card matching the file-upload style used
+   elsewhere, instead of a bare input+button pair, so it reads as its own
+   inviting action rather than an afterthought at the bottom of the list. */
+.cat-add-row{
+  display:flex; align-items:center; gap:10px; border:2px dashed #CBD5E1; border-radius:12px;
+  padding:10px 12px; margin-top:4px; transition:border-color .15s ease, background .15s ease;
+}
+.cat-add-row:focus-within{ border-color:#0FA4AF; background:#F8FBFE; }
+.cat-add-row input{
+  flex:1; border:none; outline:none; background:transparent; font-size:13px; font-weight:600; color:#1F2430;
+  min-width:0;
+}
+.cat-add-row input::placeholder{ color:#B4B9C4; font-weight:500; }
+/* Event popup carousel dots — small and quiet until active */
+.event-popup-dot{
+  width:7px; height:7px; border-radius:50%; background:#E2E8F0; border:none; padding:0; cursor:pointer;
+  transition:all .2s ease;
+}
+.event-popup-dot.active{ background:#0FA4AF; width:20px; border-radius:4px; }
+/* Hides the native horizontal scrollbar on the event popup carousel —
+   scroll-snap swiping still works, it just doesn't show as a visible bar. */
+.no-scrollbar{ scrollbar-width:none; -ms-overflow-style:none; }
+.no-scrollbar::-webkit-scrollbar{ display:none; }
+/* Accessories popover is positioned via JS (position:fixed, clamped to the
+   viewport) — see toggleCategoryAccMenu — instead of plain CSS absolute,
+   since absolute-inside-a-narrow-card was overflowing off the right edge
+   of the screen on mobile and getting clipped. */
+.cat-acc-menu{
+  position:fixed; z-index:450; width:230px; max-width:calc(100vw - 24px); max-height:280px; overflow-y:auto;
+  background:#fff; border:1px solid #E2E8F0; border-radius:12px; box-shadow:0 12px 34px rgba(15,23,42,.18); padding:8px;
+}
+.cat-acc-option{
+  display:flex; align-items:center; gap:9px; padding:8px 9px; border-radius:8px; font-size:13px;
+  font-weight:600; color:#475569; cursor:pointer; transition:background .12s ease, color .12s ease;
+}
+.cat-acc-option:hover{ background:#F1F5F9; }
+/* Selected state gets its own background highlight + bold text, not just
+   a small checkbox tick — much easier to tell at a glance what's on. */
+.cat-acc-option.checked{ background:#DFF3F4; color:#0FA4AF; font-weight:800; }
+.inv-status-tab{ color:#7C8494; display:inline-flex; align-items:center; gap:5px; }
+.pill-count{
+  display:inline-flex; align-items:center; justify-content:center; min-width:17px; height:17px;
+  padding:0 4px; border-radius:999px; background:#E2E8F0; color:#64748B; font-size:9.5px; font-weight:800;
+  font-family:'JetBrains Mono',monospace; transition:all .15s ease;
+}
+.inv-status-tab.active .pill-count, .hh-status-tab.active .pill-count{ background:#0FA4AF; color:#fff; }
+.inv-status-tab:hover{ color:#1F2430; }
+.inv-status-tab.active{ background:#fff; color:#0FA4AF; box-shadow:0 1px 3px rgba(15,23,42,.1); }
+.hh-status-tab{ color:#7C8494; }
+.allinv-source-tab{ color:#7C8494; display:inline-flex; align-items:center; gap:5px; }
+.allinv-source-tab:hover{ color:#1F2430; }
+.allinv-source-tab.active{ background:#fff; color:#0FA4AF; box-shadow:0 1px 3px rgba(15,23,42,.1); }
+.doc-type-tab{ color:#7C8494; display:inline-flex; align-items:center; }
+.doc-type-tab:hover{ color:#1F2430; }
+.doc-type-tab.active{ background:#fff; color:#0FA4AF; box-shadow:0 1px 3px rgba(15,23,42,.1); }
+.ex-status-tab{ color:#7C8494; display:inline-flex; align-items:center; gap:5px; }
+.chalan-pos-tab{ color:#7C8494; }
+.chalan-pos-tab:hover{ color:#1F2430; }
+.chalan-pos-tab.active{ background:#fff; color:#0FA4AF; box-shadow:0 1px 3px rgba(15,23,42,.1); }
