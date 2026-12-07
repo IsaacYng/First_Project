@@ -46,3 +46,10 @@ Exchange (Mela + Showroom), Payment Ledger, Recondition Stock, Blue Book tools a
 
 ## Page memory
 A browser refresh stays on the open page (kept per tab in sessionStorage, key `yng_lastSection`). A new tab or a fresh login always opens the Dashboard.
+
+## Drawer + Dashboard theme
+- `css/theme/app-drawer.css` — dark app drawer. Open by default on PC (>=1024px), slides shut with the hamburger / chevron / drag-left; on phones it slides over the page. State is remembered in localStorage (`yng_drawerCollapsed`).
+- `css/theme/dashboard-redesign.css` — hero greeting, week strip, stat cards, stock rings, tinted side panel. Re-colour from the `:root` variables at the top (`--d-accent`, `--d-rose`, `--d-side`, and `--rail` in app-drawer.css).
+- Remove either `<link>` in `index.html` to revert that part.
+- `css/theme/pages-v3.css` — gives every other page the same look as the Dashboard (fonts, rounded cards, soft shadows, pill badges, dark-teal tabs, orange highlights). Styling only; remove its `<link>` to revert.
+- Dashboard "Recent customers" now lists full names (reads `custName` from Chalans and `customerName` from Sold units).

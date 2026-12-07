@@ -6,7 +6,7 @@
 <meta name="format-detection" content="telephone=no, date=no, address=no, email=no, url=no"/>
 <title>Bajaj Bikes — Admin Panel</title>
 <link rel="icon" type="image/png" href="favicon.png">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&family=Dancing+Script:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&family=Dancing+Script:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -36,6 +36,10 @@
 <link rel="stylesheet" href="css/tailwind.css"/>
 <!-- UI/UX refinement layer ("Quiet authority"). Loaded after Tailwind on purpose; remove this one line to revert the whole redesign. -->
 <link rel="stylesheet" href="css/theme/quiet-authority.css"/>
+<link rel="stylesheet" href="css/theme/app-drawer.css"/>
+<link rel="stylesheet" href="css/theme/dashboard-redesign.css"/>
+<link rel="stylesheet" href="css/theme/pages-v3.css"/>
+<script>try{if(localStorage.getItem("yng_drawerCollapsed")==="1")document.documentElement.classList.add("sidebar-collapsed")}catch(e){}</script>
 <!-- @page can't be scoped to a section (e.g. "#secSheetTool @page{}" is
      invalid CSS and browsers silently drop it) — it applies to the whole
      print job, not a DOM subtree. Sheet Tool needs landscape, Finance Tool
@@ -233,7 +237,7 @@
           <div class="font-display text-lg text-slate-900 tracking-widest leading-none truncate">BAJAJ <span class="text-amber-500">ADMIN</span></div>
           <div class="text-[9px] text-slate-400 tracking-widest uppercase">Dealer Panel</div>
         </div>
-        <button id="hamburger" onclick="closeMobileMenu()" class="ml-auto w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 flex-shrink-0">
+        <button id="hamburger" onclick="toggleMobileMenu()" aria-label="Close menu" class="ml-auto w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 flex-shrink-0">
           <i class="fas fa-xmark text-sm"></i>
         </button>
       </div>
@@ -382,100 +386,159 @@
 
     <!-- ═══ DASHBOARD ═══ -->
     <div class="sec-panel active" id="secDashboard">
-      <!-- Greeting — renderGreeting() only ever touches text inside these
-           three ids, never this wrapper. -->
-      <div id="greetingBanner" class="mb-5">
-        <div id="greetingIcon" class="hidden"><i class="fas fa-sun"></i></div>
-        <div id="greetingText" class="section-title text-3xl leading-none">Good Morning, Admin!</div>
-        <div id="greetingDate" class="text-sm text-slate-400 font-semibold mt-1"></div>
-      </div>
+      <div class="dash2">
 
-      <!-- Needs Attention — quiet until there's actually something to act on -->
-      <div id="dashAttentionWrap" class="hidden mb-5">
-        <div id="dashMismatchAlertCard" class="hidden sm-card p-4 flex items-center gap-3 cursor-pointer" style="border-left:3px solid #964734" onclick="window.switchSec('modelAliases')">
-          <div class="w-9 h-9 rounded-full bg-amber-50 flex items-center justify-center flex-shrink-0"><i class="fas fa-code-compare text-amber-600 text-sm"></i></div>
-          <div class="flex-1">
-            <div class="text-sm font-bold text-slate-800">Model Mismatches need review</div>
-            <div class="text-[11px] text-slate-400">Tap to open Model Aliases</div>
+        <!-- ═════════ MAIN COLUMN ═════════ -->
+        <div class="dash2-main">
+
+          <!-- Needs Attention — quiet until there's actually something to act on -->
+          <div id="dashAttentionWrap" class="hidden">
+            <div id="dashMismatchAlertCard" class="hidden dash2-card dash2-alert" onclick="window.switchSec('modelAliases')">
+              <div class="dash2-alert-ico"><i class="fas fa-code-compare"></i></div>
+              <div class="flex-1 min-w-0">
+                <div class="dash2-alert-t">Model Mismatches need review</div>
+                <div class="dash2-alert-s">Tap to open Model Aliases</div>
+              </div>
+              <div class="dash2-alert-n" id="dashMismatchCount">0</div>
+            </div>
           </div>
-          <div class="text-2xl font-black text-slate-800" id="dashMismatchCount">0</div>
+
+          <!-- Hero — renderGreeting() only touches text inside the three greeting ids -->
+          <div id="greetingBanner" class="dash2-hero">
+            <div class="dash2-hero-text">
+              <div id="greetingIcon" class="hidden"><i class="fas fa-sun"></i></div>
+              <div id="greetingText" class="dash2-hero-title">Good Morning, Admin!</div>
+              <div class="dash2-hero-sub">Welcome back to Samriddhi Admin</div>
+              <div id="greetingDate" class="dash2-hero-date"></div>
+              <div class="dash2-hero-rev">
+                <div>
+                  <div class="lbl">Revenue this month</div>
+                  <div class="val" id="dashRevenueMonth">Rs. 0</div>
+                </div>
+                <span id="dashRevenueTrend"></span>
+              </div>
+            </div>
+            <div class="dash2-hero-art" aria-hidden="true">
+              <span class="ring r1"></span><span class="ring r2"></span>
+              <i class="fas fa-motorcycle"></i>
+            </div>
+          </div>
+
+          <!-- Week strip -->
+          <div class="dash2-card dash2-week">
+            <div class="dash2-week-head">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="dash2-week-title" id="dashWeekLabel">This week</div>
+                <div class="dash2-wk-nav">
+                  <button type="button" onclick="window.dashShiftWeek(-1)" aria-label="Previous week"><i class="fas fa-chevron-left"></i></button>
+                  <button type="button" onclick="window.dashShiftWeek(1)" aria-label="Next week"><i class="fas fa-chevron-right"></i></button>
+                </div>
+              </div>
+              <button type="button" class="dash2-pill" id="dashWeekMonth" onclick="window.dashShiftWeek(0)" title="Back to this week"></button>
+            </div>
+            <div id="dashWeekStrip" class="dash2-week-strip"></div>
+            <div class="dash2-legend"><span><i class="d d-sale"></i>Unit sold</span><span><i class="d d-chalan"></i>Chalan</span></div>
+          </div>
+
+          <!-- This month -->
+          <div>
+            <div class="dash2-sec-head">
+              <h3>This month</h3>
+              <span class="dash2-sec-note" id="dashSoldHeadline">0 units sold this month!</span>
+            </div>
+            <div class="dash2-stats">
+              <div class="dash2-stat is-hero" onclick="window.switchSec('inv')">
+                <div class="ico"><i class="fas fa-motorcycle"></i></div>
+                <div class="lbl">Units Sold</div>
+                <div class="val" id="dashSoldMonthCount">0</div>
+                <span id="dashSoldTrend"></span>
+              </div>
+              <div class="dash2-stat t-rose" onclick="window.switchSec('inv')">
+                <div class="ico"><i class="fas fa-warehouse"></i></div>
+                <div class="lbl">Available Units</div>
+                <div class="val" id="dashAvailableCount">0</div>
+              </div>
+              <div class="dash2-stat t-cyan" onclick="window.switchSec('price')">
+                <div class="ico"><i class="fas fa-tags"></i></div>
+                <div class="lbl">Models</div>
+                <div class="val" id="dashModelsCount">0</div>
+              </div>
+              <div class="dash2-stat t-indigo" onclick="window.switchSec('chalans')">
+                <div class="ico"><i class="fas fa-file-invoice"></i></div>
+                <div class="lbl">Chalans</div>
+                <div class="val" id="dashChalanMonthCount">0</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stock monitoring -->
+          <div>
+            <div class="dash2-sec-head"><h3>Stock monitoring</h3></div>
+            <div class="dash2-rings">
+              <div class="dash2-card dash2-ringcard">
+                <div>
+                  <div class="t">Sell-through</div>
+                  <div class="s" id="dashRingSellSub">Sold vs. available</div>
+                </div>
+                <div class="dash2-ring" id="dashRingSell" style="--p:0"><span>0%</span></div>
+              </div>
+              <div class="dash2-card dash2-ringcard is-dark">
+                <div>
+                  <div class="t">Stock in hand</div>
+                  <div class="s" id="dashRingStockSub">Of all units on record</div>
+                </div>
+                <div class="dash2-ring" id="dashRingStock" style="--p:0"><span>0%</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent customers -->
+          <div class="dash2-card">
+            <div class="dash2-card-head">
+              <h3>Recent customers</h3>
+              <span class="dash2-sec-note">Latest buyers</span>
+            </div>
+            <div class="dash2-custlist" id="dashRecentCustomers"></div>
+          </div>
         </div>
-      </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <!-- Left column -->
-        <div class="lg:col-span-2 flex flex-col gap-5">
-
-          <!-- Overview -->
-          <div class="sm-card p-6">
-            <div class="flex items-center justify-between mb-5">
-              <div class="section-title text-2xl">Overview</div>
-              <span class="text-xs font-bold text-slate-400 bg-slate-50 border border-slate-100 rounded-full px-3 py-1.5">This month</span>
-            </div>
-            <div class="grid grid-cols-2 gap-6">
-              <div>
-                <div class="flex items-center gap-1.5 text-slate-400 text-xs font-bold uppercase tracking-wide mb-2"><i class="fas fa-motorcycle"></i> Units Sold</div>
-                <div class="flex items-end gap-2 flex-wrap">
-                  <div class="sm-stat-value" id="dashSoldMonthCount">0</div>
-                  <span id="dashSoldTrend"></span>
-                </div>
-              </div>
-              <div>
-                <div class="flex items-center gap-1.5 text-slate-400 text-xs font-bold uppercase tracking-wide mb-2"><i class="fas fa-sack-dollar"></i> Revenue</div>
-                <div class="flex items-end gap-2 flex-wrap">
-                  <div class="sm-stat-value" style="font-size:2rem" id="dashRevenueMonth">Rs. 0</div>
-                  <span id="dashRevenueTrend"></span>
-                </div>
-              </div>
-            </div>
-
-            <div class="mt-6 pt-5 border-t border-slate-100">
-              <div class="text-base font-extrabold text-slate-800" id="dashSoldHeadline">0 units sold this month!</div>
-              <p class="text-xs text-slate-400 mt-0.5">Your most recent customers, from Chalan records.</p>
-              <div class="flex items-start gap-4 mt-4 flex-wrap" id="dashRecentCustomers"></div>
+        <!-- ═════════ SIDE PANEL ═════════ -->
+        <aside class="dash2-side">
+          <div>
+            <div class="dash2-side-title">Quick actions</div>
+            <div class="dash2-quick">
+              <button type="button" class="dash2-q q-rose" onclick="switchSec('inv');openInvFormModal();">
+                <span class="qi"><i class="fas fa-warehouse"></i></span><span class="ql">Add Unit</span><i class="fas fa-plus qa"></i>
+              </button>
+              <button type="button" class="dash2-q q-orange" onclick="switchSec('hhinv');openHHInvFormModal();">
+                <span class="qi"><i class="fas fa-tents"></i></span><span class="ql">Add HH Unit</span><i class="fas fa-plus qa"></i>
+              </button>
+              <button type="button" class="dash2-q q-cyan" onclick="switchSec('price');window.openMasterFormModal();">
+                <span class="qi"><i class="fas fa-tags"></i></span><span class="ql">Add Model</span><i class="fas fa-plus qa"></i>
+              </button>
+              <button type="button" class="dash2-q q-soft" onclick="switchSec('acc');window.openAccFormModal();">
+                <span class="qi"><i class="fas fa-helmet-safety"></i></span><span class="ql">Accessory</span><i class="fas fa-plus qa"></i>
+              </button>
             </div>
           </div>
 
-          <!-- Compact secondary stats -->
-          <div class="sm-card p-5 grid grid-cols-3 gap-4">
-            <div class="cursor-pointer" onclick="window.switchSec('price')">
-              <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Models</div>
-              <div class="text-xl font-black text-slate-800 mt-0.5" id="dashModelsCount">0</div>
-            </div>
-            <div class="cursor-pointer" onclick="window.switchSec('inv')">
-              <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Available Units</div>
-              <div class="text-xl font-black text-slate-800 mt-0.5" id="dashAvailableCount">0</div>
-            </div>
-            <div class="cursor-pointer" onclick="window.switchSec('chalans')">
-              <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Chalans This Month</div>
-              <div class="text-xl font-black text-slate-800 mt-0.5" id="dashChalanMonthCount">0</div>
-            </div>
-          </div>
 
-          <!-- Sales Trend -->
-          <div class="sm-card p-6">
-            <div class="flex items-center justify-between mb-1 flex-wrap gap-2">
-              <div class="section-title text-2xl">Sales Trend</div>
-              <span id="dashTopModelChip" class="text-[11px] font-bold text-slate-500 bg-slate-50 border border-slate-100 rounded-full px-3 py-1.5"></span>
+          <div class="dash2-card">
+            <div class="dash2-card-head">
+              <h3>Sales trend</h3>
+              <span id="dashTopModelChip" class="dash2-chip"></span>
             </div>
-            <div class="text-xs text-slate-400 font-semibold mb-3">Last 6 months</div>
-            <div class="sm-chart-total mb-2" id="dashTrendTotal">0 units sold</div>
+            <div class="dash2-sec-note mt-1">Last 6 months</div>
+            <div class="dash2-trend-total" id="dashTrendTotal">0 units sold</div>
             <div id="dashSalesTrendChart"></div>
           </div>
-        </div>
 
-        <!-- Right column -->
-        <div class="flex flex-col gap-5">
-          <div class="sm-card p-5">
-            <div class="section-title text-xl mb-3">Business Summary</div>
-            <div id="dashBusinessSummary" class="flex flex-col gap-4"></div>
+          <div class="dash2-card">
+            <div class="dash2-card-head"><h3>Top models</h3></div>
+            <div id="dashTopModels" class="mt-2"></div>
+            <button type="button" onclick="window.switchSec('price')" class="dash2-btn-line">Full Price List</button>
           </div>
-          <div class="sm-card p-5">
-            <div class="section-title text-xl mb-3">Top Models</div>
-            <div id="dashTopModels"></div>
-            <button onclick="window.switchSec('price')" class="w-full mt-3 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-sm font-bold hover:border-bajaj-blue hover:text-bajaj-blue transition-all">Full Price List</button>
-          </div>
-        </div>
+        </aside>
       </div>
     </div>
 
