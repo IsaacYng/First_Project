@@ -46,35 +46,20 @@ function renderSalesTrendChart(){
     el.innerHTML = `<div class="py-8 text-center text-slate-400 text-sm"><i class="fas fa-chart-column text-2xl opacity-25 block mb-2"></i>No sales recorded in the last 6 months yet.</div>`;
     return;
   }
-  el.innerHTML = `<div class="flex items-end justify-between gap-2 sm:gap-3 border-b border-slate-100" style="height:108px">` +
-    months.map(m=>{
-      // Fixed pixel budget for the bar itself (not a % of the flex item's
-      // own height) — the flex item also holds the count number and month
-      // label above/below the bar, and percentage heights on a child next
-      // to other non-percentage siblings don't resolve the same way across
-      // browsers. That's exactly why two very different values (48 vs 65)
-      // were rendering as visually identical bar heights: both percentages
-      // were being clamped against the same available space instead of
-      // scaling proportionally against each other. A plain pixel height
-      // computed directly from count/max removes that ambiguity entirely.
-      // The budget is sized to the container height itself (108px minus
-      // room for the number/label text) so the tallest bar actually reaches
-      // up near the top instead of leaving empty space above it.
-      const BAR_AREA_PX = 68;
-      const isZero = !m.count;
-      const barPx = isZero ? 7 : Math.max(Math.round((m.count/max)*BAR_AREA_PX), 10);
-      const isCurrentMonth = m.year===now.getFullYear() && m.month===now.getMonth();
-      const barClass = isZero ? 'bg-slate-100' : (isCurrentMonth ? 'bg-bajaj-blue' : 'bg-blue-200');
-      return `
-      <div class="flex-1 flex flex-col items-center justify-end h-full gap-1.5">
-        <span class="text-xs font-black ${isZero?'text-slate-300':'text-slate-700'}">${m.count}</span>
-        <div class="w-full rounded-t-md ${barClass} transition-all" style="height:${barPx}px"></div>
-        <span class="text-[10px] font-bold ${isCurrentMonth?'text-bajaj-blue':'text-slate-400'} uppercase">${m.label}</span>
-      </div>`;
-    }).join('') + `</div>`;
+  // Rounded "pill" bars: a fixed-height track with the fill sized as a % of
+  // it, so two different values always look proportionally different.
+  el.innerHTML = `<div class="dash2-bars">` + months.map(m=>{
+    const isNow = m.year===now.getFullYear() && m.month===now.getMonth();
+    const pct = m.count ? Math.max(Math.round((m.count/max)*100), 12) : 0;
+    return `<div class="dash2-bar${isNow?' is-now':''}">
+      <span class="c">${m.count}</span>
+      <div class="dash2-bar-track"><div class="dash2-bar-fill" style="height:${pct}%"></div></div>
+      <span class="m">${m.label}</span>
+    </div>`;
+  }).join('') + `</div>`;
 }
 
-const DASH_READY = { bikes:false, inv:false, hh:false, chalans:false, ex:false, exSr:false };
+const DASH_READY = { bikes:false, inv:false, hh:false, chalans:false };
 
 let dashForceReadyTimer = null;
 
@@ -92,7 +77,7 @@ function markDashReady(k){
   if(document.getElementById('secDashboard')?.classList.contains('active')) renderDashboard();
 }
 
-function dashAllReady(){ return DASH_READY.bikes && DASH_READY.inv && DASH_READY.hh && DASH_READY.chalans && DASH_READY.ex && DASH_READY.exSr; }
+function dashAllReady(){ return DASH_READY.bikes && DASH_READY.inv && DASH_READY.hh && DASH_READY.chalans; }
 
 // Safety net: if some collection's listener never fires for any reason
 // (a dropped connection, a permissions hiccup, anything), the dashboard
@@ -110,6 +95,47 @@ function startDashForceReadyTimer(){
   }, 8000);
 }
 
+// ─── Week strip: Mon–Sun, with a dot for days that had a sale / a chalan ───
+let dashWeekOffset = 0;
+window.dashShiftWeek = (d)=>{ dashWeekOffset = d===0 ? 0 : dashWeekOffset + d; renderDashWeek(); };
+function renderDashWeek(){
+  const strip = document.getElementById('dashWeekStrip'); if(!strip) return;
+  const toDate = v => v?.toDate ? v.toDate() : new Date(v);
+  const now = new Date();
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  start.setDate(start.getDate() - ((start.getDay()+6)%7) + dashWeekOffset*7);
+  const sameDay = (a,b)=> a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate();
+  const soldDates = [...invData, ...hhInvData].filter(u=>u.status==='Sold' && u.soldAt).map(u=>toDate(u.soldAt));
+  const chalanDates = chalanData.map(c=>toDate(c.createdAt)).filter(d=>!isNaN(d));
+  const days = Array.from({length:7}, (_,i)=>{ const d = new Date(start); d.setDate(start.getDate()+i); return d; });
+  strip.innerHTML = days.map(d=>{
+    const s = soldDates.filter(x=>sameDay(x,d)).length;
+    const c = chalanDates.filter(x=>sameDay(x,d)).length;
+    const tip = `${s} sold · ${c} chalan`;
+    return `<div class="dash2-day${sameDay(d,now)?' is-today':''}" title="${tip}">
+      <span class="dn">${d.toLocaleDateString('en-GB',{weekday:'short'})}</span>
+      <span class="dd">${d.getDate()}</span>
+      <span class="dots"><i class="d d-sale${s?'':' off'}"></i><i class="d d-chalan${c?'':' off'}"></i></span>
+    </div>`;
+  }).join('');
+  const end = days[6];
+  const lab = document.getElementById('dashWeekLabel');
+  if(lab){
+    const sameMonth = start.getMonth()===end.getMonth();
+    lab.textContent = sameMonth
+      ? `${start.toLocaleDateString('en-GB',{month:'long'})} ${start.getDate()}–${end.getDate()}`
+      : `${start.toLocaleDateString('en-GB',{day:'numeric',month:'short'})} – ${end.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}`;
+  }
+  const mp = document.getElementById('dashWeekMonth');
+  if(mp) mp.textContent = dashWeekOffset===0 ? 'This week' : end.toLocaleDateString('en-GB',{month:'short',year:'numeric'});
+}
+function setDashRing(id, pct, subId, subText){
+  const el = document.getElementById(id); if(!el) return;
+  el.style.setProperty('--p', pct);
+  const n = el.querySelector('span'); if(n) n.textContent = pct + '%';
+  const sub = document.getElementById(subId); if(sub) sub.textContent = subText;
+}
+
 function renderDashboardSkeleton(){
   ['dashModelsCount','dashAvailableCount','dashSoldMonthCount','dashChalanMonthCount'].forEach(id=>{
     const el=document.getElementById(id); if(el) el.innerHTML='<span class="skel skel-num"></span>';
@@ -117,12 +143,12 @@ function renderDashboardSkeleton(){
   const rev=document.getElementById('dashRevenueMonth'); if(rev) rev.innerHTML='<span class="skel" style="width:120px;height:28px"></span>';
   ['dashSoldTrend','dashRevenueTrend'].forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML=''; });
   const hd=document.getElementById('dashSoldHeadline'); if(hd) hd.innerHTML='<span class="skel skel-line" style="width:190px;display:inline-block"></span>';
-  const cust=document.getElementById('dashRecentCustomers'); if(cust) cust.innerHTML=Array(5).fill('<span class="skel" style="width:52px;height:52px;border-radius:50%"></span>').join('');
+  const cust=document.getElementById('dashRecentCustomers'); if(cust) cust.innerHTML=Array(4).fill('<div class="dash2-cust"><span class="skel" style="width:40px;height:40px;border-radius:14px"></span><div class="dash2-cust-body"><span class="skel skel-line" style="width:55%"></span></div></div>').join('');
+  const wk=document.getElementById('dashWeekStrip'); if(wk) wk.innerHTML=Array(7).fill('<span class="skel" style="height:74px;border-radius:16px"></span>').join('');
   const tt=document.getElementById('dashTrendTotal'); if(tt) tt.innerHTML='<span class="skel" style="width:130px;height:30px"></span>';
   const chart=document.getElementById('dashSalesTrendChart');
   if(chart) chart.innerHTML='<div class="flex items-end justify-between gap-3" style="height:108px">'+[40,25,60,35,80,55].map(h=>`<div class="flex-1 flex items-end h-full"><span class="skel" style="width:100%;height:${h}%;border-radius:8px 8px 0 0"></span></div>`).join('')+'</div>';
   const tm=document.getElementById('dashTopModels'); if(tm) tm.innerHTML=Array(3).fill('<div class="flex items-center gap-3 py-2"><span class="skel" style="width:44px;height:44px;border-radius:12px"></span><div class="flex-1"><div class="skel skel-line" style="width:70%;margin-bottom:6px"></div><div class="skel skel-line" style="width:40%"></div></div></div>').join('');
-  const bs=document.getElementById('dashBusinessSummary'); if(bs) bs.innerHTML=Array(3).fill('<div class="skel skel-line" style="width:100%;height:16px;margin:6px 0"></div>').join('');
   const ra=document.getElementById('dashRecentActivity'); if(ra) ra.innerHTML='<div class="p-5">'+Array(4).fill('<div class="skel skel-line" style="width:100%;height:14px;margin:12px 0"></div>').join('')+'</div>';
 }
 
@@ -157,6 +183,13 @@ function renderDashboard(){
   if(soldMonthEl) soldMonthEl.textContent = soldThisMonth;
 
   renderSalesTrendChart();
+  renderDashWeek();
+  {
+    const allUnits = invData.filter(u=>!u.hhFlag).length + hhInvData.length;
+    const sellBase = soldThisMonth + availableUnits;
+    setDashRing('dashRingSell', sellBase ? Math.round(soldThisMonth/sellBase*100) : 0, 'dashRingSellSub', `${soldThisMonth} sold · ${availableUnits} available`);
+    setDashRing('dashRingStock', allUnits ? Math.round(availableUnits/allUnits*100) : 0, 'dashRingStockSub', `${availableUnits} of ${allUnits} units on record`);
+  }
 
 
   // "Low stock" as a dashboard-level alert card was more noise than
@@ -164,7 +197,7 @@ function renderDashboard(){
   // ever actually stocked, nearly everything reads "0 left" all the time,
   // which isn't useful information at a glance. Low Stock still lives as
   // a working view inside the Inventory page itself; the dashboard now
-  // shows real business numbers instead (see Business Summary below).
+  // is left out of the dashboard.
 
   // Model Mismatches ties the Model Aliases tool into the landing page —
   // Master-only, same as the page itself, so it's just hidden rather than
@@ -180,41 +213,6 @@ function renderDashboard(){
   const attentionWrap = document.getElementById('dashAttentionWrap');
   if(attentionWrap){
     attentionWrap.classList.toggle('hidden', !(isMaster && modelMismatches.length>0));
-  }
-
-  // Business Summary — real rupee totals rather than unit counts, since
-  // this is the "important hisab" (accounts) a dashboard should actually
-  // lead with: what the current floor stock is worth, what's sold so far
-  // this month.
-  const summaryEl = document.getElementById('dashBusinessSummary');
-  if(summaryEl){
-    const priceOf = model => allMasterBikes.find(b=>b.name===resolveModelName(model))?.price || 0;
-    const stockValue = [...invData, ...hhInvData]
-      .filter(u=>u.status==='Available')
-      .reduce((sum,u)=>sum + priceOf(u.model), 0);
-    const soldValueThisMonth = [...invData, ...hhInvData]
-      .filter(u=>{
-        if(u.status!=='Sold' || !u.soldAt) return false;
-        const at = u.soldAt?.toDate ? u.soldAt.toDate() : new Date(u.soldAt);
-        return at.getMonth()===now.getMonth() && at.getFullYear()===now.getFullYear();
-      })
-      .reduce((sum,u)=>sum + priceOf(u.model), 0);
-    const rows = [
-      { label:'Current Stock Value', sub:`${[...invData, ...hhInvData].filter(u=>u.status==='Available').length} units available`, value:stockValue, icon:'fa-warehouse', color:'#0FA4AF' },
-      { label:'Sold This Month', sub:`${soldThisMonth} unit${soldThisMonth!==1?'s':''} sold`, value:soldValueThisMonth, icon:'fa-chart-line', color:'#059669' },
-    ];
-    summaryEl.innerHTML = rows.map(r=>`
-      <div class="flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style="background:${r.color}15"><i class="fas ${r.icon} text-sm" style="color:${r.color}"></i></div>
-          <div class="min-w-0">
-            <div class="text-sm font-bold text-slate-700 truncate">${r.label}</div>
-            <div class="text-[11px] text-slate-400">${r.sub}</div>
-          </div>
-        </div>
-        <div class="text-lg font-black text-slate-800 flex-shrink-0">Rs. ${r.value.toLocaleString('en-IN')}</div>
-      </div>
-    `).join('');
   }
 
   const recentList = document.getElementById('dashRecentActivity');
@@ -278,30 +276,32 @@ function renderDashboard(){
   const headlineEl = document.getElementById('dashSoldHeadline');
   if(headlineEl) headlineEl.textContent = `${soldThisMonth} unit${soldThisMonth!==1?'s':''} sold this month!`;
 
-  // Recent customers — from Chalan records, most recent unique names first
+  // Recent customers — newest buyers first, one row per person. Chalan
+  // records store the name as `custName`; Sold units store `customerName`,
+  // so both sources are read (a name seen twice shows once, newest wins).
   const custEl = document.getElementById('dashRecentCustomers');
   if(custEl){
-    const seen = new Set();
-    const names = [];
-    [...chalanData].sort((a,b)=>{
-      const ta = (a.createdAt?.toDate ? a.createdAt.toDate() : new Date(a.createdAt||0)).getTime();
-      const tb = (b.createdAt?.toDate ? b.createdAt.toDate() : new Date(b.createdAt||0)).getTime();
-      return tb-ta;
-    }).forEach(c=>{
-      const nm = (c.customerName||'').trim();
-      if(nm && !seen.has(nm.toLowerCase())){ seen.add(nm.toLowerCase()); names.push(nm); }
-    });
-    custEl.innerHTML = names.slice(0,5).map(nm=>{
-      const initial = nm.charAt(0).toUpperCase();
-      const color = AVATAR_COLORS[[...nm].reduce((s,c)=>s+c.charCodeAt(0),0) % AVATAR_COLORS.length];
-      return `<div class="sm-avatar-ring" onclick="window.switchSec('customers')">
-        <div class="sm-avatar" style="background:${color}">${escapeHtml(initial)}</div>
-        <span class="sm-avatar-name">${escapeHtml(nm.split(' ')[0])}</span>
+    const toD = v => v?.toDate ? v.toDate() : new Date(v||0);
+    const feed = [
+      ...chalanData.map(c=>({ name:String(c.custName||c.customerName||'').trim(), at:toD(c.createdAt), model:c.model||'', tag:'Chalan' })),
+      ...[...invData, ...hhInvData].filter(u=>u.status==='Sold' && u.customerName).map(u=>({ name:String(u.customerName).trim(), at:toD(u.soldAt||u.updatedAt), model:u.model||'', tag:'Sold' }))
+    ].filter(x=>x.name).sort((a,b)=>b.at-a.at);
+    const seen = new Set(); const rows = [];
+    feed.forEach(x=>{ const k = x.name.toLowerCase(); if(!seen.has(k)){ seen.add(k); rows.push(x); } });
+    custEl.innerHTML = rows.length ? rows.slice(0,6).map(x=>{
+      const color = AVATAR_COLORS[[...x.name].reduce((s,c)=>s+c.charCodeAt(0),0) % AVATAR_COLORS.length];
+      const when = isNaN(x.at) || x.at.getTime()===0 ? '' : x.at.toLocaleDateString('en-GB',{day:'2-digit',month:'short'});
+      const sub = [x.model, when].filter(Boolean).map(escapeHtml).join(' · ');
+      return `<div class="dash2-cust" onclick="window.switchSec('customers')">
+        <div class="dash2-cust-av" style="background:${color}">${escapeHtml(x.name.charAt(0).toUpperCase())}</div>
+        <div class="dash2-cust-body">
+          <div class="dash2-cust-name">${escapeHtml(x.name)}</div>
+          <div class="dash2-cust-sub">${sub || '&nbsp;'}</div>
+        </div>
+        <span class="dash2-cust-tag ${x.tag==='Sold'?'is-sold':'is-chalan'}">${x.tag}</span>
       </div>`;
-    }).join('') + `<div class="sm-avatar-ring" onclick="window.switchSec('customers')">
-      <div class="sm-view-all"><i class="fas fa-arrow-right text-xs"></i></div>
-      <span class="sm-avatar-name">View all</span>
-    </div>`;
+    }).join('') + `<button type="button" class="dash2-btn-line" onclick="window.switchSec('customers')">View all customers</button>`
+    : `<div class="py-6 text-center text-sm" style="color:var(--d-mute)">No customers yet.</div>`;
   }
 
   // Top Models — best sellers over the same 6-month window as the chart above
