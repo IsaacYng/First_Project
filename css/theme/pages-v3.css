@@ -33,7 +33,8 @@ button, input, select, textarea{ font-family:inherit; }
 
 /* ── Cards ── */
 .yng-card-shell, .sm-card, .stat-chip{ background:#fff; border:1px solid var(--p-line) !important; border-radius:24px !important; box-shadow:var(--p-shadow) !important; }
-.yng-card-shell{ overflow:hidden; }
+.yng-card-shell{ overflow:clip; }
+.form-modal-box .yng-card-shell{ overflow:auto !important; }
 .yng-card-shell:hover, .stat-chip:hover{ box-shadow:var(--p-shadow) !important; border-color:var(--p-line) !important; }
 .yng-card-shell > .flex.flex-wrap, .yng-card-shell > .flex.items-center{ border-bottom:1px solid var(--p-line); }
 
@@ -69,14 +70,14 @@ label.text-\[10px\]{ font-size:11px !important; font-weight:700; letter-spacing:
 .pill-count{ border-radius:999px !important; font-weight:700; }
 
 /* ── Tables ── */
-table thead th{ background:#F6F9FA !important; color:var(--p-mute) !important; font-size:11px !important; font-weight:700 !important; letter-spacing:.07em !important; text-transform:uppercase; border-bottom:1px solid var(--p-line) !important; padding-top:14px !important; padding-bottom:14px !important; }
-table tbody td{ border-bottom:1px solid #EFF3F5; }
-table tbody tr{ transition:background .12s; }
-table tbody tr:hover{ background:#F4FAFA; }
-table tbody tr:last-child td{ border-bottom:none; }
-td code, code{ background:#F1F5F7 !important; color:#2B3A4D !important; border:none !important; border-radius:8px !important; padding:3px 9px !important; }
+.yng-card-shell table:not(.pv-table):not(.sheet-table) thead th{ background:#F6F9FA !important; color:var(--p-mute) !important; font-size:11px !important; font-weight:700 !important; letter-spacing:.07em !important; text-transform:uppercase; border-bottom:1px solid var(--p-line) !important; padding-top:14px !important; padding-bottom:14px !important; }
+.yng-card-shell table:not(.pv-table):not(.sheet-table) tbody td{ border-bottom:1px solid #EFF3F5; }
+.yng-card-shell table:not(.pv-table):not(.sheet-table) tbody tr{ transition:background .12s; }
+.yng-card-shell table:not(.pv-table):not(.sheet-table) tbody tr:hover{ background:#F4FAFA; }
+.yng-card-shell table:not(.pv-table):not(.sheet-table) tbody tr:last-child td{ border-bottom:none; }
+.yng-card-shell table:not(.pv-table):not(.sheet-table) td code{ background:#F1F5F7 !important; color:#2B3A4D !important; border:none !important; border-radius:8px !important; padding:3px 9px !important; }
 .colour-dot{ box-shadow:0 0 0 2px #fff, 0 0 0 3px #DDE4EA; }
-tbody .font-bold.text-slate-800{ color:var(--p-ink); }
+.yng-card-shell table:not(.pv-table):not(.sheet-table) tbody .font-bold.text-slate-800{ color:var(--p-ink); }
 
 /* ── Badges: soft pills ── */
 .badge{ border-radius:999px !important; padding:4px 11px !important; font-size:11px; font-weight:700; border:none !important; }
@@ -104,7 +105,7 @@ tbody .font-bold.text-slate-800{ color:var(--p-ink); }
 .topbar-profile{ border-color:var(--p-line); }
 
 /* ── Footer, toast, skeleton, scrollbars ── */
-.main-scroll > footer{ background:transparent; border-top:1px solid var(--p-line); }
+.main-col > footer{ background:transparent; border-top:1px solid var(--p-line); }
 #toast{ border-radius:18px; box-shadow:var(--p-shadow-lg); }
 .skel{ background:linear-gradient(90deg,#E6EDF0 25%,#F3F7F9 50%,#E6EDF0 75%) !important; background-size:200% 100% !important; }
 .main-scroll{ scrollbar-width:thin; scrollbar-color:#CBD6DC transparent; }
@@ -120,4 +121,14 @@ tbody .font-bold.text-slate-800{ color:var(--p-ink); }
 /* the older page eyebrows (Documents, Marketing, Combined View…) match the new label */
 .main-scroll .eyebrow:not(.topbar .eyebrow){ display:inline-flex; align-items:center; gap:8px; font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--p-mute); }
 .main-scroll .eyebrow:not(.topbar .eyebrow)::before{ content:''; width:8px; height:8px; border-radius:50%; background:var(--p-accent); box-shadow:0 0 0 4px rgba(255,161,20,.18); }
+
+/* ── Top (mirrored) left-right scrollbar for wide tables ── */
+.top-hscroll{ display:none; position:sticky; top:0; z-index:25; height:14px; overflow-x:auto; overflow-y:hidden; background:rgba(255,255,255,.96); border-bottom:1px solid var(--p-line); scrollbar-width:thin; scrollbar-color:var(--p-teal) #EEF3F5; }
+.top-hscroll > div{ height:1px; }
+.top-hscroll::-webkit-scrollbar{ height:10px; }
+.top-hscroll::-webkit-scrollbar-track{ background:#EEF3F5; }
+.top-hscroll::-webkit-scrollbar-thumb{ background:var(--p-teal); border-radius:99px; border:2px solid #EEF3F5; }
+
+/* Rate-sheet preview / print: green header row, white names — always legible */
+#secSheetTool .pv-table th, #secSheetTool .sheet-table thead th{ background:#2E7D32 !important; color:#fff !important; }
 }
