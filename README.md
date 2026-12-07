@@ -1,6 +1,6 @@
 # Bajaj Admin Panel
 
-Admin panel for Samriddhi And Brothers Auto (Bikers Phidim / Go! YNG) — inventory, HH stock, finance tools, reports and more.
+DMS — Dealer Management System for Samriddhi And Brothers Auto (Bikers Phidim / Go! YNG) — inventory, HH stock, finance tools, reports and more.
 Plain HTML + CSS + JavaScript and Firebase. Tailwind utilities are pre-built into a static file (`css/tailwind.css`), so no Tailwind CDN is loaded at runtime.
 
 ## Structure
@@ -53,3 +53,11 @@ A browser refresh stays on the open page (kept per tab in sessionStorage, key `y
 - Remove either `<link>` in `index.html` to revert that part.
 - `css/theme/pages-v3.css` — gives every other page the same look as the Dashboard (fonts, rounded cards, soft shadows, pill badges, dark-teal tabs, orange highlights). Styling only; remove its `<link>` to revert.
 - Dashboard "Recent customers" now lists full names (reads `custName` from Chalans and `customerName` from Sold units).
+
+## Updating every device (office PC, staff PC, phones)
+All `css/` and `js/` links in `index.html` carry `?v=20261207c`, and `version.json` holds the same number. A page that finds a NEWER number in `version.json` reloads itself once from the network.
+**Every time you upload new files:** use Find & Replace on the whole project to change `20261207c` to a new value (e.g. `20261208a`) — it appears in `index.html` (many places) and `version.json`. Upload the complete `css/` and `js/` folders together with `index.html` (a new index.html with old js files looks half-updated). Delete the removed folders `js/exchange`, `js/recon`, `js/payments`.
+A device that still has the old pre-update page needs ONE hard refresh the first time (PC: Ctrl+Shift+R; phone: Chrome menu > Settings > Privacy > clear site data, or open the site in a new private tab). After that it updates by itself.
+
+## Frozen shell
+Drawer, top header and footer never scroll. Big tables scroll inside their card (sticky header row, left-right scrollbar always at the card's bottom edge). `css/theme/frozen-shell.css` + `js/ui/frozen-tables.js` (layout only). Phones keep normal page scroll with record cards.
