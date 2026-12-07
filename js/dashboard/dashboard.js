@@ -1,7 +1,7 @@
 /* ==========================================================================
    js/dashboard/dashboard.js
    Dashboard — sales trend chart, readiness flags, renderDashboard
-   Bajaj Admin Panel — classic script. All files in /js share one global scope;
+   Bajaj DMS — classic script. All files in /js share one global scope;
    load order is defined in index.html (boot/startup.js must stay last).
    ========================================================================== */
 'use strict';
@@ -288,7 +288,7 @@ function renderDashboard(){
     ].filter(x=>x.name).sort((a,b)=>b.at-a.at);
     const seen = new Set(); const rows = [];
     feed.forEach(x=>{ const k = x.name.toLowerCase(); if(!seen.has(k)){ seen.add(k); rows.push(x); } });
-    custEl.innerHTML = rows.length ? rows.slice(0,6).map(x=>{
+    custEl.innerHTML = rows.length ? rows.slice(0,8).map(x=>{
       const color = AVATAR_COLORS[[...x.name].reduce((s,c)=>s+c.charCodeAt(0),0) % AVATAR_COLORS.length];
       const when = isNaN(x.at) || x.at.getTime()===0 ? '' : x.at.toLocaleDateString('en-GB',{day:'2-digit',month:'short'});
       const sub = [x.model, when].filter(Boolean).map(escapeHtml).join(' · ');

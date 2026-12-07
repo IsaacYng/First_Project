@@ -1,7 +1,7 @@
 /* ==========================================================================
    js/core/audit-helpers.js
    Signed-in user vars + moveToTrash() / logActivity() audit helpers
-   Bajaj Admin Panel — classic script. All files in /js share one global scope;
+   Bajaj DMS — classic script. All files in /js share one global scope;
    load order is defined in index.html (boot/startup.js must stay last).
    ========================================================================== */
 'use strict';

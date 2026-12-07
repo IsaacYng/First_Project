@@ -1,13 +1,13 @@
 /* ==========================================================================
    js/admin/team-members.js
    Team members, active devices, staff controls, forgot-password
-   Bajaj Admin Panel — classic script. All files in /js share one global scope;
+   Bajaj DMS — classic script. All files in /js share one global scope;
    load order is defined in index.html (boot/startup.js must stay last).
    ========================================================================== */
 'use strict';
 
 /* ═══════════════════════════════════════════════════════════════════════
-   TEAM MEMBERS — everyone who can sign into this admin panel. Only visible
+   TEAM MEMBERS — everyone who can sign into this DMS. Only visible
    to 'owner' role accounts. Client apps can't truly delete another user's
    Firebase Auth account (that needs Admin SDK on a backend), so "removing"
    someone here disables their Firestore profile — loadProfile() checks
@@ -19,8 +19,8 @@ let teamMembers = [];
 window.openTeamModal = async ()=>{
   const isMaster = currentUserRole === 'owner';
   document.getElementById('teamModalDesc').textContent = isMaster
-    ? "Everyone here can sign in and use this admin panel. Disabling someone blocks their login immediately — it doesn't erase their account, so it can be undone anytime."
-    : "Everyone who can sign into this admin panel. Only a Master ID can add someone, disable an account, or send a password reset.";
+    ? "Everyone here can sign in and use this DMS. Disabling someone blocks their login immediately — it doesn't erase their account, so it can be undone anytime."
+    : "Everyone who can sign into this DMS. Only a Master ID can add someone, disable an account, or send a password reset.";
   document.getElementById('teamAddSection').classList.toggle('hidden', !isMaster);
   document.getElementById('activeDevicesSection').classList.toggle('hidden', !isMaster);
   document.getElementById('teamFormModal').classList.remove('hidden');

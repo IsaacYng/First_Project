@@ -1,7 +1,7 @@
 /* ==========================================================================
    js/backup/backup-restore.js
    Full backup download + restore from backup
-   Bajaj Admin Panel — classic script. All files in /js share one global scope;
+   Bajaj DMS — classic script. All files in /js share one global scope;
    load order is defined in index.html (boot/startup.js must stay last).
    ========================================================================== */
 'use strict';
@@ -60,7 +60,7 @@ window.downloadFullBackup = ()=>{
     addSheet('Storage Areas', stockAreas.map(a=>({ 'Name':a.name||'' })));
 
     if(!wb.SheetNames.length){ toast('Nothing to back up yet.','warn'); return; }
-    XLSX.writeFile(wb, `admin_full_backup_${new Date().toISOString().slice(0,10)}.xlsx`);
+    XLSX.writeFile(wb, `dms_full_backup_${new Date().toISOString().slice(0,10)}.xlsx`);
     logActivity('Full Backup Downloaded', 'settings', { model: `${wb.SheetNames.length} sheet(s)` });
     toast(`Backup downloaded — ${wb.SheetNames.length} sheet(s).`);
   }catch(e){

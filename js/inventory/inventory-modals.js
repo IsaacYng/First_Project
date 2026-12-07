@@ -1,7 +1,7 @@
 /* ==========================================================================
    js/inventory/inventory-modals.js
    Inventory form modal open/close, fix-SN buttons
-   Bajaj Admin Panel — classic script. All files in /js share one global scope;
+   Bajaj DMS — classic script. All files in /js share one global scope;
    load order is defined in index.html (boot/startup.js must stay last).
    ========================================================================== */
 'use strict';

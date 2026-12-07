@@ -1,7 +1,7 @@
 /* ==========================================================================
    js/auth/session-guard.js
    Concurrent-login guard (per-ID device limit), session heartbeat/cleanup
-   Bajaj Admin Panel — classic script. All files in /js share one global scope;
+   Bajaj DMS — classic script. All files in /js share one global scope;
    load order is defined in index.html (boot/startup.js must stay last).
    ========================================================================== */
 'use strict';
