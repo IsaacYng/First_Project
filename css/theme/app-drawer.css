@@ -1,0 +1,56 @@
+/* ==========================================================================
+   css/theme/app-drawer.css
+   The app drawer: dark teal, open by default on PC, slides shut.
+   Phone/tablet (<1024px): slides over the page. Remove the <link> to revert.
+   Swap the whole colour with --rail / --rail-2 below.
+   ========================================================================== */
+@media screen{
+:root{
+  --drawer-w:264px;
+  --rail:#003135; --rail-2:#00252A;
+  --rail-ink:rgba(255,255,255,.72); --rail-ink-faint:rgba(255,255,255,.42);
+  --rail-line:rgba(255,255,255,.09);
+}
+
+/* ── Look ── */
+.sidebar{ width:min(var(--drawer-w), 86vw); background:linear-gradient(180deg,var(--rail) 0%,var(--rail-2) 100%); border-right:none; color:#fff; box-shadow:var(--shadow-lift); }
+.sidebar-brand{ background:transparent; border-bottom:1px solid var(--rail-line); }
+.sidebar-brand .text-slate-900{ color:#fff !important; }
+.sidebar-brand .text-slate-400{ color:var(--rail-ink-faint) !important; }
+.sidebar-brand .font-display{ color:#fff; }
+.sidebar-brand #hamburger{ background:rgba(255,255,255,.08); color:var(--rail-ink); }
+.sidebar-brand #hamburger:hover{ background:rgba(255,255,255,.16); color:#fff; }
+.sidebar-nav{ scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.18) transparent; }
+.sidebar-section-label{ color:var(--rail-ink-faint); }
+.sidebar .sidebar-link{ color:var(--rail-ink); background:transparent; }
+.sidebar .sidebar-link i{ color:var(--rail-ink-faint); }
+.sidebar .sidebar-link:hover{ background:rgba(255,255,255,.08); color:#fff; }
+.sidebar .sidebar-link:hover i{ color:#fff; }
+.sidebar .sidebar-link.bg-blue-50{ background:#fff !important; color:var(--rail) !important; font-weight:700; border-radius:12px; box-shadow:0 6px 16px rgba(0,0,0,.22); }
+.sidebar .sidebar-link.bg-blue-50 i{ color:#0FA4AF !important; }
+.sidebar .sidebar-link.bg-blue-50::before{ display:none; }
+.sidebar-foot{ background:rgba(0,0,0,.14); border-top:1px solid var(--rail-line); }
+#navDateChip{ background:rgba(255,255,255,.07) !important; border-color:var(--rail-line) !important; color:var(--rail-ink) !important; }
+.sidebar-logout-btn{ color:var(--rail-ink); }
+.sidebar-logout-btn i{ color:var(--rail-ink-faint); }
+.sidebar-logout-btn:hover{ background:rgba(242,95,120,.16); color:#FFB3C0; }
+.sidebar-logout-btn:hover i{ color:#FFB3C0; }
+.sidebar-overlay{ background:rgba(0,20,23,.55); }
+
+/* ── Phones / tablets: slide-over (existing .open behaviour) ── */
+.sidebar{ transition:transform .3s cubic-bezier(.22,1,.36,1); will-change:transform; }
+
+/* ── PC: open from the start, slide to close ── */
+@media (min-width:1024px){
+  .sidebar{ transform:translateX(0); box-shadow:none; }
+  html.sidebar-collapsed .sidebar{ transform:translateX(-100%); box-shadow:none; }
+  .main-col{ margin-left:var(--drawer-w); transition:margin-left .3s cubic-bezier(.22,1,.36,1); }
+  html.sidebar-collapsed .main-col{ margin-left:0; }
+  .sidebar-overlay, .sidebar-overlay.open{ display:none !important; }
+  /* the in-drawer button becomes a "collapse" chevron */
+  .sidebar-brand #hamburger i::before{ content:"\f053"; }
+  .sidebar-brand #hamburger{ cursor:pointer; }
+}
+}
+@media (prefers-reduced-motion:reduce){ .sidebar, .main-col{ transition:none !important; } }
+@media screen{ .sidebar-brand .text-amber-500{ color:#FFA114 !important; } }
