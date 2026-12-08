@@ -121,4 +121,21 @@
 .sidebar .sidebar-link:focus{ outline:none; }
 .sidebar .sidebar-link:focus-visible{ outline:2px solid rgba(255,255,255,.8); outline-offset:-3px; border-radius:12px; }
 .sidebar .sidebar-link.bg-blue-50:focus-visible{ outline:2px solid #0FA4AF; outline-offset:-4px; }
+
+/* ═══ v14 — Stock Report not frozen; EMI Outdoor full width; header badges; DP accessories ═══ */
+#secStock .yng-card-shell > .overflow-x-auto, #secHHStock .yng-card-shell > .overflow-x-auto{ max-height:none !important; min-height:0 !important; overflow-y:visible; }
+#secStock .overflow-x-auto thead th, #secHHStock .overflow-x-auto thead th{ position:static !important; box-shadow:none !important; }
+
+/* EMI Rate Sheet in Outdoor mode (Accessories hidden): Settings uses the full width again */
+@media (min-width:1100px){
+  #secSheetTool > div[style*="max-width:1400px"]:has(> #accessoriesCard[style*="none"]) > .calc-card{ grid-column:1 / -1; }
+  #secSheetTool > div[style*="max-width:1400px"]:has(> #accessoriesCard[style*="none"]) .controls-grid{ grid-template-columns:1fr 1fr 1fr 1.6fr !important; }
+}
+/* sheet table header: the small "50%" / "9.99%" / "12 mo" tags were dark-on-green */
+#secSheetTool .sheet-table thead th .badge{ display:inline-block !important; background:rgba(255,255,255,.94) !important; color:#1B5E20 !important; border-radius:99px; padding:1px 8px !important; font-size:10.5px !important; margin-top:3px !important; }
+
+/* DP Allocations */
+#secFinanceTool .acc-field{ min-width:0; }
+#secFinanceTool .acc-field input{ min-width:0; width:100%; box-sizing:border-box; }
+#secFinanceTool .docs-required-card{ justify-content:flex-start !important; }
 }
