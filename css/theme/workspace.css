@@ -1,0 +1,119 @@
+/* ==========================================================================
+   css/theme/workspace.css
+   Finishing layer for the frozen DOS frame (header + drawer + footer fixed):
+   a calmer work area, compact page headers, wider content on big screens,
+   and ONE consistent set of scrollbars everywhere.
+   Styling only. Remove this <link> to revert.
+   ========================================================================== */
+
+/* ── 1. Scrollbars: slim pills, light-grey thumb, teal on hover ───────────── */
+*::-webkit-scrollbar{ width:10px; height:10px; }
+*::-webkit-scrollbar-track{ background:transparent; }
+*::-webkit-scrollbar-corner{ background:transparent; }
+*::-webkit-scrollbar-thumb{ background:#C3D0D7; border-radius:99px; border:2.5px solid transparent; background-clip:content-box; min-height:36px; min-width:36px; }
+*::-webkit-scrollbar-thumb:hover{ background:#0FA4AF; background-clip:content-box; }
+*::-webkit-scrollbar-thumb:active{ background:#0B8790; background-clip:content-box; }
+/* the drawer (dark) */
+.sidebar-nav::-webkit-scrollbar{ width:8px; }
+.sidebar-nav::-webkit-scrollbar-thumb{ background:rgba(255,255,255,.2); background-clip:content-box; border-width:2px; }
+.sidebar-nav::-webkit-scrollbar-thumb:hover{ background:rgba(255,255,255,.42); background-clip:content-box; }
+/* table cards: a clearly visible left-right bar along the card's bottom edge */
+.yng-card-shell > .overflow-x-auto::-webkit-scrollbar{ height:13px; width:12px; }
+.yng-card-shell > .overflow-x-auto::-webkit-scrollbar-track{ background:#F1F5F7; border-top:1px solid #E8EDF1; }
+.yng-card-shell > .overflow-x-auto::-webkit-scrollbar-thumb{ background:#A9BCC5; background-clip:content-box; border-width:3px; }
+.yng-card-shell > .overflow-x-auto::-webkit-scrollbar-thumb:hover{ background:#0FA4AF; background-clip:content-box; }
+.top-hscroll::-webkit-scrollbar{ height:12px; }
+.top-hscroll::-webkit-scrollbar-track{ background:#F1F5F7; }
+/* Firefox (no ::-webkit-scrollbar there) */
+@supports not selector(::-webkit-scrollbar){
+  *{ scrollbar-width:thin; scrollbar-color:#C3D0D7 transparent; }
+  .sidebar-nav{ scrollbar-color:rgba(255,255,255,.25) transparent; }
+}
+
+@media screen{
+/* ── 2. Work area: soft canvas under the frozen header, wider on big monitors ── */
+.main-scroll{ background:linear-gradient(180deg,#ECF2F5 0,#F3F6F8 180px); }
+.main-scroll > .max-w-7xl{ max-width:1640px; padding-top:20px; padding-bottom:20px; }
+.topbar{ box-shadow:0 1px 0 var(--p-line), 0 8px 20px rgba(0,49,53,.04); }
+
+/* ── 3. Compact page headers (PC) so the table card gets the height ── */
+@media (min-width:1024px){
+  .sec-panel > .flex.mb-6:first-child, .sec-panel > .flex.mb-8:first-child{ margin-bottom:16px !important; align-items:center !important; }
+  .sec-panel .section-title[class*="clamp"]{ font-size:clamp(1.45rem,1.7vw,1.8rem) !important; margin-top:2px !important; line-height:1.1; }
+  .sec-panel > .flex:first-child .section-label, .sec-panel > .flex:first-child .eyebrow{ font-size:10.5px; }
+  .sec-panel > .flex:first-child p{ font-size:12.5px; margin-top:4px; max-width:60ch; color:#6B7A8C; }
+}
+/* Dashboard has its own hero; keep its rhythm */
+#secDashboard{ padding-top:2px; }
+
+/* ── 4. Card rhythm ── */
+.yng-card-shell{ margin-bottom:0; }
+.sec-panel .yng-card-shell > .flex:first-child{ padding:14px 20px; }
+.yng-card-shell > .overflow-x-auto{ border-top:1px solid var(--p-line); }
+/* soft "scroll more" cue where the card's table meets the bottom edge */
+.yng-card-shell{ box-shadow:0 10px 30px rgba(0,49,53,.07) !important; }
+
+/* load-more bars / empty states read as part of the card */
+#invLoadMoreBar, #hhInvLoadMoreBar{ background:#F7FAFB; border-top:1px solid var(--p-line); }
+
+/* ── 5. Footer shadow so the frozen bar reads as a frame ── */
+.app-footer{ box-shadow:0 -8px 22px rgba(0,49,53,.05); }
+}
+
+/* ═══ Filter dropdown (replaces the row of tabs) ═══ */
+.tabdd-source{ display:none !important; }
+.tabdd{ position:relative; flex:0 0 auto; }
+.tabdd-btn{ display:flex; align-items:center; gap:9px; height:40px; padding:0 12px; width:100%; background:#F7F9FA; border:1px solid #E1E7EC; border-radius:14px; font-family:inherit; font-size:13px; font-weight:700; color:#0F1B2D; cursor:pointer; transition:border-color .15s, box-shadow .15s, background .15s; }
+.tabdd-btn:hover{ border-color:#0FA4AF; background:#fff; }
+.tabdd-btn[aria-expanded="true"]{ border-color:#0FA4AF; background:#fff; box-shadow:0 0 0 4px rgba(15,164,175,.14); }
+.tabdd-ico{ color:#0FA4AF; font-size:12px; }
+.tabdd-label{ flex:1; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tabdd-cnt{ font-size:11px; font-weight:800; background:#FFA114; color:#fff; border-radius:99px; padding:2px 8px; }
+.tabdd-chev{ font-size:10px; color:#6B7A8C; }
+.tabdd-menu{ display:none; position:absolute; left:0; top:calc(100% + 6px); min-width:max(100%,220px); max-width:calc(100vw - 24px); background:#fff; border:1px solid #E8EDF1; border-radius:16px; box-shadow:0 22px 60px rgba(0,30,34,.22); padding:6px; z-index:70; }
+.tabdd-menu.open{ display:block; animation:pgIn .16s ease both; }
+.tabdd-menu.align-right{ left:auto; right:0; }
+.tabdd-opt{ display:flex; align-items:center; justify-content:space-between; gap:14px; width:100%; padding:10px 12px; border:none; background:transparent; border-radius:10px; font-family:inherit; font-size:13px; font-weight:600; color:#2B3A4D; cursor:pointer; text-align:left; }
+.tabdd-opt:hover{ background:#F4FAFA; }
+.tabdd-opt.is-active{ background:rgba(15,164,175,.12); color:#006B73; font-weight:800; }
+.tabdd-opt-c{ font-size:11px; font-weight:800; color:#6B7A8C; background:#EEF3F5; border-radius:99px; padding:2px 8px; }
+.tabdd-opt:empty, .tabdd-opt-c:empty{ display:none; }
+.tabdd-opt.is-active .tabdd-opt-c{ background:#FFA114; color:#fff; }
+
+/* ═══ Card toolbars: one tidy rhythm on every page ═══ */
+@media screen{
+  .yng-card-shell > .flex.flex-wrap:first-child{ align-items:center; gap:10px 12px; }
+  .yng-card-shell > .flex.flex-wrap:first-child :is(.model-filter-btn,.cs-trigger,.tabdd-btn){ height:40px; }
+  .yng-card-shell > .flex.flex-wrap:first-child > :is(.cta-primary,.cta-secondary){ height:40px; display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+}
+@media screen and (max-width:768px){
+  .yng-card-shell > .flex.flex-wrap:first-child{ display:grid !important; grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px !important; padding:14px !important; }
+  .yng-card-shell > .flex.flex-wrap:first-child > *{ grid-column:span 3; min-width:0; margin:0 !important; }
+  .yng-card-shell > .flex.flex-wrap:first-child > .section-title{ grid-column:span 4; align-self:center; }
+  .yng-card-shell > .flex.flex-wrap:first-child > span[id$="Count"]{ grid-column:span 2; justify-self:end; }
+  .yng-card-shell > .flex.flex-wrap:first-child > button.border-2{ grid-column:span 2; justify-content:center; padding-left:6px; padding-right:6px; }
+  .yng-card-shell > .flex.flex-wrap:first-child > [id$="SearchWrap"], .yng-card-shell > .flex.flex-wrap:first-child > .cta-primary{ grid-column:1 / -1; width:100%; }
+  .yng-card-shell > .flex.flex-wrap:first-child > [id$="FilterWrap"] > *, .yng-card-shell > .flex.flex-wrap:first-child > .tabdd .tabdd-btn{ width:100%; }
+  .yng-card-shell > .flex.flex-wrap:first-child > .ml-auto{ margin-left:0 !important; }
+  /* each dropdown pair starts a fresh row: [Status | Models] then [Area | Manage Areas] */
+  .yng-card-shell > .flex.flex-wrap:first-child > .tabdd, .yng-card-shell > .flex.flex-wrap:first-child > [id$="AreaFilterWrap"]{ grid-column:1 / span 3; }
+  .yng-card-shell > .flex.flex-wrap:first-child > button.border-2{ white-space:nowrap; font-size:11px !important; gap:5px; }
+  .yng-card-shell > .flex.flex-wrap:first-child > [id$="SearchWrap"]{ order:8; }
+  .yng-card-shell > .flex.flex-wrap:first-child > .cta-primary{ order:9; }
+  .yng-card-shell > .flex.flex-wrap:first-child > [id$="Hint"], .yng-card-shell > .flex.flex-wrap:first-child > [id^="selectModeHint"]{ grid-column:1 / -1; }
+}
+
+/* ═══ Rate-sheet table: heading row frozen, rows scroll inside ═══ */
+@media screen{
+  #secSheetTool .table-scroll{ overflow:auto; max-height:calc(100vh - 340px); min-height:220px; }
+  #secSheetTool .table-scroll::-webkit-scrollbar{ height:13px; width:12px; }
+  #secSheetTool .table-scroll::-webkit-scrollbar-track{ background:#F1F5F7; }
+  #secSheetTool .table-scroll::-webkit-scrollbar-thumb{ background:#A9BCC5; border-radius:99px; border:3px solid transparent; background-clip:content-box; }
+  #secSheetTool .table-scroll::-webkit-scrollbar-thumb:hover{ background:#0FA4AF; background-clip:content-box; }
+  #secSheetTool .sheet-table thead th{ position:sticky; top:0; z-index:5; }
+}
+/* phones: the footer now lives at the end of the scrolling page */
+@media screen and (max-width:768px){
+  .main-scroll > .app-footer{ margin-top:8px; box-shadow:none; border-top:1px solid #E8EDF1; }
+  .main-scroll > .app-footer::before{ display:none; }
+}
