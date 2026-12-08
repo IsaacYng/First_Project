@@ -19,8 +19,9 @@ button, input, select, textarea{ font-family:inherit; }
 .font-mono, code, .sn-input{ font-family:'IBM Plex Mono','JetBrains Mono',ui-monospace,monospace !important; }
 
 /* soft page entrance */
-.sec-panel.active{ animation:pgIn .32s cubic-bezier(.22,1,.36,1) both; }
-@keyframes pgIn{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:none; } }
+/* opacity only, no transform, no fill-mode: a transform on the page would trap position:fixed modals inside it */
+.sec-panel.active{ animation:pgIn .28s ease; }
+@keyframes pgIn{ from{ opacity:0; } to{ opacity:1; } }
 
 /* ── Page headers ── */
 .section-label{ display:inline-flex; align-items:center; gap:8px; font-size:11px; font-weight:700; letter-spacing:.1em; color:var(--p-mute); text-transform:uppercase; }

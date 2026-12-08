@@ -1,0 +1,124 @@
+/* ==========================================================================
+   css/theme/ux-polish.css
+   Senior-UX pass after a full audit (see README "UX audit"):
+   1. Legibility: WCAG-AA text colours, dark ink on orange fills, 11px text floor
+   2. Touch: 40px controls on phones, bigger small targets
+   3. Consistency: toolbars, search fields, chips, stat labels, card headers
+   4. Empty states with an icon instead of bare grey text
+   Styling only. Colours live in the :root block; remove the <link> to revert.
+   ========================================================================== */
+@media screen{
+:root{
+  --accent-text:#C05A00;     /* orange used AS TEXT (4.5:1 on white) */
+  --on-accent:#1B1200;       /* text/icons placed ON orange fills (9:1) — change to #fff to go back to white */
+  --p-mute:#566676; --d-mute:#566676;
+  --d-rose:#D93F5C;
+}
+
+/* ═══ 1. LEGIBILITY ═══ */
+.text-amber-500, .section-title .text-amber-500{ color:var(--accent-text) !important; }
+.sidebar-brand .text-amber-500{ color:#FFA114 !important; }
+.text-slate-400{ color:#5B6B7C; }
+.text-slate-500{ color:#4F5E6E; }
+.text-slate-600{ color:#3F4D5C; }
+.section-label, .eyebrow, .ft-count{ color:#566676; }
+.text-bajaj-blue{ color:#087079 !important; }
+.hover\:bg-bajaj-blue:hover{ background:#0A7A84 !important; }
+.badge-green{ color:#08724C !important; } .badge-red{ color:#B7213E !important; }
+.badge-amber{ color:#7A4A00 !important; } .badge-blue{ color:#14598F !important; } .badge-neutral{ color:#46556A !important; }
+
+/* dark ink on orange fills (white on orange is only 2:1) */
+#secDashboard .dash2-hero #greetingText, .dash2-hero-rev .val, .dash2-stat.is-hero .val{ color:var(--on-accent); }
+.dash2-hero-sub{ color:rgba(27,18,0,.85); } .dash2-hero-date{ color:rgba(27,18,0,.75); }
+.dash2-hero-rev{ background:rgba(255,255,255,.38); } .dash2-hero-rev .lbl{ color:rgba(27,18,0,.78); }
+.dash2-stat.is-hero .lbl{ color:rgba(27,18,0,.85); }
+.dash2-stat.is-hero .ico{ background:rgba(255,255,255,.42); color:var(--on-accent); }
+.tabdd-cnt, .inv-status-tab.active .pill-count, .hh-status-tab.active .pill-count, .tabdd-opt.is-active .tabdd-opt-c{ color:var(--on-accent) !important; }
+.cta-amber{ color:var(--on-accent); }
+.q-orange{ color:var(--on-accent); } .q-orange .qi{ background:rgba(255,255,255,.42); }
+.q-cyan{ color:#0F1B2D; } .q-cyan .qi{ background:rgba(255,255,255,.45); }
+.q-rose{ background:linear-gradient(135deg,#E5566F,#D93F5C); }
+.dash2-day.is-today{ background:#D93F5C; } .dash2-wk-nav button{ background:#D93F5C; }
+
+/* nothing below 11px */
+.sec-panel :is(.text-\[9px\],.text-\[10px\]):not(.pv-page *){ font-size:11px !important; }
+.sec-panel [style*="font-size:9px"]:not(.pv-page *), .sec-panel [style*="font-size:10px"]:not(.pv-page *),
+.sec-panel [style*="font-size: 9px"]:not(.pv-page *), .sec-panel [style*="font-size: 10px"]:not(.pv-page *){ font-size:11px !important; }
+
+/* ═══ 3. CONSISTENCY ═══ */
+/* stat tiles: labels may wrap instead of being cut off ("TOTAL MOD…") */
+.stat-chip .truncate, .stat-chip [class*="uppercase"]{ white-space:normal; overflow:visible; text-overflow:clip; line-height:1.25; }
+/* card header: title takes the space, count chip never breaks into two lines */
+.yng-card-shell > .flex:first-child .section-title{ min-width:0; }
+.yng-card-shell > .flex:first-child > span.font-mono, [id$="Count"].font-mono{ white-space:nowrap; flex:0 0 auto; }
+/* search fields behave the same on every page */
+@media (max-width:768px){
+  .yng-card-shell > .flex.flex-wrap:first-child > div.relative:has(> input[type="text"]){ grid-column:1 / -1; order:8; width:100% !important; margin:0 !important; }
+  #emptyTrashBtn{ grid-column:1 / -1 !important; }
+  .yng-card-shell > .flex.flex-wrap:first-child > #storageUsageChip{ grid-column:span 4; }
+}
+
+/* ═══ 2. TOUCH TARGETS ═══ */
+@media (pointer:coarse), (max-width:768px){
+  .sec-panel button:not(.tabdd-opt):not(.badge), .sec-panel select, .sec-panel input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]){ min-height:40px; }
+  .sec-panel input[type="checkbox"], .sec-panel input[type="radio"]{ width:20px; height:20px; }
+  .dash2-wk-nav button{ width:36px; height:32px; font-size:11px; }
+  .dash2-pill{ min-height:36px; padding:0 14px; }
+  .main-col > .app-footer, .main-scroll > .app-footer{ padding-bottom:env(safe-area-inset-bottom,0px); }
+}
+
+/* ═══ 4. EMPTY STATES: an icon above the message ═══ */
+.sec-panel td.text-center.text-slate-400[colspan]:not(:has(i))::before,
+.sec-panel div.py-12.text-center.text-slate-400:not(:has(i))::before,
+.sec-panel div.py-10.text-center.text-slate-400:not(:has(i))::before{
+  content:"\f01c"; font-family:"Font Awesome 6 Free"; font-weight:900; display:block; font-size:26px; margin-bottom:10px; color:#B9C8D0;
+}
+.sec-panel td.text-center.text-slate-400[colspan], .sec-panel div.py-12.text-center.text-slate-400{ font-weight:500; line-height:1.5; }
+
+/* ── component-level leftovers found by the audit (tools, stock report, storage) ──
+   (!important because the tool pages style these with id-scoped selectors) */
+.ft-count, .sec-panel .k, #secSheetTool .k, #secStock .k, #secHHStock .k{ font-size:11px !important; color:#5B6B7C !important; }
+.sec-panel :is(.text-\[8px\],.text-\[10\.5px\]){ font-size:11px !important; }
+#secFinanceTool :is(.field-label,.metric-lbl,.dp-mode-btn,.itoggle-btn,.mode-btn,.grand-total-lbl,.emi-box-lbl,.adv-box-lbl,label,span.text-\[10px\]),
+#secSheetTool :is(.field-label,.metric-lbl,.dp-mode-btn,.itoggle-btn,.mode-btn,label){ font-size:11px !important; }
+#secSheetTool .v, #secFinanceTool .v, #secSheetTool .acc-add-btn, #secSheetTool .acc-add-btn i{ color:#087079 !important; }
+.mode-btn.active, .dp-mode-btn.active{ background:#0A7A84 !important; color:#fff !important; }
+.itoggle-btn.active{ color:#087079 !important; }
+#docDownloadAllBtn, .cta-primary.ct-find, #secFinanceTool .btn-preview{ background:#0A7A84 !important; color:#fff !important; }
+.dp-mode-btn:not(.active){ color:#516070 !important; }
+.text-emerald-600{ color:#047857; }
+.sec-panel [style*="color:#94A3B8"], .sec-panel [style*="color:#94a3b8"], .sec-panel [style*="color: #94A3B8"]{ color:#5B6B7C !important; }
+#secSheetTool span[class*="slate"], #secSheetTool .sheet-hint{ color:#516070; }
+
+/* empty rows inside phone record-cards: centred, not right-aligned */
+@media (max-width:640px){ .responsive-table td[colspan]{ text-align:center !important; justify-content:center !important; display:block !important; } .responsive-table td[colspan]::before{ display:none; } }
+
+/* ═══ v13 — fixes from real-device screenshots ═══ */
+
+/* dropdowns outside card toolbars are compact, not full-width bars */
+.tabdd{ display:inline-block; vertical-align:top; min-width:210px; }
+
+/* EMI Rate Sheet: Settings (left) + Accessories (right) side by side on wide screens */
+@media (min-width:1100px){
+  #secSheetTool > div[style*="max-width:1400px"]{ display:grid !important; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; align-items:start; max-width:1640px !important; padding-bottom:16px !important; }
+  #secSheetTool .calc-card{ margin-bottom:0 !important; padding:1.15rem 1.3rem !important; }
+  #secSheetTool .controls-grid{ grid-template-columns:1fr 1fr !important; gap:.85rem !important; }
+  #secSheetTool .acc-grid-4{ grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:.8rem !important; }
+  #secSheetTool > div[style*="max-width:1400px"] > .summary-strip, #secSheetTool > div[style*="max-width:1400px"] > .sheet-wrap, #secSheetTool > div[style*="max-width:1400px"] > .preview-shell, #secSheetTool > div[style*="max-width:1400px"] > :not(.calc-card){ grid-column:1 / -1; }
+  #secSheetTool .calc-card-title{ flex-wrap:wrap; gap:8px 10px; }
+  #secSheetTool .summary-strip{ margin-bottom:0 !important; }
+}
+
+/* Chalan Records: one tidy filter row */
+@media (min-width:769px){
+  #secChalans > .flex.mb-4{ display:flex; flex-direction:row; flex-wrap:wrap; align-items:center; gap:10px 12px; }
+  #secChalans > .flex.mb-4 > .relative.max-w-sm{ margin-left:auto; flex:1 1 280px; max-width:380px; }
+  #secChalans > .flex.mb-4 > div.flex-wrap{ flex-wrap:nowrap; }
+}
+#secChalans #chalanModelFilterWrap .cs-trigger, #secChalans #chalanPartyFilterWrap .cs-trigger{ min-width:190px; }
+
+/* sidebar: keyboard focus ring that suits the dark drawer */
+.sidebar .sidebar-link:focus{ outline:none; }
+.sidebar .sidebar-link:focus-visible{ outline:2px solid rgba(255,255,255,.8); outline-offset:-3px; border-radius:12px; }
+.sidebar .sidebar-link.bg-blue-50:focus-visible{ outline:2px solid #0FA4AF; outline-offset:-4px; }
+}
