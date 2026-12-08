@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate"/>
 <script>
 (function(){
-  var V='20261207c'; // keep equal to version.json AND to the ?v= on the css/js links below (Find & Replace all)
+  var V='20261208a'; // keep equal to version.json AND to the ?v= on the css/js links below (Find & Replace all)
   window.APP_VERSION=V;
   try{
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
@@ -23,7 +23,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <meta name="format-detection" content="telephone=no, date=no, address=no, email=no, url=no"/>
-<title>Bajaj DMS — Dealer Management System</title>
+<title>Bajaj DOS — Dealer Operating System</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&family=Dancing+Script:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
@@ -32,33 +32,34 @@
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
 <!-- ═══ Stylesheets — one file per area. ORDER MATTERS (CSS cascade); do not reorder. ═══ -->
-<link rel="stylesheet" href="css/base/tokens-and-base.css?v=20261207c"/>
-<link rel="stylesheet" href="css/base/design-system.css?v=20261207c"/>
-<link rel="stylesheet" href="css/auth/login.css?v=20261207c"/>
-<link rel="stylesheet" href="css/layout/nav-state.css?v=20261207c"/>
-<link rel="stylesheet" href="css/components/row-menu.css?v=20261207c"/>
-<link rel="stylesheet" href="css/components/intro-loader.css?v=20261207c"/>
-<link rel="stylesheet" href="css/layout/app-shell.css?v=20261207c"/>
-<link rel="stylesheet" href="css/components/badges-skeleton-dropzones.css?v=20261207c"/>
-<link rel="stylesheet" href="css/components/custom-select.css?v=20261207c"/>
-<link rel="stylesheet" href="css/sections/stock-report.css?v=20261207c"/>
-<link rel="stylesheet" href="css/sections/finance-events-accessories.css?v=20261207c"/>
-<link rel="stylesheet" href="css/tools/emi-rate-sheet.css?v=20261207c"/>
-<link rel="stylesheet" href="css/tools/dp-allocations.css?v=20261207c"/>
-<link rel="stylesheet" href="css/sections/recondition-and-filters.css?v=20261207c"/>
-<link rel="stylesheet" href="css/components/model-filter-menu.css?v=20261207c"/>
-<link rel="stylesheet" href="css/print/chalan-and-report-card.css?v=20261207c"/>
-<link rel="stylesheet" href="css/sections/dashboard.css?v=20261207c"/>
-<link rel="stylesheet" href="css/components/loading-and-popups.css?v=20261207c"/>
-<link rel="stylesheet" href="css/sections/storage-overview.css?v=20261207c"/>
+<link rel="stylesheet" href="css/base/tokens-and-base.css?v=20261208a"/>
+<link rel="stylesheet" href="css/base/design-system.css?v=20261208a"/>
+<link rel="stylesheet" href="css/auth/login.css?v=20261208a"/>
+<link rel="stylesheet" href="css/layout/nav-state.css?v=20261208a"/>
+<link rel="stylesheet" href="css/components/row-menu.css?v=20261208a"/>
+<link rel="stylesheet" href="css/components/intro-loader.css?v=20261208a"/>
+<link rel="stylesheet" href="css/layout/app-shell.css?v=20261208a"/>
+<link rel="stylesheet" href="css/components/badges-skeleton-dropzones.css?v=20261208a"/>
+<link rel="stylesheet" href="css/components/custom-select.css?v=20261208a"/>
+<link rel="stylesheet" href="css/sections/stock-report.css?v=20261208a"/>
+<link rel="stylesheet" href="css/sections/finance-events-accessories.css?v=20261208a"/>
+<link rel="stylesheet" href="css/tools/emi-rate-sheet.css?v=20261208a"/>
+<link rel="stylesheet" href="css/tools/dp-allocations.css?v=20261208a"/>
+<link rel="stylesheet" href="css/sections/recondition-and-filters.css?v=20261208a"/>
+<link rel="stylesheet" href="css/components/model-filter-menu.css?v=20261208a"/>
+<link rel="stylesheet" href="css/print/chalan-and-report-card.css?v=20261208a"/>
+<link rel="stylesheet" href="css/sections/dashboard.css?v=20261208a"/>
+<link rel="stylesheet" href="css/components/loading-and-popups.css?v=20261208a"/>
+<link rel="stylesheet" href="css/sections/storage-overview.css?v=20261208a"/>
 <!-- Tailwind utilities (pre-built static file, replaces the Tailwind CDN). Keep AFTER the custom CSS above, like the CDN used to be. Rebuild: npm run build:css -->
-<link rel="stylesheet" href="css/tailwind.css?v=20261207c"/>
+<link rel="stylesheet" href="css/tailwind.css?v=20261208a"/>
 <!-- UI/UX refinement layer ("Quiet authority"). Loaded after Tailwind on purpose; remove this one line to revert the whole redesign. -->
-<link rel="stylesheet" href="css/theme/quiet-authority.css?v=20261207c"/>
-<link rel="stylesheet" href="css/theme/app-drawer.css?v=20261207c"/>
-<link rel="stylesheet" href="css/theme/dashboard-redesign.css?v=20261207c"/>
-<link rel="stylesheet" href="css/theme/pages-v3.css?v=20261207c"/>
-<link rel="stylesheet" href="css/theme/frozen-shell.css?v=20261207c"/>
+<link rel="stylesheet" href="css/theme/quiet-authority.css?v=20261208a"/>
+<link rel="stylesheet" href="css/theme/app-drawer.css?v=20261208a"/>
+<link rel="stylesheet" href="css/theme/dashboard-redesign.css?v=20261208a"/>
+<link rel="stylesheet" href="css/theme/pages-v3.css?v=20261208a"/>
+<link rel="stylesheet" href="css/theme/frozen-shell.css?v=20261208a"/>
+<link rel="stylesheet" href="css/theme/workspace.css?v=20261208a"/>
 <script>try{if(localStorage.getItem("yng_drawerCollapsed")==="1")document.documentElement.classList.add("sidebar-collapsed")}catch(e){}</script>
 <!-- @page can't be scoped to a section (e.g. "#secSheetTool @page{}" is
      invalid CSS and browsers silently drop it) — it applies to the whole
@@ -116,8 +117,8 @@
 
     <!-- Brand text -->
     <div class="intro-brand">
-      <div class="intro-name">SAMRIDDHI <span>DMS</span></div>
-      <div class="intro-tag">Dealer Management System</div>
+      <div class="intro-name">SAMRIDDHI <span>DOS</span></div>
+      <div class="intro-tag">Dealer Operating System</div>
     </div>
 
     <!-- Progress bar -->
@@ -215,7 +216,7 @@
 
 
 
-<!-- ══════════════════ DMS (Dealer Management System) ══════════════════ -->
+<!-- ══════════════════ DOS (Dealer Operating System) ══════════════════ -->
 <div id="admin-section" class="hidden flex-col min-h-screen">
 
   <div class="app-shell">
@@ -254,8 +255,8 @@
           <i class="fas fa-motorcycle text-sm"></i>
         </div>
         <div class="min-w-0">
-          <div class="font-display text-lg text-slate-900 tracking-widest leading-none truncate">BAJAJ <span class="text-amber-500">DMS</span></div>
-          <div class="text-[9px] text-slate-400 tracking-widest uppercase">Dealer Management System</div>
+          <div class="font-display text-lg text-slate-900 tracking-widest leading-none truncate">BAJAJ <span class="text-amber-500">DOS</span></div>
+          <div class="text-[9px] text-slate-400 tracking-widest uppercase">Dealer Operating System</div>
         </div>
         <button id="hamburger" data-noguard onclick="toggleMobileMenu()" aria-label="Close menu" class="ml-auto w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 flex-shrink-0">
           <i class="fas fa-xmark text-sm"></i>
@@ -347,7 +348,7 @@
         </button>
 
         <div class="topbar-title hidden sm:block">
-          <div class="eyebrow">Samriddhi DMS</div>
+          <div class="eyebrow">Samriddhi DOS</div>
           <div class="heading" id="topbarHeading">Master Price List</div>
         </div>
 
@@ -428,7 +429,7 @@
             <div class="dash2-hero-text">
               <div id="greetingIcon" class="hidden"><i class="fas fa-sun"></i></div>
               <div id="greetingText" class="dash2-hero-title">Good Morning, Admin!</div>
-              <div class="dash2-hero-sub">Welcome back to Samriddhi DMS</div>
+              <div class="dash2-hero-sub">Welcome back to Samriddhi DOS</div>
               <div id="greetingDate" class="dash2-hero-date"></div>
               <div class="dash2-hero-rev">
                 <div>
@@ -2442,7 +2443,7 @@
         </div>
 
       </div>
-      <p id="outdoorHint" style="display:none;font-size:11px;color:var(--ink4);font-style:italic;margin-top:10px">Finance Insurance is pulled per model from the price list (DMS) — not manual here.</p>
+      <p id="outdoorHint" style="display:none;font-size:11px;color:var(--ink4);font-style:italic;margin-top:10px">Finance Insurance is pulled per model from the price list (DOS) — not manual here.</p>
     </div>
 
     <!-- ══════════ ACCESSORIES ══════════ -->
@@ -2825,8 +2826,8 @@
         </div>
       </div>
       <div class="af-mid">
-        <span class="af-dms">DMS</span>
-        <span>Dealer Management System</span>
+        <span class="af-dos">DOS</span>
+        <span>Dealer Operating System</span>
         <span class="af-ver" id="footerVersion"></span>
       </div>
       <div class="af-links">
@@ -3495,112 +3496,114 @@ Object.assign(window, {
 <!-- ═══ App scripts — classic scripts, deferred, executed in this exact order. ═══
      Dependencies are by load order, so keep boot/startup.js LAST. -->
 <!-- core -->
-<script defer src="js/core/audit-helpers.js?v=20261207c"></script>
-<script defer src="js/core/firebase-init.js?v=20261207c"></script>
-<script defer src="js/core/app-state.js?v=20261207c"></script>
-<script defer src="js/core/validation.js?v=20261207c"></script>
-<script defer src="js/core/helpers.js?v=20261207c"></script>
-<script defer src="js/core/limits-and-counts.js?v=20261207c"></script>
+<script defer src="js/core/audit-helpers.js?v=20261208a"></script>
+<script defer src="js/core/firebase-init.js?v=20261208a"></script>
+<script defer src="js/core/app-state.js?v=20261208a"></script>
+<script defer src="js/core/validation.js?v=20261208a"></script>
+<script defer src="js/core/helpers.js?v=20261208a"></script>
+<script defer src="js/core/limits-and-counts.js?v=20261208a"></script>
 <!-- ui -->
-<script defer src="js/ui/confirm-modals.js?v=20261207c"></script>
-<script defer src="js/ui/row-menu.js?v=20261207c"></script>
-<script defer src="js/ui/row-select.js?v=20261207c"></script>
-<script defer src="js/ui/toast.js?v=20261207c"></script>
-<script defer src="js/ui/bulk-progress.js?v=20261207c"></script>
-<script defer src="js/ui/navigation.js?v=20261207c"></script>
-<script defer src="js/ui/live-popups.js?v=20261207c"></script>
-<script defer src="js/ui/click-guard.js?v=20261207c"></script>
-<script defer src="js/ui/loading-skeletons.js?v=20261207c"></script>
-<script defer src="js/ui/custom-dropdowns.js?v=20261207c"></script>
-<script defer src="js/ui/section-switcher.js?v=20261207c"></script>
+<script defer src="js/ui/confirm-modals.js?v=20261208a"></script>
+<script defer src="js/ui/row-menu.js?v=20261208a"></script>
+<script defer src="js/ui/row-select.js?v=20261208a"></script>
+<script defer src="js/ui/toast.js?v=20261208a"></script>
+<script defer src="js/ui/bulk-progress.js?v=20261208a"></script>
+<script defer src="js/ui/navigation.js?v=20261208a"></script>
+<script defer src="js/ui/live-popups.js?v=20261208a"></script>
+<script defer src="js/ui/click-guard.js?v=20261208a"></script>
+<script defer src="js/ui/loading-skeletons.js?v=20261208a"></script>
+<script defer src="js/ui/custom-dropdowns.js?v=20261208a"></script>
+<script defer src="js/ui/section-switcher.js?v=20261208a"></script>
 <!-- models -->
-<script defer src="js/models/model-lookup.js?v=20261207c"></script>
-<script defer src="js/models/model-aliases.js?v=20261207c"></script>
+<script defer src="js/models/model-lookup.js?v=20261208a"></script>
+<script defer src="js/models/model-aliases.js?v=20261208a"></script>
 <!-- inventory -->
-<script defer src="js/inventory/duplicate-detection.js?v=20261207c"></script>
-<script defer src="js/inventory/all-inventory.js?v=20261207c"></script>
-<script defer src="js/inventory/duplicate-resolver.js?v=20261207c"></script>
-<script defer src="js/inventory/inventory-form.js?v=20261207c"></script>
-<script defer src="js/inventory/unit-transfers.js?v=20261207c"></script>
-<script defer src="js/inventory/inventory-modals.js?v=20261207c"></script>
-<script defer src="js/inventory/inventory-live.js?v=20261207c"></script>
-<script defer src="js/inventory/inventory-filters.js?v=20261207c"></script>
-<script defer src="js/inventory/inventory-table.js?v=20261207c"></script>
-<script defer src="js/inventory/inventory-bulk-actions.js?v=20261207c"></script>
-<script defer src="js/inventory/inventory-search.js?v=20261207c"></script>
-<script defer src="js/inventory/entry-actions.js?v=20261207c"></script>
+<script defer src="js/inventory/duplicate-detection.js?v=20261208a"></script>
+<script defer src="js/inventory/all-inventory.js?v=20261208a"></script>
+<script defer src="js/inventory/duplicate-resolver.js?v=20261208a"></script>
+<script defer src="js/inventory/inventory-form.js?v=20261208a"></script>
+<script defer src="js/inventory/unit-transfers.js?v=20261208a"></script>
+<script defer src="js/inventory/inventory-modals.js?v=20261208a"></script>
+<script defer src="js/inventory/inventory-live.js?v=20261208a"></script>
+<script defer src="js/inventory/inventory-filters.js?v=20261208a"></script>
+<script defer src="js/inventory/inventory-table.js?v=20261208a"></script>
+<script defer src="js/inventory/inventory-bulk-actions.js?v=20261208a"></script>
+<script defer src="js/inventory/inventory-search.js?v=20261208a"></script>
+<script defer src="js/inventory/entry-actions.js?v=20261208a"></script>
 <!-- auth -->
-<script defer src="js/auth/idle-and-sweeps.js?v=20261207c"></script>
-<script defer src="js/auth/session-guard.js?v=20261207c"></script>
-<script defer src="js/auth/login.js?v=20261207c"></script>
-<script defer src="js/auth/profile-loader.js?v=20261207c"></script>
-<script defer src="js/auth/my-profile.js?v=20261207c"></script>
+<script defer src="js/auth/idle-and-sweeps.js?v=20261208a"></script>
+<script defer src="js/auth/session-guard.js?v=20261208a"></script>
+<script defer src="js/auth/login.js?v=20261208a"></script>
+<script defer src="js/auth/profile-loader.js?v=20261208a"></script>
+<script defer src="js/auth/my-profile.js?v=20261208a"></script>
 <!-- import -->
-<script defer src="js/import/drop-zones.js?v=20261207c"></script>
-<script defer src="js/import/import-modals.js?v=20261207c"></script>
-<script defer src="js/import/inventory-excel-import.js?v=20261207c"></script>
-<script defer src="js/import/hh-excel-import.js?v=20261207c"></script>
-<script defer src="js/import/price-excel-import.js?v=20261207c"></script>
+<script defer src="js/import/drop-zones.js?v=20261208a"></script>
+<script defer src="js/import/import-modals.js?v=20261208a"></script>
+<script defer src="js/import/inventory-excel-import.js?v=20261208a"></script>
+<script defer src="js/import/hh-excel-import.js?v=20261208a"></script>
+<script defer src="js/import/price-excel-import.js?v=20261208a"></script>
 <!-- admin -->
-<script defer src="js/admin/team-members.js?v=20261207c"></script>
+<script defer src="js/admin/team-members.js?v=20261208a"></script>
 <!-- pricing -->
-<script defer src="js/pricing/master-price-list.js?v=20261207c"></script>
+<script defer src="js/pricing/master-price-list.js?v=20261208a"></script>
 <!-- chalan -->
-<script defer src="js/chalan/chalan-data.js?v=20261207c"></script>
-<script defer src="js/chalan/chalan-list.js?v=20261207c"></script>
-<script defer src="js/chalan/chalan-modal.js?v=20261207c"></script>
-<script defer src="js/chalan/chalan-print.js?v=20261207c"></script>
+<script defer src="js/chalan/chalan-data.js?v=20261208a"></script>
+<script defer src="js/chalan/chalan-list.js?v=20261208a"></script>
+<script defer src="js/chalan/chalan-modal.js?v=20261208a"></script>
+<script defer src="js/chalan/chalan-print.js?v=20261208a"></script>
 <!-- dashboard -->
-<script defer src="js/dashboard/dashboard.js?v=20261207c"></script>
+<script defer src="js/dashboard/dashboard.js?v=20261208a"></script>
 <!-- stock -->
-<script defer src="js/stock/area-stock.js?v=20261207c"></script>
+<script defer src="js/stock/area-stock.js?v=20261208a"></script>
 <!-- hh -->
-<script defer src="js/hh/hh-inventory.js?v=20261207c"></script>
-<script defer src="js/hh/hh-inventory-actions.js?v=20261207c"></script>
-<script defer src="js/hh/mela-areas.js?v=20261207c"></script>
-<script defer src="js/hh/hh-inventory-form.js?v=20261207c"></script>
+<script defer src="js/hh/hh-inventory.js?v=20261208a"></script>
+<script defer src="js/hh/hh-inventory-actions.js?v=20261208a"></script>
+<script defer src="js/hh/mela-areas.js?v=20261208a"></script>
+<script defer src="js/hh/hh-inventory-form.js?v=20261208a"></script>
 <!-- reports -->
-<script defer src="js/reports/stock-report.js?v=20261207c"></script>
-<script defer src="js/reports/hh-stock-report.js?v=20261207c"></script>
+<script defer src="js/reports/stock-report.js?v=20261208a"></script>
+<script defer src="js/reports/hh-stock-report.js?v=20261208a"></script>
 <!-- finance -->
-<script defer src="js/finance/finance-categories.js?v=20261207c"></script>
-<script defer src="js/finance/finance-schemes.js?v=20261207c"></script>
-<script defer src="js/finance/accessories.js?v=20261207c"></script>
+<script defer src="js/finance/finance-categories.js?v=20261208a"></script>
+<script defer src="js/finance/finance-schemes.js?v=20261208a"></script>
+<script defer src="js/finance/accessories.js?v=20261208a"></script>
 <!-- customers -->
-<script defer src="js/customers/customers.js?v=20261207c"></script>
+<script defer src="js/customers/customers.js?v=20261208a"></script>
 <!-- tools -->
-<script defer src="js/tools/emi-rate-sheet.js?v=20261207c"></script>
-<script defer src="js/tools/dp-allocations.js?v=20261207c"></script>
+<script defer src="js/tools/emi-rate-sheet.js?v=20261208a"></script>
+<script defer src="js/tools/dp-allocations.js?v=20261208a"></script>
 <!-- events -->
-<script defer src="js/events/events.js?v=20261207c"></script>
+<script defer src="js/events/events.js?v=20261208a"></script>
 <!-- documents -->
-<script defer src="js/documents/documents-state.js?v=20261207c"></script>
-<script defer src="js/documents/documents-page.js?v=20261207c"></script>
+<script defer src="js/documents/documents-state.js?v=20261208a"></script>
+<script defer src="js/documents/documents-page.js?v=20261208a"></script>
 <!-- storage -->
-<script defer src="js/storage/file-storage.js?v=20261207c"></script>
-<script defer src="js/storage/migration.js?v=20261207c"></script>
-<script defer src="js/storage/storage-limits.js?v=20261207c"></script>
+<script defer src="js/storage/file-storage.js?v=20261208a"></script>
+<script defer src="js/storage/migration.js?v=20261208a"></script>
+<script defer src="js/storage/storage-limits.js?v=20261208a"></script>
 <!-- backup -->
-<script defer src="js/backup/backup-restore.js?v=20261207c"></script>
+<script defer src="js/backup/backup-restore.js?v=20261208a"></script>
 <!-- trash -->
-<script defer src="js/trash/trash.js?v=20261207c"></script>
+<script defer src="js/trash/trash.js?v=20261208a"></script>
 <!-- activity -->
-<script defer src="js/activity/activity-log.js?v=20261207c"></script>
-<script defer src="js/activity/notifications.js?v=20261207c"></script>
+<script defer src="js/activity/activity-log.js?v=20261208a"></script>
+<script defer src="js/activity/notifications.js?v=20261208a"></script>
 <!-- important -->
-<script defer src="js/important/important-info.js?v=20261207c"></script>
+<script defer src="js/important/important-info.js?v=20261208a"></script>
 <!-- export -->
-<script defer src="js/export/excel-exports.js?v=20261207c"></script>
+<script defer src="js/export/excel-exports.js?v=20261208a"></script>
 <!-- search -->
-<script defer src="js/search/global-search.js?v=20261207c"></script>
+<script defer src="js/search/global-search.js?v=20261208a"></script>
 <!-- boot (must be last) -->
-<script defer src="js/ui/top-hscroll.js?v=20261207c"></script>
-<script defer src="js/ui/frozen-tables.js?v=20261207c"></script>
-<script defer src="js/boot/startup.js?v=20261207c"></script>
+<script defer src="js/ui/top-hscroll.js?v=20261208a"></script>
+<script defer src="js/ui/frozen-tables.js?v=20261208a"></script>
+<script defer src="js/ui/tab-dropdowns.js?v=20261208a"></script>
+<script defer src="js/ui/footer-flow.js?v=20261208a"></script>
+<script defer src="js/boot/startup.js?v=20261208a"></script>
 
 <!-- Plain scripts (run immediately while the page parses, same as before) -->
-<script src="js/ui/mobile-menu.js?v=20261207c"></script>
-<script src="js/ui/custom-select-engine.js?v=20261207c"></script>
-<script src="js/ui/intro-loader.js?v=20261207c"></script>
+<script src="js/ui/mobile-menu.js?v=20261208a"></script>
+<script src="js/ui/custom-select-engine.js?v=20261208a"></script>
+<script src="js/ui/intro-loader.js?v=20261208a"></script>
 </body>
 </html>
