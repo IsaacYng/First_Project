@@ -1,7 +1,7 @@
 /* ==========================================================================
    js/documents/documents-page.js
    Document vault page — upload, preview, download, filters
-   Bajaj DMS — classic script. All files in /js share one global scope;
+   Bajaj DOS — classic script. All files in /js share one global scope;
    load order is defined in index.html (boot/startup.js must stay last).
    ========================================================================== */
 'use strict';

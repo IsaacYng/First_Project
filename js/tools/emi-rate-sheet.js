@@ -1,7 +1,7 @@
 /* ==========================================================================
    js/tools/emi-rate-sheet.js
    EMI Rate Sheet tool (self-contained IIFE)
-   Bajaj DMS — classic script. All files in /js share one global scope;
+   Bajaj DOS — classic script. All files in /js share one global scope;
    load order is defined in index.html (boot/startup.js must stay last).
    ========================================================================== */
 'use strict';
@@ -70,7 +70,7 @@ function updateSheetStockModels(docs, source){
 
 /* ══════════ Finance schemes (admin-controlled: Down Payment % / Interest Rate / Tenure)
    Mirrors the same finance_schemes collection & lookup logic used in finance.html,
-   so both pages always agree with what's set in the DMS. ══════════ */
+   so both pages always agree with what's set in the DOS. ══════════ */
 let financeSchemes=[];
 
 function buildFinanceSchemeMap(){
@@ -144,7 +144,7 @@ function rateForDp(dp){
     if(nearest===undefined) nearest=dps[0];
     return map.get(nearest).rate;
   }
-  return 0; // no schemes configured yet in DMS
+  return 0; // no schemes configured yet in DOS
 }
 
 function renderTenureOptionsForDp(dp,mapOverride){
@@ -479,7 +479,7 @@ function recalcAll(){
   if(!schemesReady){
     document.getElementById('sheetHead').innerHTML='';
     body.innerHTML=`<tr><td colspan="${serviceChargeOn()?12:11}" style="text-align:center;padding:24px;color:var(--ink4)">
-      <i class="fa-solid fa-circle-notch fa-spin"></i> Waiting for finance schemes from DMS…
+      <i class="fa-solid fa-circle-notch fa-spin"></i> Waiting for finance schemes from DOS…
     </td></tr>`;
     return;
   }
@@ -879,7 +879,7 @@ function sortBySn(bikes){
 }
 
 /* Bikes: live listener (same as finance_schemes/accessories below) so a category
-   or "fits legguard/seatcover" change saved in DMS shows up here right
+   or "fits legguard/seatcover" change saved in DOS shows up here right
    away, without needing to reload this page. */
 onSnapshot(collection(db,"bikes"), snap=>{
   const docs=snap.docs.map(d=>({id:d.id,...d.data()}));

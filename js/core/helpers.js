@@ -1,7 +1,7 @@
 /* ==========================================================================
    js/core/helpers.js
    Generic helpers: escapeHtml, friendlyError, highlightMatch, colourHex, setBtnState...
-   Bajaj DMS — classic script. All files in /js share one global scope;
+   Bajaj DOS — classic script. All files in /js share one global scope;
    load order is defined in index.html (boot/startup.js must stay last).
    ========================================================================== */
 'use strict';

@@ -12,8 +12,18 @@
     raf = 0;
     const ms = document.querySelector('.main-scroll'); if(!ms) return;
     const wraps = document.querySelectorAll('.yng-card-shell > .overflow-x-auto');
-    if(window.innerWidth <= 768){ wraps.forEach(w=>{ w.style.maxHeight = ''; }); return; }   // phones: cards, normal page scroll
-    document.querySelectorAll(SELECTOR).forEach(w=>{
+    const phone = window.innerWidth <= 768;
+    if(phone) wraps.forEach(w=>{ w.style.maxHeight = ''; });   // phones: record cards, normal page scroll
+    // The rate-sheet table (EMI Rate Sheet): bounded on EVERY screen size so its heading row stays frozen while the rows scroll.
+    document.querySelectorAll('.sec-panel.active .table-scroll').forEach(w=>{
+      if(!w.querySelector('table')) return;
+      const host = w.closest('.sec-panel'); const pb = host && host.parentElement ? (parseFloat(getComputedStyle(host.parentElement).paddingBottom) || 0) : 0;
+      const top = w.getBoundingClientRect().top - ms.getBoundingClientRect().top + ms.scrollTop;
+      const room = Math.floor(ms.clientHeight - top - pb - 8);
+      // table near the top of the page: fit it exactly above the bottom edge; table far down the page (phones): use nearly the whole visible area so the frozen heading has room to work
+      w.style.maxHeight = (room >= 320 ? room : Math.max(260, ms.clientHeight - 24)) + 'px';
+    });
+    if(!phone) document.querySelectorAll(SELECTOR).forEach(w=>{
       if(!w.querySelector('table')) return;
       const top = w.getBoundingClientRect().top - ms.getBoundingClientRect().top + ms.scrollTop;
       const host = w.closest('.sec-panel'); const pb = host && host.parentElement ? (parseFloat(getComputedStyle(host.parentElement).paddingBottom) || 0) : 0;

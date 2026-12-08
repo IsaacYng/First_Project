@@ -1,7 +1,7 @@
 /* ==========================================================================
    js/hh/hh-inventory.js
    HH Inventory — load, stats, filters, table
-   Bajaj DMS — classic script. All files in /js share one global scope;
+   Bajaj DOS — classic script. All files in /js share one global scope;
    load order is defined in index.html (boot/startup.js must stay last).
    ========================================================================== */
 'use strict';

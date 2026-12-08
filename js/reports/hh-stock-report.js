@@ -1,7 +1,7 @@
 /* ==========================================================================
    js/reports/hh-stock-report.js
    HH Stock Report
-   Bajaj DMS — classic script. All files in /js share one global scope;
+   Bajaj DOS — classic script. All files in /js share one global scope;
    load order is defined in index.html (boot/startup.js must stay last).
    ========================================================================== */
 'use strict';

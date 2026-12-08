@@ -1,7 +1,7 @@
 /* ==========================================================================
    js/boot/startup.js
    Startup: teardown on sign-out, onAuthStateChanged, window.* exports. MUST LOAD LAST.
-   Bajaj DMS — classic script. All files in /js share one global scope;
+   Bajaj DOS — classic script. All files in /js share one global scope;
    load order is defined in index.html (boot/startup.js must stay last).
    ========================================================================== */
 'use strict';

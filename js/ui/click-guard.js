@@ -1,7 +1,7 @@
 /* ==========================================================================
    js/ui/click-guard.js
    Double-submit guard for Save / Import / Upload buttons
-   Bajaj DMS — classic script. All files in /js share one global scope;
+   Bajaj DOS — classic script. All files in /js share one global scope;
    load order is defined in index.html (boot/startup.js must stay last).
    ========================================================================== */
 'use strict';

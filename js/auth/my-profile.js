@@ -1,7 +1,7 @@
 /* ==========================================================================
    js/auth/my-profile.js
    My Profile modal — name/avatar, password change, own activity
-   Bajaj DMS — classic script. All files in /js share one global scope;
+   Bajaj DOS — classic script. All files in /js share one global scope;
    load order is defined in index.html (boot/startup.js must stay last).
    ========================================================================== */
 'use strict';

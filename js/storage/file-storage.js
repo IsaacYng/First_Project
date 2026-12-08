@@ -1,7 +1,7 @@
 /* ==========================================================================
    js/storage/file-storage.js
    Firebase Storage helpers + storage overview
-   Bajaj DMS — classic script. All files in /js share one global scope;
+   Bajaj DOS — classic script. All files in /js share one global scope;
    load order is defined in index.html (boot/startup.js must stay last).
    ========================================================================== */
 'use strict';
