@@ -55,8 +55,8 @@ A browser refresh stays on the open page (kept per tab in sessionStorage, key `y
 - Dashboard "Recent customers" now lists full names (reads `custName` from Chalans and `customerName` from Sold units).
 
 ## Updating every device (office PC, staff PC, phones)
-All `css/` and `js/` links in `index.html` carry `?v=20261208a`, and `version.json` holds the same number. A page that finds a NEWER number in `version.json` reloads itself once from the network.
-**Every time you upload new files:** use Find & Replace on the whole project to change `20261208a` to a new value (e.g. `20261208a`) — it appears in `index.html` (many places) and `version.json`. Upload the complete `css/` and `js/` folders together with `index.html` (a new index.html with old js files looks half-updated). Delete the removed folders `js/exchange`, `js/recon`, `js/payments`.
+All `css/` and `js/` links in `index.html` carry `?v=20261208c`, and `version.json` holds the same number. A page that finds a NEWER number in `version.json` reloads itself once from the network.
+**Every time you upload new files:** use Find & Replace on the whole project to change `20261208c` to a new value (e.g. `20261208c`) — it appears in `index.html` (many places) and `version.json`. Upload the complete `css/` and `js/` folders together with `index.html` (a new index.html with old js files looks half-updated). Delete the removed folders `js/exchange`, `js/recon`, `js/payments`.
 A device that still has the old pre-update page needs ONE hard refresh the first time (PC: Ctrl+Shift+R; phone: Chrome menu > Settings > Privacy > clear site data, or open the site in a new private tab). After that it updates by itself.
 
 ## Frozen shell
@@ -70,3 +70,20 @@ Drawer, top header and footer never scroll. Big tables scroll inside their card 
 - `js/ui/footer-flow.js` — footer is frozen on PC, scrolls with the page on phones.
 - `js/ui/frozen-tables.js` — also freezes the EMI Rate Sheet heading row (all screen sizes).
 - Dashboard "Recent customers" shows the latest 4 (`rows.slice(0,4)` in `js/dashboard/dashboard.js`).
+
+## UX audit (senior-designer pass) — what was found and fixed
+Audited all 20 pages at 390px and 1366px (automated checks + visual review).
+| Finding | Before | After |
+|---|---|---|
+| Text below WCAG-AA contrast (orange text 1.9:1, white on orange 2:1, grey 3–4:1) | 158 | 21 (rest are gradient false-positives) |
+| Text under 11px | ~73 | 3 |
+| Touch targets under 32px | 14 | 2 |
+| Page horizontal overflow | 0 | 0 |
+Also fixed: truncated stat labels, half-width search fields, clipped "Empty Trash Permanently", cramped All-Inventory tabs (now a dropdown), Tailwind `.ring` class clashing with the hero circles, empty states now show an icon.
+Palette decisions live in `css/theme/ux-polish.css` (`--accent-text`, `--on-accent`).
+
+## Fixed after real-device screenshots (build 20261208c)
+- **Modals were clipped to the page area** (e.g. "Add HH Unit"): the page-entrance animation used a transform, which turned each page into the containing block of its `position:fixed` modals. It is now opacity-only with no fill-mode (`css/theme/pages-v3.css`). Rule of thumb: never put `transform`, `filter` or `will-change:transform` on `.sec-panel`.
+- EMI Rate Sheet: Sheet Settings and Accessories Bundle sit left/right on screens ≥1100px.
+- Chalan Records: month tabs became a dropdown that follows the page's re-renders; one tidy filter row.
+- Drawer keyboard focus ring redesigned (no heavy outline around the active item).
