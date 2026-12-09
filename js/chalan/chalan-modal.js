@@ -120,5 +120,5 @@ window.previewChalan = ()=>{
   const pModal = document.getElementById('chalanPreviewModal');
   pModal.classList.remove('hidden');
   pModal.classList.add('flex');
-  window.setChalanPrintMode('both');
+  window.setChalanPrintMode('top');
 };

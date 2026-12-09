@@ -278,13 +278,13 @@ async function updateStorageOverview(){
     const breakdown = document.getElementById('storageQuotaBreakdown');
     if(breakdown){
       breakdown.innerHTML = `
-        <div class="flex items-center justify-between gap-3 py-1.5">
+        <div class="flex items-center justify-between flex-wrap gap-3 py-1.5">
           <span class="text-[11px] font-bold text-slate-500 flex items-center gap-1.5"><span class="donut-legend-dot" style="background:#0FA4AF"></span>Database (records)</span>
-          <span class="text-[11px] font-mono text-slate-500">${formatBytes(firestoreBytes)} / ${formatBytes(FIRESTORE_FREE)} · ${fsPct<1?fsPct.toFixed(2):fsPct.toFixed(1)}%</span>
+          <span class="text-[11px] font-mono text-slate-500 whitespace-nowrap">${formatBytes(firestoreBytes)} / ${formatBytes(FIRESTORE_FREE)} · ${fsPct<1?fsPct.toFixed(2):fsPct.toFixed(1)}%</span>
         </div>
-        <div class="flex items-center justify-between gap-3 py-1.5 border-t border-slate-100">
+        <div class="flex items-center justify-between flex-wrap gap-3 py-1.5 border-t border-slate-100">
           <span class="text-[11px] font-bold text-slate-500 flex items-center gap-1.5"><span class="donut-legend-dot" style="background:#964734"></span>File storage (documents)</span>
-          <span class="text-[11px] font-mono text-slate-500">${formatBytes(cloudBytes)} / ${formatBytes(CLOUD_STORAGE_FREE)} · ${csPct<1?csPct.toFixed(2):csPct.toFixed(1)}%</span>
+          <span class="text-[11px] font-mono text-slate-500 whitespace-nowrap">${formatBytes(cloudBytes)} / ${formatBytes(CLOUD_STORAGE_FREE)} · ${csPct<1?csPct.toFixed(2):csPct.toFixed(1)}%</span>
         </div>`;
     }
   }

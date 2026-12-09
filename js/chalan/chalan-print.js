@@ -112,16 +112,33 @@ function renderChalanIntoWrappers(f){
     spacer.className = 'chalan-blank-spacer';
     wrap.appendChild(spacer);
   };
-  // chalanPrintMode: 'top' (one copy, upper half), 'bottom' (one copy,
+  // chalanPrintMode: 'top' (one copy, upper half) or 'bottom' (one copy,
   // lower half — an empty spacer of the same fixed height goes first so
-  // the real copy lands in the second half), 'both' (two real copies,
-  // one print pass instead of printing one and physically re-feeding the
-  // same sheet to print the second).
+  // the real copy lands in the second half).
   if(chalanPrintMode==='bottom'){ addBlankSpacer(); addCopy(); }
-  else if(chalanPrintMode==='both'){ addCopy(); addCopy(); }
   else { addCopy(); } // 'top'
   document.getElementById('chalanPreviewBody').innerHTML = wrap.innerHTML;
+  fitChalanPreview();
 }
+
+
+// Full-view preview: the A4 page (210mm ≈ 794px) is scaled to fit the preview
+// area, exactly like the Rate Sheet / DP Allocation previews — so there is never
+// any left-right sliding, on a phone or on a PC. Printing is unaffected (it uses
+// its own document, not this on-screen zoom).
+function fitChalanPreview(){
+  const vp = document.getElementById('chalanPreviewViewport');
+  const body = document.getElementById('chalanPreviewBody');
+  if(!vp || !body || !vp.clientWidth) return;
+  const natural = 794;                         // 210mm at 96dpi
+  const avail = vp.clientWidth - 40;           // viewport has 20px padding each side
+  body.style.zoom = Math.min(1, avail / natural);
+}
+(function(){
+  const vp = document.getElementById('chalanPreviewViewport');
+  if(vp && window.ResizeObserver) new ResizeObserver(fitChalanPreview).observe(vp);
+  window.addEventListener('resize', fitChalanPreview);
+})();
 
 // Re-print pulls a previously-saved record straight from Chalan Records —
 // no unit lookup needed since everything that was on the paper is already
@@ -156,13 +173,12 @@ window.closeChalanPreview = ()=>{
 // for anything to go wrong with.
 let isPrintingChalan = false;
 
-let chalanPrintMode = 'both';
+let chalanPrintMode = 'top';
 
 window.setChalanPrintMode = (mode)=>{
   chalanPrintMode = mode;
   document.getElementById('chalanModeTopBtn')?.classList.toggle('active', mode==='top');
   document.getElementById('chalanModeBottomBtn')?.classList.toggle('active', mode==='bottom');
-  document.getElementById('chalanModeBothBtn')?.classList.toggle('active', mode==='both');
   // Re-render the preview with the new mode — needs the same fields that
   // were last used, so a reprint or a toggle flip both regenerate from
   // the same data without the caller needing to pass it again.
