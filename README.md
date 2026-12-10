@@ -55,8 +55,8 @@ A browser refresh stays on the open page (kept per tab in sessionStorage, key `y
 - Dashboard "Recent customers" now lists full names (reads `custName` from Chalans and `customerName` from Sold units).
 
 ## Updating every device (office PC, staff PC, phones)
-All `css/` and `js/` links in `index.html` carry `?v=20261209b`, and `version.json` holds the same number. A page that finds a NEWER number in `version.json` reloads itself once from the network.
-**Every time you upload new files:** use Find & Replace on the whole project to change `20261209b` to a new value (e.g. `20261209b`) — it appears in `index.html` (many places) and `version.json`. Upload the complete `css/` and `js/` folders together with `index.html` (a new index.html with old js files looks half-updated). Delete the removed folders `js/exchange`, `js/recon`, `js/payments`.
+All `css/` and `js/` links in `index.html` carry `?v=20261209c`, and `version.json` holds the same number. A page that finds a NEWER number in `version.json` reloads itself once from the network.
+**Every time you upload new files:** use Find & Replace on the whole project to change `20261209c` to a new value (e.g. `20261209c`) — it appears in `index.html` (many places) and `version.json`. Upload the complete `css/` and `js/` folders together with `index.html` (a new index.html with old js files looks half-updated). Delete the removed folders `js/exchange`, `js/recon`, `js/payments`.
 A device that still has the old pre-update page needs ONE hard refresh the first time (PC: Ctrl+Shift+R; phone: Chrome menu > Settings > Privacy > clear site data, or open the site in a new private tab). After that it updates by itself.
 
 ## Frozen shell
@@ -82,22 +82,26 @@ Audited all 20 pages at 390px and 1366px (automated checks + visual review).
 Also fixed: truncated stat labels, half-width search fields, clipped "Empty Trash Permanently", cramped All-Inventory tabs (now a dropdown), Tailwind `.ring` class clashing with the hero circles, empty states now show an icon.
 Palette decisions live in `css/theme/ux-polish.css` (`--accent-text`, `--on-accent`).
 
-## Fixed after real-device screenshots (build 20261209b)
+## Fixed after real-device screenshots (build 20261209c)
 - **Modals were clipped to the page area** (e.g. "Add HH Unit"): the page-entrance animation used a transform, which turned each page into the containing block of its `position:fixed` modals. It is now opacity-only with no fill-mode (`css/theme/pages-v3.css`). Rule of thumb: never put `transform`, `filter` or `will-change:transform` on `.sec-panel`.
 - EMI Rate Sheet: Sheet Settings and Accessories Bundle sit left/right on screens ≥1100px.
 - Chalan Records: month tabs became a dropdown that follows the page's re-renders; one tidy filter row.
 - Drawer keyboard focus ring redesigned (no heavy outline around the active item).
 
-## Build 20261209b
+## Build 20261209c
 - **Login redesigned** (split card: orange story panel with motorcycle illustration + clean form). All ids/behaviour unchanged (`email`, `pass`, `togglePassBtn`, `rememberMe`, `loginBtn`, `loginErr`…). Styles: `css/auth/login.css`; text colour on orange is `--lg-ink`, panel colour `--lg-orange`.
 - Stock Report / HH Stock Report: tables are no longer frozen (normal page scroll).
 - EMI Rate Sheet in Outdoor mode: Settings spans the full width; table-header tags readable.
 - DP Allocations: accessory inputs no longer overflow their card; Documents-Required card top-aligned.
 
-## Build 20261209b
+## Build 20261209c
 - **Chalan preview = full view** (same approach as the Rate Sheet / DP quotation previews): the A4 page is scaled to fit (`fitChalanPreview()` in `js/chalan/chalan-print.js`), so there is never left-right sliding. The **"Both"** print option is removed; only *Top Only* (default) and *Bottom Only* remain.
 - Fixed two bugs my earlier styling had introduced: stacked cards touching each other (Storage backup/restore, Stock Report) and extra indent + divider on card title rows (Restore From Backup).
 - Storage "Storage Details" rows no longer split the numbers over two lines; Document Vault "Download All (ZIP)" matches the other buttons.
 
-## Premium layer (build 20261209b)
+## Premium layer (build 20261209c)
 `css/theme/premium.css` — loaded last. Layered soft shadows + hairline borders, glowing deep-teal drawer with a gold hairline, tinted canvas with brand light, refined buttons/fields/tables, richer dashboard hero (shine + grain), staggered dashboard entrance, glass modal backdrop with a gentle pop. Pure styling; remove its `<link>` to go back. Tokens at the top of the file (`--pm-*`).
+
+## Document Vault — "My Drive" style (build 20261209c)
+Header filters (Type · People · Sort) + Upload → dark stat cards per file type (click to filter) → Recent uploads → All files as a list (sortable columns) or grid. Styles: `css/theme/doc-vault.css`; logic: `js/documents/documents-page.js` (`getDocsFiltered()` feeds both the page and "Download All (ZIP)").
+**Fixed:** "Download All (ZIP)" had stopped working (`downloadAllDocuments` was removed together with the old Blue Book file) — restored. Also removed a dead call (`populateSendToDatalist`) left behind in `js/hh/mela-areas.js`.

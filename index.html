@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate"/>
 <script>
 (function(){
-  var V='20261209b'; // keep equal to version.json AND to the ?v= on the css/js links below (Find & Replace all)
+  var V='20261209c'; // keep equal to version.json AND to the ?v= on the css/js links below (Find & Replace all)
   window.APP_VERSION=V;
   try{
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
@@ -32,36 +32,37 @@
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
 <!-- ═══ Stylesheets — one file per area. ORDER MATTERS (CSS cascade); do not reorder. ═══ -->
-<link rel="stylesheet" href="css/base/tokens-and-base.css?v=20261209b"/>
-<link rel="stylesheet" href="css/base/design-system.css?v=20261209b"/>
-<link rel="stylesheet" href="css/auth/login.css?v=20261209b"/>
-<link rel="stylesheet" href="css/layout/nav-state.css?v=20261209b"/>
-<link rel="stylesheet" href="css/components/row-menu.css?v=20261209b"/>
-<link rel="stylesheet" href="css/components/intro-loader.css?v=20261209b"/>
-<link rel="stylesheet" href="css/layout/app-shell.css?v=20261209b"/>
-<link rel="stylesheet" href="css/components/badges-skeleton-dropzones.css?v=20261209b"/>
-<link rel="stylesheet" href="css/components/custom-select.css?v=20261209b"/>
-<link rel="stylesheet" href="css/sections/stock-report.css?v=20261209b"/>
-<link rel="stylesheet" href="css/sections/finance-events-accessories.css?v=20261209b"/>
-<link rel="stylesheet" href="css/tools/emi-rate-sheet.css?v=20261209b"/>
-<link rel="stylesheet" href="css/tools/dp-allocations.css?v=20261209b"/>
-<link rel="stylesheet" href="css/sections/recondition-and-filters.css?v=20261209b"/>
-<link rel="stylesheet" href="css/components/model-filter-menu.css?v=20261209b"/>
-<link rel="stylesheet" href="css/print/chalan-and-report-card.css?v=20261209b"/>
-<link rel="stylesheet" href="css/sections/dashboard.css?v=20261209b"/>
-<link rel="stylesheet" href="css/components/loading-and-popups.css?v=20261209b"/>
-<link rel="stylesheet" href="css/sections/storage-overview.css?v=20261209b"/>
+<link rel="stylesheet" href="css/base/tokens-and-base.css?v=20261209c"/>
+<link rel="stylesheet" href="css/base/design-system.css?v=20261209c"/>
+<link rel="stylesheet" href="css/auth/login.css?v=20261209c"/>
+<link rel="stylesheet" href="css/layout/nav-state.css?v=20261209c"/>
+<link rel="stylesheet" href="css/components/row-menu.css?v=20261209c"/>
+<link rel="stylesheet" href="css/components/intro-loader.css?v=20261209c"/>
+<link rel="stylesheet" href="css/layout/app-shell.css?v=20261209c"/>
+<link rel="stylesheet" href="css/components/badges-skeleton-dropzones.css?v=20261209c"/>
+<link rel="stylesheet" href="css/components/custom-select.css?v=20261209c"/>
+<link rel="stylesheet" href="css/sections/stock-report.css?v=20261209c"/>
+<link rel="stylesheet" href="css/sections/finance-events-accessories.css?v=20261209c"/>
+<link rel="stylesheet" href="css/tools/emi-rate-sheet.css?v=20261209c"/>
+<link rel="stylesheet" href="css/tools/dp-allocations.css?v=20261209c"/>
+<link rel="stylesheet" href="css/sections/recondition-and-filters.css?v=20261209c"/>
+<link rel="stylesheet" href="css/components/model-filter-menu.css?v=20261209c"/>
+<link rel="stylesheet" href="css/print/chalan-and-report-card.css?v=20261209c"/>
+<link rel="stylesheet" href="css/sections/dashboard.css?v=20261209c"/>
+<link rel="stylesheet" href="css/components/loading-and-popups.css?v=20261209c"/>
+<link rel="stylesheet" href="css/sections/storage-overview.css?v=20261209c"/>
 <!-- Tailwind utilities (pre-built static file, replaces the Tailwind CDN). Keep AFTER the custom CSS above, like the CDN used to be. Rebuild: npm run build:css -->
-<link rel="stylesheet" href="css/tailwind.css?v=20261209b"/>
+<link rel="stylesheet" href="css/tailwind.css?v=20261209c"/>
 <!-- UI/UX refinement layer ("Quiet authority"). Loaded after Tailwind on purpose; remove this one line to revert the whole redesign. -->
-<link rel="stylesheet" href="css/theme/quiet-authority.css?v=20261209b"/>
-<link rel="stylesheet" href="css/theme/app-drawer.css?v=20261209b"/>
-<link rel="stylesheet" href="css/theme/dashboard-redesign.css?v=20261209b"/>
-<link rel="stylesheet" href="css/theme/pages-v3.css?v=20261209b"/>
-<link rel="stylesheet" href="css/theme/frozen-shell.css?v=20261209b"/>
-<link rel="stylesheet" href="css/theme/workspace.css?v=20261209b"/>
-<link rel="stylesheet" href="css/theme/ux-polish.css?v=20261209b"/>
-<link rel="stylesheet" href="css/theme/premium.css?v=20261209b"/>
+<link rel="stylesheet" href="css/theme/quiet-authority.css?v=20261209c"/>
+<link rel="stylesheet" href="css/theme/app-drawer.css?v=20261209c"/>
+<link rel="stylesheet" href="css/theme/dashboard-redesign.css?v=20261209c"/>
+<link rel="stylesheet" href="css/theme/pages-v3.css?v=20261209c"/>
+<link rel="stylesheet" href="css/theme/frozen-shell.css?v=20261209c"/>
+<link rel="stylesheet" href="css/theme/workspace.css?v=20261209c"/>
+<link rel="stylesheet" href="css/theme/ux-polish.css?v=20261209c"/>
+<link rel="stylesheet" href="css/theme/premium.css?v=20261209c"/>
+<link rel="stylesheet" href="css/theme/doc-vault.css?v=20261209c"/>
 <script>try{if(localStorage.getItem("yng_drawerCollapsed")==="1")document.documentElement.classList.add("sidebar-collapsed")}catch(e){}</script>
 <!-- @page can't be scoped to a section (e.g. "#secSheetTool @page{}" is
      invalid CSS and browsers silently drop it) — it applies to the whole
@@ -1502,25 +1503,15 @@
 
     <!-- ═══ DOCUMENT VAULT ═══ -->
     <div class="sec-panel" id="secDocs">
-      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-6">
-        <div>
+      <!-- Header: title + filter pills (Type · People · Sort) + Upload -->
+      <div class="dv-head">
+        <div class="dv-head-text">
           <div class="eyebrow">Documents</div>
           <div class="section-title text-[clamp(2.4rem,5vw,3.5rem)] mt-1">Document <span class="text-amber-500">Vault</span></div>
-          <p class="text-sm text-slate-500 mt-1.5 max-w-lg">Shared across the whole team — KYC forms, allocation forms, Namsari letters — scanned and stored safely. Photos are compressed automatically; PDF/Word/Excel need to already be under ~900 KB.</p>
+          <p class="dv-sub">Shared across the whole team — KYC forms, allocation forms, Namsari letters — scanned and stored safely. Photos are compressed automatically; PDF/Word/Excel need to already be under ~900 KB.</p>
         </div>
-        <button onclick="openDocUploadModal()" class="cta-primary !py-2 !px-4 !text-xs flex-shrink-0">
-          <i class="fas fa-upload"></i> Upload Document
-        </button>
-      </div>
-
-      <div class="relative mb-4">
-        <i class="fas fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-        <input type="text" id="docSearchInput" oninput="setDocSearch(this.value)" placeholder="Search documents by name or description…"
-          class="w-full bg-white border border-slate-200 rounded-xl pl-11 pr-10 py-3 text-sm text-slate-700 outline-none focus:border-bajaj-blue transition-all shadow-sm"/>
-        <button type="button" id="docSearchClear" onclick="clearDocSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-all"><i class="fas fa-xmark text-xs"></i></button>
-      </div>
-
-      <div class="filter-scroll bg-slate-50 border border-slate-200 rounded-full p-1 mb-4 max-w-full">
+        <div class="dv-filters">
+          <div class="filter-scroll bg-slate-50 border border-slate-200 rounded-full p-1 max-w-full">
         <button class="doc-type-tab px-3 py-1.5 rounded-full text-xs font-bold transition-all active" data-type="all" onclick="setDocTypeFilter('all')">All <span id="docCountAll" class="filter-count-badge"></span></button>
         <button class="doc-type-tab px-3 py-1.5 rounded-full text-xs font-bold transition-all" data-type="pdf" onclick="setDocTypeFilter('pdf')"><i class="fas fa-file-pdf mr-1"></i>PDF <span id="docCountPdf" class="filter-count-badge"></span></button>
         <button class="doc-type-tab px-3 py-1.5 rounded-full text-xs font-bold transition-all" data-type="photo" onclick="setDocTypeFilter('photo')"><i class="fas fa-file-image mr-1"></i>Photo <span id="docCountPhoto" class="filter-count-badge"></span></button>
@@ -1528,13 +1519,38 @@
         <button class="doc-type-tab px-3 py-1.5 rounded-full text-xs font-bold transition-all" data-type="excel" onclick="setDocTypeFilter('excel')"><i class="fas fa-file-excel mr-1"></i>Excel <span id="docCountExcel" class="filter-count-badge"></span></button>
         <button class="doc-type-tab px-3 py-1.5 rounded-full text-xs font-bold transition-all" data-type="audio" onclick="setDocTypeFilter('audio')"><i class="fas fa-file-audio mr-1"></i>Audio <span id="docCountAudio" class="filter-count-badge"></span></button>
       </div>
-      <div class="flex flex-wrap items-center gap-2 mb-4">
-        <button id="docDownloadAllBtn" onclick="window.downloadAllDocuments()" class="flex items-center gap-1.5 px-3 py-1.5 bg-bajaj-blue text-white text-xs font-bold rounded-lg hover:bg-bajaj-blueDark transition-all">
-          <i class="fas fa-file-zipper"></i> <span id="docDownloadAllLabel">Download All (ZIP)</span>
-        </button>
-        <span class="text-[11px] text-slate-400">Downloads whatever the filter above is showing, as one zip file.</span>
+          <div class="tabdd" id="docPeopleDD"></div>
+          <div class="tabdd" id="docSortDD"></div>
+          <button onclick="openDocUploadModal()" class="cta-primary dv-upload"><i class="fas fa-upload"></i> Upload</button>
+        </div>
       </div>
-      <div id="docsListWrap" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <!-- By file type: size used + how many; click a card to filter -->
+      <div id="docStatCards" class="dv-stats"></div>
+
+      <!-- Recent uploads -->
+      <div class="dv-section-head"><h3>Recent uploads</h3><span class="dv-note" id="docRecentNote"></span></div>
+      <div id="docRecentWrap" class="dv-recent"></div>
+
+      <!-- All files -->
+      <div class="dv-section-head dv-files-head">
+        <h3>All files <span class="dv-count" id="docFilesCount"></span></h3>
+        <div class="dv-tools">
+          <div class="dv-search">
+            <i class="fas fa-magnifying-glass"></i>
+            <input type="text" id="docSearchInput" oninput="setDocSearch(this.value)" placeholder="Search name or description…" aria-label="Search documents"/>
+            <button type="button" id="docSearchClear" onclick="clearDocSearch()" class="hidden" aria-label="Clear search"><i class="fas fa-xmark"></i></button>
+          </div>
+          <button id="docDownloadAllBtn" onclick="window.downloadAllDocuments()" class="dv-zip" title="Downloads whatever is showing, as one zip file">
+            <i class="fas fa-file-zipper"></i> <span id="docDownloadAllLabel">Download All (ZIP)</span>
+          </button>
+          <div class="dv-view" role="group" aria-label="View">
+            <button type="button" id="docViewList" onclick="setDocView('list')" aria-label="List view"><i class="fas fa-list"></i></button>
+            <button type="button" id="docViewGrid" onclick="setDocView('grid')" aria-label="Grid view"><i class="fas fa-table-cells-large"></i></button>
+          </div>
+        </div>
+      </div>
+      <div id="docsListWrap" class="dv-list"></div>
     </div>
 
     <!-- ═══ STORAGE ═══ -->
@@ -3511,114 +3527,114 @@ Object.assign(window, {
 <!-- ═══ App scripts — classic scripts, deferred, executed in this exact order. ═══
      Dependencies are by load order, so keep boot/startup.js LAST. -->
 <!-- core -->
-<script defer src="js/core/audit-helpers.js?v=20261209b"></script>
-<script defer src="js/core/firebase-init.js?v=20261209b"></script>
-<script defer src="js/core/app-state.js?v=20261209b"></script>
-<script defer src="js/core/validation.js?v=20261209b"></script>
-<script defer src="js/core/helpers.js?v=20261209b"></script>
-<script defer src="js/core/limits-and-counts.js?v=20261209b"></script>
+<script defer src="js/core/audit-helpers.js?v=20261209c"></script>
+<script defer src="js/core/firebase-init.js?v=20261209c"></script>
+<script defer src="js/core/app-state.js?v=20261209c"></script>
+<script defer src="js/core/validation.js?v=20261209c"></script>
+<script defer src="js/core/helpers.js?v=20261209c"></script>
+<script defer src="js/core/limits-and-counts.js?v=20261209c"></script>
 <!-- ui -->
-<script defer src="js/ui/confirm-modals.js?v=20261209b"></script>
-<script defer src="js/ui/row-menu.js?v=20261209b"></script>
-<script defer src="js/ui/row-select.js?v=20261209b"></script>
-<script defer src="js/ui/toast.js?v=20261209b"></script>
-<script defer src="js/ui/bulk-progress.js?v=20261209b"></script>
-<script defer src="js/ui/navigation.js?v=20261209b"></script>
-<script defer src="js/ui/live-popups.js?v=20261209b"></script>
-<script defer src="js/ui/click-guard.js?v=20261209b"></script>
-<script defer src="js/ui/loading-skeletons.js?v=20261209b"></script>
-<script defer src="js/ui/custom-dropdowns.js?v=20261209b"></script>
-<script defer src="js/ui/section-switcher.js?v=20261209b"></script>
+<script defer src="js/ui/confirm-modals.js?v=20261209c"></script>
+<script defer src="js/ui/row-menu.js?v=20261209c"></script>
+<script defer src="js/ui/row-select.js?v=20261209c"></script>
+<script defer src="js/ui/toast.js?v=20261209c"></script>
+<script defer src="js/ui/bulk-progress.js?v=20261209c"></script>
+<script defer src="js/ui/navigation.js?v=20261209c"></script>
+<script defer src="js/ui/live-popups.js?v=20261209c"></script>
+<script defer src="js/ui/click-guard.js?v=20261209c"></script>
+<script defer src="js/ui/loading-skeletons.js?v=20261209c"></script>
+<script defer src="js/ui/custom-dropdowns.js?v=20261209c"></script>
+<script defer src="js/ui/section-switcher.js?v=20261209c"></script>
 <!-- models -->
-<script defer src="js/models/model-lookup.js?v=20261209b"></script>
-<script defer src="js/models/model-aliases.js?v=20261209b"></script>
+<script defer src="js/models/model-lookup.js?v=20261209c"></script>
+<script defer src="js/models/model-aliases.js?v=20261209c"></script>
 <!-- inventory -->
-<script defer src="js/inventory/duplicate-detection.js?v=20261209b"></script>
-<script defer src="js/inventory/all-inventory.js?v=20261209b"></script>
-<script defer src="js/inventory/duplicate-resolver.js?v=20261209b"></script>
-<script defer src="js/inventory/inventory-form.js?v=20261209b"></script>
-<script defer src="js/inventory/unit-transfers.js?v=20261209b"></script>
-<script defer src="js/inventory/inventory-modals.js?v=20261209b"></script>
-<script defer src="js/inventory/inventory-live.js?v=20261209b"></script>
-<script defer src="js/inventory/inventory-filters.js?v=20261209b"></script>
-<script defer src="js/inventory/inventory-table.js?v=20261209b"></script>
-<script defer src="js/inventory/inventory-bulk-actions.js?v=20261209b"></script>
-<script defer src="js/inventory/inventory-search.js?v=20261209b"></script>
-<script defer src="js/inventory/entry-actions.js?v=20261209b"></script>
+<script defer src="js/inventory/duplicate-detection.js?v=20261209c"></script>
+<script defer src="js/inventory/all-inventory.js?v=20261209c"></script>
+<script defer src="js/inventory/duplicate-resolver.js?v=20261209c"></script>
+<script defer src="js/inventory/inventory-form.js?v=20261209c"></script>
+<script defer src="js/inventory/unit-transfers.js?v=20261209c"></script>
+<script defer src="js/inventory/inventory-modals.js?v=20261209c"></script>
+<script defer src="js/inventory/inventory-live.js?v=20261209c"></script>
+<script defer src="js/inventory/inventory-filters.js?v=20261209c"></script>
+<script defer src="js/inventory/inventory-table.js?v=20261209c"></script>
+<script defer src="js/inventory/inventory-bulk-actions.js?v=20261209c"></script>
+<script defer src="js/inventory/inventory-search.js?v=20261209c"></script>
+<script defer src="js/inventory/entry-actions.js?v=20261209c"></script>
 <!-- auth -->
-<script defer src="js/auth/idle-and-sweeps.js?v=20261209b"></script>
-<script defer src="js/auth/session-guard.js?v=20261209b"></script>
-<script defer src="js/auth/login.js?v=20261209b"></script>
-<script defer src="js/auth/profile-loader.js?v=20261209b"></script>
-<script defer src="js/auth/my-profile.js?v=20261209b"></script>
+<script defer src="js/auth/idle-and-sweeps.js?v=20261209c"></script>
+<script defer src="js/auth/session-guard.js?v=20261209c"></script>
+<script defer src="js/auth/login.js?v=20261209c"></script>
+<script defer src="js/auth/profile-loader.js?v=20261209c"></script>
+<script defer src="js/auth/my-profile.js?v=20261209c"></script>
 <!-- import -->
-<script defer src="js/import/drop-zones.js?v=20261209b"></script>
-<script defer src="js/import/import-modals.js?v=20261209b"></script>
-<script defer src="js/import/inventory-excel-import.js?v=20261209b"></script>
-<script defer src="js/import/hh-excel-import.js?v=20261209b"></script>
-<script defer src="js/import/price-excel-import.js?v=20261209b"></script>
+<script defer src="js/import/drop-zones.js?v=20261209c"></script>
+<script defer src="js/import/import-modals.js?v=20261209c"></script>
+<script defer src="js/import/inventory-excel-import.js?v=20261209c"></script>
+<script defer src="js/import/hh-excel-import.js?v=20261209c"></script>
+<script defer src="js/import/price-excel-import.js?v=20261209c"></script>
 <!-- admin -->
-<script defer src="js/admin/team-members.js?v=20261209b"></script>
+<script defer src="js/admin/team-members.js?v=20261209c"></script>
 <!-- pricing -->
-<script defer src="js/pricing/master-price-list.js?v=20261209b"></script>
+<script defer src="js/pricing/master-price-list.js?v=20261209c"></script>
 <!-- chalan -->
-<script defer src="js/chalan/chalan-data.js?v=20261209b"></script>
-<script defer src="js/chalan/chalan-list.js?v=20261209b"></script>
-<script defer src="js/chalan/chalan-modal.js?v=20261209b"></script>
-<script defer src="js/chalan/chalan-print.js?v=20261209b"></script>
+<script defer src="js/chalan/chalan-data.js?v=20261209c"></script>
+<script defer src="js/chalan/chalan-list.js?v=20261209c"></script>
+<script defer src="js/chalan/chalan-modal.js?v=20261209c"></script>
+<script defer src="js/chalan/chalan-print.js?v=20261209c"></script>
 <!-- dashboard -->
-<script defer src="js/dashboard/dashboard.js?v=20261209b"></script>
+<script defer src="js/dashboard/dashboard.js?v=20261209c"></script>
 <!-- stock -->
-<script defer src="js/stock/area-stock.js?v=20261209b"></script>
+<script defer src="js/stock/area-stock.js?v=20261209c"></script>
 <!-- hh -->
-<script defer src="js/hh/hh-inventory.js?v=20261209b"></script>
-<script defer src="js/hh/hh-inventory-actions.js?v=20261209b"></script>
-<script defer src="js/hh/mela-areas.js?v=20261209b"></script>
-<script defer src="js/hh/hh-inventory-form.js?v=20261209b"></script>
+<script defer src="js/hh/hh-inventory.js?v=20261209c"></script>
+<script defer src="js/hh/hh-inventory-actions.js?v=20261209c"></script>
+<script defer src="js/hh/mela-areas.js?v=20261209c"></script>
+<script defer src="js/hh/hh-inventory-form.js?v=20261209c"></script>
 <!-- reports -->
-<script defer src="js/reports/stock-report.js?v=20261209b"></script>
-<script defer src="js/reports/hh-stock-report.js?v=20261209b"></script>
+<script defer src="js/reports/stock-report.js?v=20261209c"></script>
+<script defer src="js/reports/hh-stock-report.js?v=20261209c"></script>
 <!-- finance -->
-<script defer src="js/finance/finance-categories.js?v=20261209b"></script>
-<script defer src="js/finance/finance-schemes.js?v=20261209b"></script>
-<script defer src="js/finance/accessories.js?v=20261209b"></script>
+<script defer src="js/finance/finance-categories.js?v=20261209c"></script>
+<script defer src="js/finance/finance-schemes.js?v=20261209c"></script>
+<script defer src="js/finance/accessories.js?v=20261209c"></script>
 <!-- customers -->
-<script defer src="js/customers/customers.js?v=20261209b"></script>
+<script defer src="js/customers/customers.js?v=20261209c"></script>
 <!-- tools -->
-<script defer src="js/tools/emi-rate-sheet.js?v=20261209b"></script>
-<script defer src="js/tools/dp-allocations.js?v=20261209b"></script>
+<script defer src="js/tools/emi-rate-sheet.js?v=20261209c"></script>
+<script defer src="js/tools/dp-allocations.js?v=20261209c"></script>
 <!-- events -->
-<script defer src="js/events/events.js?v=20261209b"></script>
+<script defer src="js/events/events.js?v=20261209c"></script>
 <!-- documents -->
-<script defer src="js/documents/documents-state.js?v=20261209b"></script>
-<script defer src="js/documents/documents-page.js?v=20261209b"></script>
+<script defer src="js/documents/documents-state.js?v=20261209c"></script>
+<script defer src="js/documents/documents-page.js?v=20261209c"></script>
 <!-- storage -->
-<script defer src="js/storage/file-storage.js?v=20261209b"></script>
-<script defer src="js/storage/migration.js?v=20261209b"></script>
-<script defer src="js/storage/storage-limits.js?v=20261209b"></script>
+<script defer src="js/storage/file-storage.js?v=20261209c"></script>
+<script defer src="js/storage/migration.js?v=20261209c"></script>
+<script defer src="js/storage/storage-limits.js?v=20261209c"></script>
 <!-- backup -->
-<script defer src="js/backup/backup-restore.js?v=20261209b"></script>
+<script defer src="js/backup/backup-restore.js?v=20261209c"></script>
 <!-- trash -->
-<script defer src="js/trash/trash.js?v=20261209b"></script>
+<script defer src="js/trash/trash.js?v=20261209c"></script>
 <!-- activity -->
-<script defer src="js/activity/activity-log.js?v=20261209b"></script>
-<script defer src="js/activity/notifications.js?v=20261209b"></script>
+<script defer src="js/activity/activity-log.js?v=20261209c"></script>
+<script defer src="js/activity/notifications.js?v=20261209c"></script>
 <!-- important -->
-<script defer src="js/important/important-info.js?v=20261209b"></script>
+<script defer src="js/important/important-info.js?v=20261209c"></script>
 <!-- export -->
-<script defer src="js/export/excel-exports.js?v=20261209b"></script>
+<script defer src="js/export/excel-exports.js?v=20261209c"></script>
 <!-- search -->
-<script defer src="js/search/global-search.js?v=20261209b"></script>
+<script defer src="js/search/global-search.js?v=20261209c"></script>
 <!-- boot (must be last) -->
-<script defer src="js/ui/top-hscroll.js?v=20261209b"></script>
-<script defer src="js/ui/frozen-tables.js?v=20261209b"></script>
-<script defer src="js/ui/tab-dropdowns.js?v=20261209b"></script>
-<script defer src="js/ui/footer-flow.js?v=20261209b"></script>
-<script defer src="js/boot/startup.js?v=20261209b"></script>
+<script defer src="js/ui/top-hscroll.js?v=20261209c"></script>
+<script defer src="js/ui/frozen-tables.js?v=20261209c"></script>
+<script defer src="js/ui/tab-dropdowns.js?v=20261209c"></script>
+<script defer src="js/ui/footer-flow.js?v=20261209c"></script>
+<script defer src="js/boot/startup.js?v=20261209c"></script>
 
 <!-- Plain scripts (run immediately while the page parses, same as before) -->
-<script src="js/ui/mobile-menu.js?v=20261209b"></script>
-<script src="js/ui/custom-select-engine.js?v=20261209b"></script>
-<script src="js/ui/intro-loader.js?v=20261209b"></script>
+<script src="js/ui/mobile-menu.js?v=20261209c"></script>
+<script src="js/ui/custom-select-engine.js?v=20261209c"></script>
+<script src="js/ui/intro-loader.js?v=20261209c"></script>
 </body>
 </html>
