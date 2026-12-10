@@ -28,6 +28,9 @@ let docsForceReadyTimer = null;
 function renderDocumentsSkeleton(){
   const wrap = document.getElementById('docsListWrap');
   if(!wrap) return;
+  const stats = document.getElementById('docStatCards');
+  if(stats) stats.innerHTML = Array(4).fill('<div class="dv-stat dv-skel"><span class="skel" style="height:46px;border-radius:14px"></span><span class="skel skel-line" style="width:55%;margin-top:14px"></span></div>').join('');
+  wrap.className = 'dv-list';
   wrap.innerHTML = Array(4).fill(
     '<div class="doc-card-skel" style="border:1px solid var(--border-soft);border-radius:14px;padding:16px;">'+
       '<div class="flex items-center justify-between mb-3">'+

@@ -6,66 +6,302 @@
    ========================================================================== */
 'use strict';
 
+/* ───────────────────────── Document Vault page ─────────────────────────
+   Header filters (Type · People · Sort) → stat cards by file type → recent
+   uploads → all files (list or grid). Everything is drawn from the same
+   `documents` array; no data is changed here. */
+let docPeopleFilter = 'all';
+let docSortKey = 'recent';
+let docView = 'list';
+try{ docView = localStorage.getItem('yng_docView') === 'grid' ? 'grid' : 'list'; }catch(e){}
+
+const DOC_SORTS = [
+  { key:'recent',  label:'Recently added' },
+  { key:'oldest',  label:'Oldest first' },
+  { key:'name',    label:'Name A–Z' },
+  { key:'name-d',  label:'Name Z–A' },
+  { key:'size-d',  label:'Largest first' },
+  { key:'size',    label:'Smallest first' }
+];
+const DOC_STAT_TYPES = [
+  { key:'pdf',   label:'PDF',    icon:'fa-file-pdf' },
+  { key:'photo', label:'Photos', icon:'fa-image' },
+  { key:'word',  label:'Word',   icon:'fa-file-word' },
+  { key:'excel', label:'Excel',  icon:'fa-file-excel' },
+  { key:'audio', label:'Audio',  icon:'fa-music' }
+];
+const docTime = d => { const v = d.uploadedAt; return v?.toDate ? v.toDate() : new Date(v || 0); };
+const docExt = d => String(d.fileExt||'').toLowerCase();
+const docIcon = d => DOC_FILE_ICONS[docExt(d)] || {icon:'fa-file', color:'#64748B', label:(docExt(d)||'FILE').slice(0,3).toUpperCase()};
+const docDate = d => docTime(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+function docPerson(d){
+  const raw = String(d.uploadedBy || '').trim();
+  if(!raw) return 'Unknown';
+  const base = raw.includes('@') ? raw.split('@')[0] : raw;
+  return base.replace(/[._-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase()).trim() || 'Unknown';
+}
+const DOC_AV_COLORS = ['#0FA4AF','#D93F5C','#6C63D9','#E8890C','#08724C','#2563EB'];
+const docAvColor = name => DOC_AV_COLORS[[...name].reduce((x,c)=>x+c.charCodeAt(0),0) % DOC_AV_COLORS.length];
+
+// The list exactly as the page shows it — also what "Download All (ZIP)" uses.
+function getDocsFiltered(){
+  let list = documents.slice();
+  if(docTypeFilter !== 'all') list = list.filter(d=>(DOC_TYPE_GROUPS[docTypeFilter]||[]).includes(docExt(d)));
+  if(docPeopleFilter !== 'all') list = list.filter(d=>docPerson(d) === docPeopleFilter);
+  const q = (docSearchTerm||'').trim().toLowerCase();
+  if(q) list = list.filter(d=>String(d.name||'').toLowerCase().includes(q) || String(d.description||'').toLowerCase().includes(q) || String(d.fileName||'').toLowerCase().includes(q));
+  const byName = (a,b)=>String(a.name||'').localeCompare(String(b.name||''), undefined, {sensitivity:'base'});
+  const cmp = {
+    'recent': (a,b)=>docTime(b)-docTime(a),
+    'oldest': (a,b)=>docTime(a)-docTime(b),
+    'name':   byName,
+    'name-d': (a,b)=>byName(b,a),
+    'size-d': (a,b)=>(b.sizeBytes||0)-(a.sizeBytes||0),
+    'size':   (a,b)=>(a.sizeBytes||0)-(b.sizeBytes||0)
+  }[docSortKey] || ((a,b)=>docTime(b)-docTime(a));
+  return list.sort(cmp);
+}
+
 window.setDocTypeFilter = (type)=>{
   docTypeFilter = type;
   document.querySelectorAll('.doc-type-tab').forEach(t=>t.classList.toggle('active', t.dataset.type===type));
   renderDocumentsPage();
 };
+window.setDocPeople = (p)=>{ docPeopleFilter = p; renderDocumentsPage(); };
+window.setDocSort = (k)=>{ docSortKey = k; renderDocumentsPage(); };
+window.setDocView = (v)=>{ docView = v==='grid' ? 'grid' : 'list'; try{ localStorage.setItem('yng_docView', docView); }catch(e){} renderDocumentsPage(); };
+// column headers: first click sorts one way, second click flips it
+window.toggleDocSort = (a,b)=>{ docSortKey = docSortKey===a ? b : a; renderDocumentsPage(); };
+
+/* small dropdowns (same look as the other filter dropdowns) */
+let docOpenMenu = null;
+document.addEventListener('click', e=>{ if(docOpenMenu && !docOpenMenu.parentElement.contains(e.target)){ docOpenMenu.classList.remove('open'); docOpenMenu = null; } });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && docOpenMenu){ docOpenMenu.classList.remove('open'); docOpenMenu = null; } });
+function buildDocDropdown(hostId, icon, options, current, onPickName){
+  const host = document.getElementById(hostId); if(!host) return;
+  const cur = options.find(o=>o.value===current) || options[0];
+  host.innerHTML = `<button type="button" class="tabdd-btn" aria-haspopup="listbox" aria-expanded="false"><i class="fas ${icon} tabdd-ico"></i><span class="tabdd-label">${escapeHtml(cur.label)}</span><i class="fas fa-chevron-down tabdd-chev"></i></button>
+    <div class="tabdd-menu" role="listbox">${options.map(o=>`<button type="button" class="tabdd-opt${o.value===cur.value?' is-active':''}" data-v="${escapeHtml(String(o.value))}"><span class="tabdd-opt-l">${escapeHtml(o.label)}</span>${o.count!==undefined?`<span class="tabdd-opt-c">${o.count}</span>`:''}</button>`).join('')}</div>`;
+  const btn = host.querySelector('.tabdd-btn'), menu = host.querySelector('.tabdd-menu');
+  btn.onclick = e=>{
+    e.stopPropagation();
+    const was = menu.classList.contains('open');
+    if(docOpenMenu){ docOpenMenu.classList.remove('open'); docOpenMenu = null; }
+    if(!was){
+      menu.classList.remove('align-right'); menu.classList.add('open'); docOpenMenu = menu;
+      const r = btn.getBoundingClientRect(); if(r.left + 240 > window.innerWidth - 12) menu.classList.add('align-right');
+    }
+  };
+  menu.querySelectorAll('.tabdd-opt').forEach(o=>o.onclick = e=>{ e.stopPropagation(); docOpenMenu = null; window[onPickName](o.dataset.v); });
+}
+
+function renderDocStats(all){
+  const wrap = document.getElementById('docStatCards'); if(!wrap) return;
+  const totalBytes = all.reduce((s,d)=>s+(d.sizeBytes||0),0);
+  const cards = DOC_STAT_TYPES.map(t=>{
+    const items = all.filter(d=>(DOC_TYPE_GROUPS[t.key]||[]).includes(docExt(d)));
+    return { ...t, count:items.length, bytes:items.reduce((s,d)=>s+(d.sizeBytes||0),0) };
+  }).filter((c,i)=>i<4 || c.count>0);
+  wrap.innerHTML = cards.map(c=>{
+    const pct = totalBytes ? Math.max(c.bytes ? 7 : 0, Math.round(c.bytes/totalBytes*100)) : 0;
+    const on = docTypeFilter === c.key;
+    return `<button type="button" class="dv-stat${on?' is-on':''}" onclick="window.setDocTypeFilter('${on?'all':c.key}')" aria-pressed="${on}">
+      <span class="dv-stat-bar"><i style="width:${pct}%"></i><b>${formatBytes(c.bytes)}</b></span>
+      <span class="dv-stat-foot"><span class="dv-stat-ico"><i class="fas ${c.icon}"></i></span><strong>${c.label}</strong><em>${c.count} ${c.count===1?'file':'files'}</em></span>
+    </button>`;
+  }).join('');
+}
+
+function docKebab(d){
+  return `<button type="button" class="kebab-btn flex-shrink-0" onclick="event.stopPropagation(); window._toggleKebab(this,'documents','${d.id}')" aria-label="Document actions"><i class="fas fa-ellipsis-vertical"></i></button>`;
+}
 
 function renderDocumentsPage(){
   const wrap = document.getElementById('docsListWrap');
   if(!wrap) return;
   if(!documentsReady){ renderDocumentsSkeleton(); startDocsForceReadyTimer(); return; }
-  const docsView = documents;
-  // Keep each tab's count in sync with the full (unfiltered) list, not just
-  // whatever's currently showing — otherwise switching filters would make
-  // the numbers drift.
+  const all = documents;
+
+  // tab counts (the hidden tab row still feeds the Type dropdown) + stat cards
   const countEls = { all:'docCountAll', pdf:'docCountPdf', photo:'docCountPhoto', word:'docCountWord', excel:'docCountExcel', audio:'docCountAudio' };
   Object.entries(countEls).forEach(([key, elId])=>{
-    const el = document.getElementById(elId);
-    if(!el) return;
-    const n = key==='all' ? docsView.length : docsView.filter(d=>(DOC_TYPE_GROUPS[key]||[]).includes(String(d.fileExt||'').toLowerCase())).length;
+    const el = document.getElementById(elId); if(!el) return;
+    const n = key==='all' ? all.length : all.filter(d=>(DOC_TYPE_GROUPS[key]||[]).includes(docExt(d))).length;
     el.textContent = n ? String(n) : '';
     el.classList.toggle('hidden', !n);
   });
-  const filtered0 = docTypeFilter==='all' ? docsView
-    : docsView.filter(d => (DOC_TYPE_GROUPS[docTypeFilter]||[]).includes(String(d.fileExt||'').toLowerCase()));
-  const q = (docSearchTerm||'').trim().toLowerCase();
-  const filtered = q
-    ? filtered0.filter(d => String(d.name||'').toLowerCase().includes(q) || String(d.description||'').toLowerCase().includes(q) || String(d.fileName||'').toLowerCase().includes(q))
-    : filtered0;
-  if(!filtered.length){
-    wrap.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400"><i class="fas fa-folder-open text-3xl opacity-25 block mb-2"></i><p class="text-sm">${q ? 'No documents match “'+escapeHtml(docSearchTerm)+'”.' : (docsView.length ? 'No documents match this filter.' : 'No documents uploaded yet.')}</p></div>`;
+  renderDocStats(all);
+
+  // People + Sort dropdowns
+  const people = [...new Set(all.map(docPerson))].sort((a,b)=>a.localeCompare(b));
+  if(docPeopleFilter !== 'all' && !people.includes(docPeopleFilter)) docPeopleFilter = 'all';
+  buildDocDropdown('docPeopleDD','fa-user-group',
+    [{value:'all',label:'All people',count:all.length}, ...people.map(p=>({value:p,label:p,count:all.filter(d=>docPerson(d)===p).length}))],
+    docPeopleFilter, 'setDocPeople');
+  buildDocDropdown('docSortDD','fa-arrow-down-wide-short', DOC_SORTS.map(s=>({value:s.key,label:s.label})), docSortKey, 'setDocSort');
+  document.getElementById('docViewList')?.classList.toggle('on', docView==='list');
+  document.getElementById('docViewGrid')?.classList.toggle('on', docView==='grid');
+
+  const list = getDocsFiltered();
+  const q = (docSearchTerm||'').trim();
+  const cnt = document.getElementById('docFilesCount'); if(cnt) cnt.textContent = list.length ? `· ${list.length}` : '';
+
+  // Recent uploads (newest four of what's being shown)
+  const recentWrap = document.getElementById('docRecentWrap'), recentNote = document.getElementById('docRecentNote');
+  const recent = [...list].sort((a,b)=>docTime(b)-docTime(a)).slice(0,4);
+  if(recentWrap){
+    recentWrap.classList.toggle('hidden', !recent.length);
+    recentWrap.previousElementSibling?.classList.toggle('hidden', !recent.length);
+    if(recentNote) recentNote.textContent = recent.length ? 'Newest first' : '';
+    recentWrap.innerHTML = recent.map(d=>{
+      const ic = docIcon(d);
+      return `<div class="dv-recent-card" onclick="openDocPreview('${d.id}')" style="--c:${ic.color}">
+        <div class="dv-rc-top"><span class="dv-fileico"><i class="fas ${ic.icon}"></i></span>${docKebab(d)}</div>
+        <div class="dv-rc-name" title="${escapeHtml(d.name||'')}">${escapeHtml(d.name||'Untitled')}</div>
+        <div class="dv-rc-desc">${escapeHtml(d.description || (docExt(d).toUpperCase()+' file'))}</div>
+        <div class="dv-rc-meta"><span>${formatBytes(d.sizeBytes||0)}</span><span>${docDate(d)}</span></div>
+      </div>`;
+    }).join('');
+  }
+
+  if(!list.length){
+    wrap.className = 'dv-list';
+    const filtering = q || docTypeFilter!=='all' || docPeopleFilter!=='all';
+    wrap.innerHTML = `<div class="dv-empty"><i class="fas fa-folder-open"></i><p>${q ? 'No documents match “'+escapeHtml(q)+'”.' : filtering ? 'Nothing here with these filters.' : 'No documents uploaded yet.'}</p>${filtering?'<button type="button" onclick="resetDocFilters()">Clear filters</button>':''}</div>`;
     return;
   }
-  const sorted = [...filtered].sort((a,b)=>{
-    const at = a.uploadedAt?.toDate ? a.uploadedAt.toDate() : new Date(a.uploadedAt||0);
-    const bt = b.uploadedAt?.toDate ? b.uploadedAt.toDate() : new Date(b.uploadedAt||0);
-    return bt-at;
-  });
-  wrap.innerHTML = sorted.map(d=>{
-    const ext = String(d.fileExt||'').toLowerCase();
-    const iconInfo = DOC_FILE_ICONS[ext] || {icon:'fa-file', color:'#64748B', label:(ext||'FILE').slice(0,3).toUpperCase()};
-    const at = d.uploadedAt?.toDate ? d.uploadedAt.toDate() : new Date(d.uploadedAt||Date.now());
-    return `<div class="yng-card-shell p-4 cursor-pointer hover:shadow-md transition-shadow" onclick="openDocPreview('${d.id}')">
-      <div class="flex items-start justify-between gap-2 mb-3">
-        <div class="flex items-center gap-2">
-          <div class="w-11 h-11 rounded-lg flex items-center justify-center flex-shrink-0" style="background:${iconInfo.color}15">
-            <i class="fas ${iconInfo.icon} text-lg" style="color:${iconInfo.color}"></i>
+
+  if(docView === 'grid'){
+    wrap.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4';
+    wrap.innerHTML = list.map(d=>{
+      const ic = docIcon(d), ext = docExt(d);
+      return `<div class="yng-card-shell p-4 cursor-pointer hover:shadow-md transition-shadow" onclick="openDocPreview('${d.id}')">
+        <div class="flex items-start justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <div class="w-11 h-11 rounded-lg flex items-center justify-center flex-shrink-0" style="background:${ic.color}15"><i class="fas ${ic.icon} text-lg" style="color:${ic.color}"></i></div>
+            <span class="text-[11px] font-extrabold tracking-wide px-1.5 py-0.5 rounded" style="background:${ic.color}15;color:${ic.color}">${ext.toUpperCase()||'FILE'}</span>
           </div>
-          <span class="text-[10px] font-extrabold tracking-wide px-1.5 py-0.5 rounded" style="background:${iconInfo.color}15;color:${iconInfo.color}">${ext.toUpperCase()||'FILE'}</span>
+          ${docKebab(d)}
         </div>
-        <button type="button" class="kebab-btn flex-shrink-0" onclick="event.stopPropagation(); window._toggleKebab(this,'documents','${d.id}')" aria-label="Document actions"><i class="fas fa-ellipsis-vertical"></i></button>
-      </div>
-      <div class="font-bold text-slate-800 text-sm leading-snug mb-1 truncate" title="${escapeHtml(d.name||'')}">${escapeHtml(d.name||'Untitled')}</div>
-      ${d.description ? `<div class="text-xs text-slate-500 leading-snug line-clamp-2 mb-1">${escapeHtml(d.description)}</div>` : ''}
-      <div class="text-[11px] text-slate-400 flex items-center justify-between mt-2 pt-2 border-t border-slate-100">
-        <span>${formatBytes(d.sizeBytes||0)}</span>
-        <span>${at.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}</span>
-      </div>
-    </div>`;
-  }).join('');
+        <div class="font-bold text-slate-800 text-sm leading-snug mb-1 truncate" title="${escapeHtml(d.name||'')}">${escapeHtml(d.name||'Untitled')}</div>
+        ${d.description ? `<div class="text-xs text-slate-500 leading-snug line-clamp-2 mb-1">${escapeHtml(d.description)}</div>` : ''}
+        <div class="text-[11px] text-slate-400 flex items-center justify-between mt-2 pt-2 border-t border-slate-100"><span>${formatBytes(d.sizeBytes||0)}</span><span>${docDate(d)}</span></div>
+      </div>`;
+    }).join('');
+    return;
+  }
+
+  // list view
+  const arrow = (a,b)=> docSortKey===a ? '<i class="fas fa-arrow-up-long"></i>' : docSortKey===b ? '<i class="fas fa-arrow-down-long"></i>' : '';
+  wrap.className = 'dv-list';
+  wrap.innerHTML = `<div class="dv-table" role="table">
+    <div class="dv-row dv-row-head" role="row">
+      <button type="button" class="dv-th" onclick="toggleDocSort('name','name-d')">Name ${arrow('name','name-d')}</button>
+      <button type="button" class="dv-th dv-col-size" onclick="toggleDocSort('size-d','size')">Size ${arrow('size','size-d')}</button>
+      <span class="dv-th dv-col-type">Type</span>
+      <span class="dv-th dv-col-by">Uploaded by</span>
+      <button type="button" class="dv-th dv-col-date" onclick="toggleDocSort('recent','oldest')">Added ${arrow('oldest','recent')}</button>
+      <span></span>
+    </div>
+    ${list.map(d=>{
+      const ic = docIcon(d), who = docPerson(d);
+      return `<div class="dv-row" role="row" onclick="openDocPreview('${d.id}')" style="--c:${ic.color}">
+        <div class="dv-cell-name"><span class="dv-fileico sm"><i class="fas ${ic.icon}"></i></span>
+          <div class="dv-nm"><b title="${escapeHtml(d.name||'')}">${escapeHtml(d.name||'Untitled')}</b><small>${escapeHtml(d.description || d.fileName || '')}</small></div></div>
+        <div class="dv-col-size">${formatBytes(d.sizeBytes||0)}</div>
+        <div class="dv-col-type"><span class="dv-type">${docExt(d).toUpperCase()||'FILE'}</span></div>
+        <div class="dv-col-by"><span class="dv-av" style="background:${docAvColor(who)}">${escapeHtml(who.charAt(0).toUpperCase())}</span><span class="dv-by-name">${escapeHtml(who)}</span></div>
+        <div class="dv-col-date">${docDate(d)}</div>
+        <div class="dv-col-act">${docKebab(d)}</div>
+      </div>`;
+    }).join('')}
+  </div>`;
 }
+
+window.resetDocFilters = ()=>{
+  docTypeFilter = 'all'; docPeopleFilter = 'all'; docSearchTerm = '';
+  const inp = document.getElementById('docSearchInput'); if(inp) inp.value = '';
+  document.getElementById('docSearchClear')?.classList.add('hidden');
+  document.querySelectorAll('.doc-type-tab').forEach(t=>t.classList.toggle('active', t.dataset.type==='all'));
+  renderDocumentsPage();
+};
+
+/* ── Download everything that is currently showing, as one .zip ──
+   (Individual downloads in a row get blocked as a popup storm; one zip is
+   reliable. Falls back to staggered single downloads if JSZip didn't load.) */
+async function downloadDocsAsZip(docs, zipName, describe){
+  if(!docs.length){ toast(`No ${describe} to download.`,'warn'); return; }
+  if(typeof JSZip === 'undefined'){
+    toast(`Zip tool unavailable — downloading ${docs.length} file(s) one by one…`,'warn');
+    docs.forEach((d,i)=>setTimeout(()=>window.downloadDocument(d.id), i*400));
+    return;
+  }
+  const btn = document.getElementById('docDownloadAllBtn');
+  const label = document.getElementById('docDownloadAllLabel');
+  const restore = label ? label.textContent : null;
+  if(btn) btn.disabled = true;
+  if(label) label.textContent = 'Zipping…';
+  try{
+    const zip = new JSZip();
+    const usedNames = new Set();
+    let added = 0;
+    for(const d of docs){
+      const src = docFileSrc(d);
+      if(!src) continue;
+      // Old records hold the bytes inline as a data: URL; new ones point at
+      // Storage and have to be fetched. One failed file shouldn't sink the
+      // whole zip, so a fetch error just skips that entry.
+      let payload, payloadIsBase64;
+      if(d.storageUrl){
+        try{
+          const resp = await fetch(src);
+          if(!resp.ok) throw new Error('HTTP '+resp.status);
+          payload = await resp.blob();
+          payloadIsBase64 = false;
+        }catch(err){ console.warn('skipped file in zip', d.name, err); continue; }
+      } else {
+        payload = String(src).split(',')[1];
+        payloadIsBase64 = true;
+        if(!payload) continue;
+      }
+      const ext = docExt(d);
+      let name = (d.fileName || d.name || 'document').trim().replace(/[\\/:*?"<>|]/g,'-');
+      if(ext && !name.toLowerCase().endsWith('.'+ext)) name += '.'+ext;
+      let unique = name, n = 2;                       // two records can share a filename; keep both
+      while(usedNames.has(unique)){
+        const dot = name.lastIndexOf('.');
+        unique = dot > 0 ? `${name.slice(0,dot)} (${n})${name.slice(dot)}` : `${name} (${n})`;
+        n++;
+      }
+      usedNames.add(unique);
+      zip.file(unique, payload, payloadIsBase64 ? { base64:true } : undefined);
+      added++;
+    }
+    if(!added){ toast('Those records have no attached files.','warn'); return; }
+    const blob = await zip.generateAsync({ type:'blob', compression:'DEFLATE' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${zipName}_${new Date().toISOString().slice(0,10)}.zip`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 1000);
+    toast(`${added} file(s) downloaded as one zip.`);
+  }catch(e){
+    console.error('zip build failed', e);
+    toast('Could not build the zip: '+friendlyError(e),'err');
+  }finally{
+    if(btn) btn.disabled = false;
+    if(label && restore !== null) label.textContent = restore;
+  }
+}
+
+// Downloads whatever the Document Vault is currently showing (type, person and
+// search filters all apply), so what you get matches what you can see.
+window.downloadAllDocuments = async ()=>{
+  await downloadDocsAsZip(getDocsFiltered(), 'Documents', 'documents in this view');
+};
 
 window.openDocUploadModal = (id)=>{
   const d = id ? documents.find(x=>x.id===id) : null;

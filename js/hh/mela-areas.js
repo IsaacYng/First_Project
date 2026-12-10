@@ -21,7 +21,6 @@ function loadMelaAreas(){
     melaAreas = snap.docs.map(d=>({id:d.id, ...d.data()})).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
     renderMelaManager();
     populateEventNameDatalist();
-    populateSendToDatalist();
   }, err=>console.error('mela_areas listener failed', err));
 }
 
