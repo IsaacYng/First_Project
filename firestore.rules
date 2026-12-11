@@ -56,9 +56,10 @@ service cloud.firestore {
     }
 
     // ── Master-only sections (UI already hides them from normal IDs) ──
+    // (Accessories is open to every active team member.)
     match /finance_schemes/{id}    { allow read: if isActive(); allow write: if isOwner(); }
     match /finance_categories/{id} { allow read: if isActive(); allow write: if isOwner(); }
-    match /accessories/{id}        { allow read: if isActive(); allow write: if isOwner(); }
+    match /accessories/{id}        { allow read, write: if isActive(); }   // open to all team members
     match /model_aliases/{id}      { allow read: if isActive(); allow write: if isOwner(); }
 
     // ── Everyday data: any active team member ───────────────────────

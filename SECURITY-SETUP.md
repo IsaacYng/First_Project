@@ -8,7 +8,7 @@ Firebase Console → Firestore → `profiles` → your own doc must have `role: 
 - Firestore → Rules → paste `firestore.rules` → Publish
 - Storage → Rules → paste `storage.rules` → Publish
 What they do: only people with a `profiles/{uid}` doc (made by a Master ID) get in; normal IDs cannot change their own
-`role` / `active` / `maxSessions`; Finance, Accessories, Model Aliases and Settings are Master-only to write;
+`role` / `active` / `maxSessions`; Finance, Model Aliases and Settings are Master-only to write (Accessories is open to all team members);
 activity log can't be edited; Storage only accepts PDF / JPG / PNG / Word / Excel / MP3 / MP4 up to 30 MB.
 
 Test after publishing: log in as a normal ID → open DevTools console → run
