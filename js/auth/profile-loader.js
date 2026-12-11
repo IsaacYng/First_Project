@@ -144,9 +144,9 @@ async function loadProfile(uid) {
     // together without oversight.
     const modelAliasNavBtn = document.getElementById('navModelAliases');
     if(modelAliasNavBtn) modelAliasNavBtn.classList.toggle('hidden', currentUserRole !== 'owner');
-    // HFL Finance and Accessories are Master-only — staff don't manage
-    // finance schemes or accessory default prices.
-    ['navFin','navAcc','mNavFin','mNavAcc'].forEach(id=>{
+    // HFL Finance and All Inventory (combined view) are Master-only.
+    // Accessories is open to every team member.
+    ['navFin','mNavFin','navAllInv','mNavAllInv'].forEach(id=>{
       const b = document.getElementById(id);
       if(b) b.classList.toggle('hidden', currentUserRole !== 'owner');
     });

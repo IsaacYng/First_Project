@@ -155,7 +155,8 @@ function renderTenureOptionsForDp(dp,mapOverride){
   const tenures=(scheme&&scheme.tenures.length)?scheme.tenures:[12];
   const prevTenure=Number(tenureSelect.value)||null;
   tenureSelect.innerHTML=tenures.map(t=>`<option value="${t}">${t} Months</option>`).join('');
-  const targetTenure=tenures.includes(prevTenure)?prevTenure:tenures[0];
+  // default to 60 months when this scheme offers it, otherwise the longest tenure
+  const targetTenure=tenures.includes(prevTenure)?prevTenure:(tenures.includes(60)?60:Math.max(...tenures));
   tenureSelect.value=String(targetTenure);
   buildCustomSelect('tenure');
 }

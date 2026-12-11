@@ -7,9 +7,9 @@
 'use strict';
 
 /* ─── Nav ─── */
-const SEC_TITLES = { financeTool:'DP Allocations', sheetTool:'EMI Rate Sheet', dashboard:'Dashboard', price:'Master Price List', inv:'Live Inventory', hhinv:'HH Inventory (Outdoor/Mela)', allinv:'All Inventory (Combined)', customers:'Customers', fin:'HFL Finance Options', acc:'Accessories Inventory', docs:'Document Vault', storage:'Storage', events:'Events & Offers', stock:'Stock Report', hhstock:'HH Stock Report', chalans:'Chalan Records', history:'Activity Log', trash:'Trash', important:'Important Info', modelAliases:'Model Aliases' };
+const SEC_TITLES = { financeTool:'DP Allocations', sheetTool:'EMI Rate Sheet', personalEmi:'Personal EMI Calculator', dashboard:'Dashboard', price:'Master Price List', inv:'Live Inventory', hhinv:'HH Inventory (Outdoor/Mela)', allinv:'All Inventory (Combined)', customers:'Customers', fin:'HFL Finance Options', acc:'Accessories Inventory', docs:'Document Vault', storage:'Storage', events:'Events & Offers', stock:'Stock Report', hhstock:'HH Stock Report', chalans:'Chalan Records', history:'Activity Log', trash:'Trash', important:'Important Info', modelAliases:'Model Aliases' };
 
-const SEC_IDS = { financeTool:'secFinanceTool', sheetTool:'secSheetTool', dashboard:'secDashboard', price:'secPrice', inv:'secInv', hhinv:'secHHInv', allinv:'secAllInv', customers:'secCustomers', fin:'secFin', acc:'secAcc', docs:'secDocs', storage:'secStorage', events:'secEvents', stock:'secStock', hhstock:'secHHStock', chalans:'secChalans', history:'secHistory', trash:'secTrash', important:'secImportant', modelAliases:'secModelAliases' };
+const SEC_IDS = { financeTool:'secFinanceTool', sheetTool:'secSheetTool', personalEmi:'secPersonalEmi', dashboard:'secDashboard', price:'secPrice', inv:'secInv', hhinv:'secHHInv', allinv:'secAllInv', customers:'secCustomers', fin:'secFin', acc:'secAcc', docs:'secDocs', storage:'secStorage', events:'secEvents', stock:'secStock', hhstock:'secHHStock', chalans:'secChalans', history:'secHistory', trash:'secTrash', important:'secImportant', modelAliases:'secModelAliases' };
 
 // Starts a page's Firestore listener the first time that page is opened,
 // then remembers it's running so re-visiting costs nothing. Keeps sign-in
@@ -84,9 +84,15 @@ window.switchSec=(sec)=>{
     toast("Only a Master ID can open the HH Stock Report.",'err');
     sec = 'stock';
   }
-  if((sec==='fin' || sec==='acc') && currentUserRole !== 'owner'){
-    toast("Only a Master ID can open "+(sec==='fin'?'HFL Finance':'Accessories')+".",'err');
+  if(sec==='fin' && currentUserRole !== 'owner'){
+    toast("Only a Master ID can open HFL Finance.",'err');
     sec = 'price';
+  }
+  // All Inventory (the combined view) is Master-only; staff work from
+  // Inventory / HH Inventory directly.
+  if(sec==='allinv' && currentUserRole !== 'owner'){
+    toast("All Inventory is only available to a Master ID — use Inventory or HH Inventory.",'err');
+    sec = 'inv';
   }
   if(sec==='modelAliases' && currentUserRole !== 'owner'){
     toast("Only a Master ID can manage Model Aliases.",'err');
