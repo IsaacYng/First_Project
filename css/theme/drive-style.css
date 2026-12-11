@@ -1,0 +1,112 @@
+/* ==========================================================================
+   css/theme/drive-style.css — "My Drive" look applied across the app
+   dark stat cards · folder cards · storage ring in sidebar · row hover pill ·
+   grid/list toggle · translucent active nav.  Screen-only, loaded LAST.
+   Remove its <link> in index.html to revert everything.
+   ========================================================================== */
+@media screen{
+:root{
+  --ds-dark-a:#0A3C43; --ds-dark-b:#00262B; --ds-teal-1:#0B8790; --ds-teal-2:#35BFD3;
+  --ds-ink:#0F1B2D; --ds-mute:#566676; --ds-line:rgba(11,27,43,.08); --ds-folder:#4F5FA8;
+}
+
+/* ── 1. Dark stat cards ─────────────────────────────────────────────── */
+#secDashboard .dash2-stats .dash2-stat,
+.sec-panel .stock-tile,
+#secPrice .stat-chip{
+  background:radial-gradient(260px 140px at 100% 0%, rgba(15,164,175,.28), transparent 62%), linear-gradient(160deg,var(--ds-dark-a) 0%,var(--ds-dark-b) 100%) !important;
+  border:1px solid rgba(255,255,255,.07) !important; border-radius:20px !important; color:#fff;
+  box-shadow:0 1px 2px rgba(0,30,34,.4), 0 22px 40px -22px rgba(0,49,53,.75), inset 0 1px 0 rgba(255,255,255,.1) !important;
+}
+#secDashboard .dash2-stats .dash2-stat:hover,
+.sec-panel .stock-tile:hover,
+#secPrice .stat-chip:hover{ box-shadow:0 1px 2px rgba(0,30,34,.4), 0 26px 46px -18px rgba(0,49,53,.85), inset 0 1px 0 rgba(255,255,255,.14) !important; }
+/* dashboard card text + icon */
+#secDashboard .dash2-stat .lbl{ color:rgba(255,255,255,.74) !important; }
+#secDashboard .dash2-stat .val{ color:#fff !important; text-shadow:0 1px 2px rgba(0,0,0,.3); }
+#secDashboard .dash2-stat .ico{ background:rgba(255,255,255,.14) !important; color:#fff !important; }
+#secDashboard .dash2-stat.is-hero{ border-color:rgba(255,161,20,.7) !important; box-shadow:0 0 0 1px rgba(255,161,20,.45), 0 22px 40px -20px rgba(255,138,0,.5), inset 0 1px 0 rgba(255,255,255,.12) !important; }
+/* teal fill bar (only where JS sets --fill: Units Sold = sell-through, Available = stock in hand) */
+#secDashboard .dash2-stat[style*="--fill"]{ padding-bottom:30px; }
+#secDashboard .dash2-stat[style*="--fill"]::after{
+  content:""; position:absolute; left:16px; right:16px; bottom:13px; height:7px; border-radius:99px;
+  background:linear-gradient(90deg,var(--ds-teal-1),var(--ds-teal-2)) 0 0 / var(--fill) 100% no-repeat, rgba(255,255,255,.14);
+}
+#secDashboard .dash2-stat.is-hero[style*="--fill"]::after{ background:linear-gradient(90deg,#FF8A00,#FFB13D) 0 0 / var(--fill) 100% no-repeat, rgba(255,255,255,.14); }
+/* stock report tiles */
+.sec-panel .stock-tile .k{ color:rgba(255,255,255,.7) !important; }
+.sec-panel .stock-tile .v{ color:#fff !important; text-shadow:0 1px 2px rgba(0,0,0,.3); }
+.sec-panel .stock-tile i[class*="text-"]{ color:rgba(255,255,255,.28) !important; }
+/* price list tiles */
+#secPrice .stat-chip > div:first-child{ background:rgba(255,255,255,.14) !important; color:#fff !important; }
+#secPrice .stat-chip > div:first-child i{ color:#fff !important; }
+#secPrice .stat-chip [class*="text-slate-900"]{ color:#fff !important; }
+#secPrice .stat-chip [class*="text-slate-400"]{ color:rgba(255,255,255,.7) !important; }
+
+/* ── 2. Folder-style cards (Price list categories, Areas) ──────────── */
+.fc-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 2px 12px; }
+.fc-head h3{ margin:0; font-size:18px; font-weight:800; letter-spacing:-.02em; color:var(--ds-ink); }
+.fc-head span{ font-size:12px; font-weight:600; color:var(--ds-mute); }
+.fc-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin-bottom:26px; }
+.fc-card{ position:relative; display:flex; flex-direction:column; gap:3px; padding:14px 16px 14px; border-radius:20px; background:#fff; border:1px solid var(--ds-line); box-shadow:0 1px 2px rgba(11,27,43,.05), 0 14px 28px -18px rgba(11,27,43,.28); min-width:0; transition:box-shadow .2s,border-color .2s; }
+.fc-card:hover{ border-color:rgba(15,164,175,.45); box-shadow:0 1px 2px rgba(11,27,43,.05), 0 18px 34px -14px rgba(15,164,175,.4); }
+.fc-ico{ width:46px; height:46px; border-radius:15px; display:flex; align-items:center; justify-content:center; font-size:20px; color:#fff; margin-bottom:14px; background:linear-gradient(145deg,#6A78C4,var(--ds-folder)); box-shadow:0 10px 18px -10px rgba(79,95,168,.7); }
+.fc-name{ font-size:16px; font-weight:800; letter-spacing:-.01em; color:var(--ds-ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.fc-row{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; font-size:12.5px; color:var(--ds-mute); font-weight:600; }
+.fc-row b{ font-size:13px; color:#3C4A5A; font-weight:700; }
+
+/* ── 3. Sidebar storage ring ────────────────────────────────────────── */
+.ds-side-storage{ margin:0 0 10px; padding:12px; border-radius:18px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12); color:#fff; }
+.ds-side-top{ display:flex; align-items:center; gap:12px; }
+.ds-ring{ --u:0; position:relative; width:64px; height:64px; flex:0 0 auto; border-radius:50%;
+  background:conic-gradient(var(--ds-teal-2) calc(var(--u)*1%), rgba(255,255,255,.16) 0); }
+.ds-ring::before{ content:""; position:absolute; inset:7px; border-radius:50%; background:#0A2F36; }
+.ds-ring span{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:13px; font-weight:800; line-height:1; }
+.ds-ring span small{ font-size:8.5px; font-weight:600; opacity:.65; margin-top:2px; }
+.ds-side-nums{ min-width:0; font-size:11px; line-height:1.35; }
+.ds-side-nums em{ display:block; font-style:normal; color:rgba(255,255,255,.6); }
+.ds-side-nums b{ display:block; font-size:14px; font-weight:800; letter-spacing:-.01em; margin-bottom:3px; }
+.ds-side-btn{ margin-top:10px; width:100%; height:34px; border:none; border-radius:11px; background:linear-gradient(90deg,var(--ds-teal-1),var(--ds-teal-2)); color:#fff; font-weight:700; font-size:12px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; font-family:inherit; }
+.ds-side-btn:hover{ filter:brightness(1.08); }
+
+/* ── 4. Translucent active nav pill (reference look) ──────────────── */
+.sidebar .sidebar-link.bg-blue-50{ background:rgba(255,255,255,.14) !important; color:#fff !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.1) !important; }
+.sidebar .sidebar-link.bg-blue-50 i{ color:#5ED3DE !important; }
+
+/* ── 5. Row hover → white rounded pill ────────────────────────────── */
+.main-scroll .responsive-table:not(.dv-gridview) tbody tr:not(.row-selected):not([class*="bg-red"]):hover > td{ background:#fff !important; }
+.main-scroll .responsive-table:not(.dv-gridview) tbody tr:not(.row-selected):not([class*="bg-red"]):hover > td:first-child{ border-radius:14px 0 0 14px; }
+.main-scroll .responsive-table:not(.dv-gridview) tbody tr:not(.row-selected):not([class*="bg-red"]):hover > td:last-child{ border-radius:0 14px 14px 0; box-shadow:6px 0 14px -10px rgba(11,27,43,.25); }
+.main-scroll .responsive-table:not(.dv-gridview) tbody tr:hover > td{ transition:background .15s; }
+
+/* ── 6. Avatar chip (Added by / By) ──────────────────────────────── */
+.ds-av{ display:inline-flex; align-items:center; gap:8px; min-width:0; }
+.ds-av i{ width:26px; height:26px; border-radius:50%; flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; font-style:normal; font-size:11px; font-weight:800; color:#fff; overflow:hidden; box-shadow:0 0 0 2px #fff, 0 2px 6px rgba(11,27,43,.18); }
+.ds-av i img{ width:100%; height:100%; object-fit:cover; display:block; }
+.ds-av span{ font-size:12.5px; font-weight:600; color:#334155; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:150px; }
+
+/* ── 7. Grid / List toggle ───────────────────────────────────────── */
+.ds-viewbar{ display:flex; justify-content:flex-end; padding:0 4px 8px; }
+.ds-view{ display:inline-flex; padding:3px; border-radius:14px; background:#E7EEF1; }
+.ds-view button{ width:36px; height:32px; border:none; border-radius:11px; background:transparent; color:#516070; cursor:pointer; min-height:0 !important; }
+.ds-view button.on{ background:#fff; color:#003135; box-shadow:0 2px 6px rgba(11,27,43,.14); }
+}
+
+/* Grid view = the phone "record card" layout, available on bigger screens too */
+@media screen and (min-width:641px){
+  .responsive-table.dv-gridview thead{ display:none; }
+  .responsive-table.dv-gridview, .responsive-table.dv-gridview tbody{ display:block; width:100%; }
+  .responsive-table.dv-gridview tbody{ display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:14px; padding:6px 4px 10px; }
+  .responsive-table.dv-gridview tbody tr{ display:block; border:1px solid var(--ds-line,#E2E8F0); border-radius:20px; background:#fff; overflow:hidden; box-shadow:0 1px 2px rgba(11,27,43,.05), 0 14px 28px -20px rgba(11,27,43,.3); }
+  .responsive-table.dv-gridview tbody tr:has(> td[colspan]){ grid-column:1 / -1; }
+  .responsive-table.dv-gridview tbody td{ display:flex; align-items:center; justify-content:space-between; gap:14px; padding:9px 14px !important; border-bottom:1px solid #F1F5F9 !important; text-align:right; white-space:normal !important; }
+  .responsive-table.dv-gridview tbody td:last-child{ border-bottom:none !important; }
+  .responsive-table.dv-gridview tbody td::before{ content:attr(data-th); font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:#94A3B8; text-align:left; flex-shrink:0; }
+  .responsive-table.dv-gridview tbody td[data-th=""]::before, .responsive-table.dv-gridview tbody td:not([data-th])::before{ display:none; }
+  .responsive-table.dv-gridview tbody td[data-th="Actions"]{ justify-content:flex-end; }
+  .responsive-table.dv-gridview tbody td.sel-col{ display:none; }
+  .responsive-table.dv-gridview.select-mode tbody td.sel-col{ display:flex !important; justify-content:flex-end !important; }
+}
+@media (max-width:640px){ .ds-viewbar{ display:none; } }
+/* collapsed drawer on desktop: hide the widget with the rail */
+html.sidebar-collapsed .ds-side-storage{ display:none; }

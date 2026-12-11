@@ -1,0 +1,26 @@
+rules_version = '2';
+// Bajaj DOS — Firebase Storage rules.  Console → Storage → Rules → paste → Publish
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function profilePath() { return /databases/(default)/documents/profiles/$(request.auth.uid); }
+    function isActive() {
+      return request.auth != null
+          && firestore.exists(profilePath())
+          && firestore.get(profilePath()).data.get('active', true) != false;
+    }
+    function okType() {
+      return request.resource.contentType.matches(
+        'application/pdf|image/(jpeg|png)|audio/mpeg|video/mp4|application/octet-stream|application/msword|application/vnd\\.ms-excel|application/vnd\\.openxmlformats-officedocument\\..*');
+    }
+
+    match /documents/{file} {
+      allow read:   if isActive();
+      allow create: if isActive() && request.resource.size <= 30 * 1024 * 1024 && okType();
+      allow update: if false;
+      allow delete: if isActive();
+    }
+
+    match /{allPaths=**} { allow read, write: if false; }
+  }
+}

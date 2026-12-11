@@ -1,0 +1,74 @@
+rules_version = '2';
+// Bajaj DOS — Firestore rules.  Deploy: Firebase Console → Firestore → Rules → paste → Publish
+// (or:  firebase deploy --only firestore:rules)
+//
+// Model: a user is a team member ONLY if profiles/{uid} exists (created by a Master ID).
+//        role == "owner" is the Master ID; anything else is a normal ID.
+//        profiles/{uid}.active == false locks the person out immediately.
+// Cost note: every request that calls isActive()/isOwner() does one extra profile read
+//            (Firestore bills it, and caches it inside the same request).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn()   { return request.auth != null; }
+    function profilePath(){ return /databases/$(database)/documents/profiles/$(request.auth.uid); }
+    function hasProfile() { return signedIn() && exists(profilePath()); }
+    function me()         { return get(profilePath()).data; }
+    function isActive()   { return hasProfile() && me().get('active', true) != false; }
+    function isOwner()    { return isActive() && me().get('role', 'staff') == 'owner'; }
+
+    // ── Team profiles ───────────────────────────────────────────────
+    match /profiles/{uid} {
+      // own doc is always readable (so a disabled user can be signed out cleanly)
+      allow read:   if signedIn() && (request.auth.uid == uid || isActive());
+      // only a Master ID creates profiles (Team Members page does this)
+      allow create: if isOwner();
+      // Master ID: anything (active, maxSessions, role...).
+      // Everyone else: ONLY their own presentable fields — never role/active/maxSessions/email.
+      allow update: if isOwner()
+                    || (request.auth.uid == uid && isActive()
+                        && request.resource.data.diff(resource.data).affectedKeys()
+                             .hasOnly(['name','bio','mobile','avatarColor','photoBase64']));
+      allow delete: if isOwner() && request.auth.uid != uid;
+    }
+
+    // ── Login sessions (device limit / remote sign-out) ─────────────
+    match /sessions/{sid} {
+      allow read:   if isActive() && (resource.data.uid == request.auth.uid || isOwner());
+      allow create: if isActive() && request.resource.data.uid == request.auth.uid;
+      allow update: if isActive() && (resource.data.uid == request.auth.uid || isOwner());
+      allow delete: if isActive() && (resource.data.uid == request.auth.uid || isOwner());
+    }
+
+    // ── Settings (limits, storage cap, service charge): Master ID writes ──
+    match /settings/{docId} {
+      allow read:  if isActive();
+      allow write: if isOwner();
+    }
+
+    // ── Activity log: append-only; old rows may be purged by anyone active ──
+    match /activity_log/{id} {
+      allow read:   if isActive();
+      allow create: if isActive();
+      allow update: if false;
+      allow delete: if isOwner()
+                    || (isActive() && resource.data.at < request.time - duration.value(6, 'd'));
+    }
+
+    // ── Master-only sections (UI already hides them from normal IDs) ──
+    match /finance_schemes/{id}    { allow read: if isActive(); allow write: if isOwner(); }
+    match /finance_categories/{id} { allow read: if isActive(); allow write: if isOwner(); }
+    match /accessories/{id}        { allow read: if isActive(); allow write: if isOwner(); }
+    match /model_aliases/{id}      { allow read: if isActive(); allow write: if isOwner(); }
+
+    // ── Everyday data: any active team member ───────────────────────
+    match /{col}/{id} {
+      allow read, write: if isActive() && col in [
+        'inventory','hh_inventory','bikes','chalans','events','documents',
+        'important_info','stock_areas','mela_areas','area_stock','trash'
+      ];
+    }
+
+    // everything else (including sub-collections nobody uses) is closed
+  }
+}
