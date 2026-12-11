@@ -117,13 +117,13 @@ function renderActivityLog(){
     const style = ACTION_STYLE[a.action] || {icon:'fa-circle-info', cls:'badge-neutral'};
     return `<tr class="border-b border-slate-100">
       <td class="px-4 py-3 text-xs text-slate-500 whitespace-nowrap" data-th="When">${at.toLocaleDateString('en-GB',{day:'2-digit',month:'short'})}, ${at.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</td>
-      <td class="px-4 py-3" data-th="Action"><span class="badge ${style.cls}"><i class="fas ${style.icon}"></i> ${a.action}</span></td>
+      <td class="px-4 py-3" data-th="Action"><span class="badge ${style.cls}"><i class="fas ${style.icon}"></i> ${escapeHtml(a.action)}</span></td>
       <td class="px-4 py-3 text-xs text-slate-500" data-th="Where">${TRASH_LABELS[a.collection]||a.collection}</td>
       <td class="px-4 py-3 text-sm text-slate-700" data-th="Unit / Details">
         <span class="font-semibold">${escapeHtml(a.model||'—')}</span>${a.chassis?` <span class="text-xs text-slate-400 font-mono">(${escapeHtml(a.chassis)})</span>`:''}
         ${a.customerName?`<div class="text-[11px] text-slate-500">${escapeHtml(a.customerName)}</div>`:''}
       </td>
-      <td class="px-4 py-3 text-xs text-slate-500" data-th="By">${a.by||'Unknown'}</td>
+      <td class="px-4 py-3 text-xs text-slate-500" data-th="By">${userAvatarHtml(a.by || 'Unknown')}</td>
     </tr>`;
   }).join('');
 }

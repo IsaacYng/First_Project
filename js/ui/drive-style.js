@@ -1,0 +1,157 @@
+/* ==========================================================================
+   js/ui/drive-style.js
+   "My Drive" look: sidebar storage ring, folder-style cards (Price List
+   categories, Area-wise stock), dashboard card fill bars, Grid/List toggle.
+   Bajaj DOS — classic script. Pure presentation: reads existing globals,
+   never writes data. Remove its <script> tag to switch it all off.
+   ========================================================================== */
+'use strict';
+(function(){
+  const $ = id => document.getElementById(id);
+  const esc = v => (typeof escapeHtml === 'function') ? escapeHtml(v) : String(v ?? '');
+  const fmtB = n => (typeof formatBytes === 'function') ? formatBytes(n) : (n + ' B');
+
+  /* ── 1. Dashboard fill bars (Units Sold = sell-through %, Available = stock-in-hand %) ── */
+  function applyDashFills(){
+    [['dashSoldMonthCount','dashRingSell'], ['dashAvailableCount','dashRingStock']].forEach(([valId, ringId])=>{
+      const card = $(valId)?.closest('.dash2-stat'), ring = $(ringId);
+      if(!card || !ring) return;
+      const p = parseFloat(ring.style.getPropertyValue('--p'));
+      if(isFinite(p)) card.style.setProperty('--fill', Math.max(0, Math.min(100, p)) + '%');
+    });
+  }
+  ['dashRingSell','dashRingStock'].forEach(id=>{
+    const el = $(id); if(!el) return;
+    new MutationObserver(applyDashFills).observe(el, { attributes:true, attributeFilter:['style'] });
+  });
+
+  /* ── 2. Sidebar storage ring (Document Vault usage vs its cap) ── */
+  function ensureSideStorage(){
+    let box = $('dsSideStorage');
+    if(!box){
+      const foot = document.querySelector('#sidebar .sidebar-foot');
+      if(!foot) return null;
+      box = document.createElement('div');
+      box.id = 'dsSideStorage'; box.className = 'ds-side-storage';
+      box.innerHTML =
+        '<div class="ds-side-top">' +
+          '<div class="ds-ring" id="dsRing"><span id="dsRingTxt">0%<small>used</small></span></div>' +
+          '<div class="ds-side-nums"><em>Vault used</em><b id="dsUsed">0 KB</b><em>Free</em><b id="dsFree">—</b></div>' +
+        '</div>' +
+        '<button type="button" class="ds-side-btn" onclick="switchSec(\'storage\');closeMobileMenu()"><i class="fas fa-chart-pie"></i> Storage Limits</button>';
+      foot.insertBefore(box, foot.firstChild);
+    }
+    return box;
+  }
+  function updateSideStorage(){
+    if(!ensureSideStorage()) return;
+    if(typeof getTotalStorageUsed !== 'function' || typeof STORAGE_CAP_BYTES === 'undefined') return;
+    const used = getTotalStorageUsed(), cap = STORAGE_CAP_BYTES || 0;
+    const pct = cap ? Math.min(100, used / cap * 100) : 0;
+    $('dsRing').style.setProperty('--u', pct.toFixed(1));
+    $('dsRingTxt').innerHTML = Math.round(pct) + '%<small>used</small>';
+    $('dsUsed').textContent = fmtB(used);
+    $('dsFree').textContent = cap ? fmtB(Math.max(0, cap - used)) : '—';
+  }
+
+  /* ── 3. Folder-style cards ── */
+  function folderCards(id, title, note, items){
+    let wrap = $(id);
+    if(!wrap) return null;
+    wrap.innerHTML =
+      '<div class="fc-head"><h3>' + esc(title) + '</h3><span>' + esc(note) + '</span></div>' +
+      '<div class="fc-grid">' + items.map(it =>
+        '<div class="fc-card"><div class="fc-ico"><i class="fas ' + it.icon + '"></i></div>' +
+        '<div class="fc-name" title="' + esc(it.name) + '">' + esc(it.name) + '</div>' +
+        '<div class="fc-row"><span>' + esc(it.left) + '</span><b>' + esc(it.right) + '</b></div></div>'
+      ).join('') + '</div>';
+    return wrap;
+  }
+  let sigPrice = '', sigArea = '';
+
+  function updatePriceFolders(){
+    const sec = $('secPrice'); if(!sec || typeof allMasterBikes === 'undefined') return;
+    const sig = allMasterBikes.map(b => (b.category||'Bike') + ':' + b.price).join('|');
+    if(sig === sigPrice && $('dsPriceFolders')) return;
+    sigPrice = sig;
+    let wrap = $('dsPriceFolders');
+    if(!wrap){
+      const stats = sec.querySelector('.grid');
+      if(!stats) return;
+      wrap = document.createElement('div'); wrap.id = 'dsPriceFolders';
+      stats.insertAdjacentElement('afterend', wrap);
+    }
+    const cats = {};
+    allMasterBikes.forEach(b=>{ const c = b.category || 'Bike'; (cats[c] = cats[c] || []).push(Number(b.price) || 0); });
+    const names = Object.keys(cats).sort((a,b) => cats[b].length - cats[a].length);
+    if(!names.length){ wrap.innerHTML = ''; return; }
+    folderCards('dsPriceFolders', 'Categories', names.length + ' categor' + (names.length !== 1 ? 'ies' : 'y'),
+      names.slice(0, 8).map(n => {
+        const arr = cats[n].filter(x => x > 0);
+        const avg = arr.length ? Math.round(arr.reduce((a,b) => a + b, 0) / arr.length) : 0;
+        return { icon: /scoot/i.test(n) ? 'fa-motorcycle' : 'fa-folder-open', name: n,
+                 left: cats[n].length + ' model' + (cats[n].length !== 1 ? 's' : ''),
+                 right: avg ? 'Avg Rs ' + avg.toLocaleString('en-IN') : '—' };
+      }));
+  }
+
+  function updateAreaFolders(){
+    const table = $('areaStockTable');
+    if(!table || typeof invData === 'undefined') return;
+    const names = [];
+    const seen = new Set();
+    (typeof DEFAULT_AREAS !== 'undefined' ? DEFAULT_AREAS : []).forEach(n => { const k = n.toLowerCase(); if(!seen.has(k)){ seen.add(k); names.push(n); } });
+    (typeof stockAreas !== 'undefined' ? stockAreas : []).forEach(a => { const n = (a.name||'').trim(), k = n.toLowerCase(); if(n && !seen.has(k)){ seen.add(k); names.push(n); } });
+    const stock = invData.filter(s => (s.status || 'Available') !== 'Sold' && s.hhFlag !== 'Hide');
+    const counts = {}; const models = {};
+    stock.forEach(s => { const a = s.area || 'Workshop'; counts[a] = (counts[a] || 0) + 1; (models[a] = models[a] || new Set()).add(s.model || '—'); });
+    const sig = names.map(n => n + ':' + (counts[n] || 0)).join('|');
+    if(sig === sigArea && $('dsAreaFolders')) return;
+    sigArea = sig;
+    let wrap = $('dsAreaFolders');
+    if(!wrap){
+      const card = table.closest('.yng-card-shell'); if(!card) return;
+      wrap = document.createElement('div'); wrap.id = 'dsAreaFolders'; wrap.style.marginBottom = '4px';
+      card.insertAdjacentElement('beforebegin', wrap);
+    }
+    folderCards('dsAreaFolders', 'Areas', names.length + ' area' + (names.length !== 1 ? 's' : ''),
+      names.map(n => ({ icon: 'fa-location-dot', name: n,
+        left: ((models[n] ? models[n].size : 0)) + ' model' + ((models[n] && models[n].size === 1) ? '' : 's'),
+        right: (counts[n] || 0) + ' unit' + ((counts[n] || 0) === 1 ? '' : 's') })));
+  }
+
+  /* ── 4. Grid / List toggle on the big record tables ── */
+  const VIEW_SECTIONS = ['secPrice','secInv','secHHInv','secAllInv','secAcc','secChalans'];
+  function setupViewToggles(){
+    VIEW_SECTIONS.forEach(secId => {
+      const sec = $(secId); if(!sec || sec.dataset.dsView) return;
+      const table = sec.querySelector('table.responsive-table'); if(!table) return;
+      const holder = table.closest('.overflow-x-auto') || table;
+      const bar = document.createElement('div'); bar.className = 'ds-viewbar';
+      bar.innerHTML = '<div class="ds-view" role="group" aria-label="View">' +
+        '<button type="button" data-v="list" aria-label="List view" title="List"><i class="fas fa-bars"></i></button>' +
+        '<button type="button" data-v="grid" aria-label="Grid view" title="Grid"><i class="fas fa-table-cells-large"></i></button></div>';
+      holder.parentNode.insertBefore(bar, holder);
+      const apply = v => {
+        table.classList.toggle('dv-gridview', v === 'grid');
+        bar.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+        try{ localStorage.setItem('yng_view_' + secId, v); }catch(e){}
+      };
+      bar.addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if(b) apply(b.dataset.v); });
+      let saved = 'list'; try{ saved = localStorage.getItem('yng_view_' + secId) || 'list'; }catch(e){}
+      apply(saved === 'grid' ? 'grid' : 'list');
+      sec.dataset.dsView = '1';
+    });
+  }
+
+  function tick(){
+    try{ applyDashFills(); updateSideStorage(); updatePriceFolders(); updateAreaFolders(); setupViewToggles(); }
+    catch(e){ console.warn('drive-style tick skipped', e); }
+  }
+  tick();
+  setInterval(tick, 2500);
+  const prevSwitch = window.switchSec;
+  if(typeof prevSwitch === 'function'){
+    window.switchSec = function(){ const r = prevSwitch.apply(this, arguments); setTimeout(tick, 60); return r; };
+  }
+})();

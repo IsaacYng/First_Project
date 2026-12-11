@@ -192,6 +192,7 @@ window.addTeamMember = async ()=>{
     document.getElementById('newStaffRole')?._csSync?.();
     await loadTeamMembers();
   }catch(e){
+    try{ await signOut(secondaryAuth); }catch{}
     const msg = friendlyError(e);
     toast('Error: '+msg,'err');
   }

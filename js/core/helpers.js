@@ -26,6 +26,31 @@ function escapeHtml(v){
   }[c]));
 }
 
+// Small round avatar + name for "Added by" / "By" columns. Looks the person up
+// by email or name in the team profiles (loaded once, lazily); falls back to a
+// coloured initial so it always renders something sensible.
+let __avDir = null, __avLoading = false;
+function userAvatarHtml(who){
+  const raw = String(who == null ? '' : who).trim();
+  if(!raw) return '<span class="text-slate-300">—</span>';
+  if(!__avDir && !__avLoading && typeof getDocs === 'function' && typeof auth !== 'undefined' && auth.currentUser){
+    __avLoading = true;
+    getDocs(collection(db,'profiles')).then(snap=>{
+      __avDir = snap.docs.map(d=>d.data());
+      try{ if(typeof renderChalanTable==='function') renderChalanTable(); }catch(e){}
+      try{ if(typeof renderActivityLog==='function' && document.getElementById('secHistory')?.classList.contains('active')) renderActivityLog(); }catch(e){}
+    }).catch(()=>{ __avDir = []; });
+  }
+  const key = raw.toLowerCase();
+  const m = (__avDir || []).find(p => (p.email||'').toLowerCase() === key || (p.name||'').toLowerCase() === key);
+  const name = (m && m.name) || (raw.includes('@') ? raw.split('@')[0] : raw);
+  const palette = ['#0FA4AF','#7C5CFC','#F25F78','#E8A33D','#2F9E6E','#3B82F6'];
+  let h = 0; for(const ch of key) h = (h*31 + ch.charCodeAt(0)) >>> 0;
+  const bg = (m && m.avatarColor) || palette[h % palette.length];
+  const inner = (m && m.photoBase64) ? `<img src="${escapeHtml(m.photoBase64)}" alt="">` : escapeHtml(name.charAt(0).toUpperCase());
+  return `<span class="ds-av"><i style="background:${escapeHtml(bg)}">${inner}</i><span>${escapeHtml(name)}</span></span>`;
+}
+
 // For a value embedded like onclick="doThing('VALUE')" — a JS string
 // literal sitting inside an HTML attribute. The browser decodes the HTML
 // attribute FIRST, then hands the JS engine the decoded text to parse as

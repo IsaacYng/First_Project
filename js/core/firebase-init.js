@@ -23,6 +23,7 @@
      2. Firebase App Check — attaches a per-app attestation token so
         requests from outside this exact deployed origin are rejected
         before they even reach your rules.
+   The ready-made rules are in firestore.rules / storage.rules (see SECURITY-SETUP.md).
    This refactor adds defense-in-depth on the client (input validation,
    transactional writes, capped reads) but none of it is a substitute for
    Security Rules — treat that as the actual launch blocker.
@@ -37,6 +38,20 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
+
+/* ─── Firebase App Check (reCAPTCHA v3) ─────────────────────────────────
+   Paste the reCAPTCHA v3 SITE key (Firebase Console → App Check → Apps →
+   Register → reCAPTCHA v3) between the quotes. Empty = App Check stays off
+   and nothing changes. Turn on "Enforce" in the console only AFTER you have
+   seen tokens arriving (App Check → Metrics) or every request will fail.
+   Local testing: open the site once with  self.FIREBASE_APPCHECK_DEBUG_TOKEN = true
+   in the console, then register the printed debug token in the console. */
+const APP_CHECK_SITE_KEY = '';
+if (APP_CHECK_SITE_KEY && typeof initializeAppCheck === 'function') {
+  try {
+    initializeAppCheck(app, { provider: new ReCaptchaV3Provider(APP_CHECK_SITE_KEY), isTokenAutoRefreshEnabled: true });
+  } catch (e) { console.warn('App Check init failed:', e); }
+}
 
 const auth = getAuth(app);
 
@@ -70,6 +85,11 @@ const storage = getStorage(app);
 // admin creating the account stays signed in on their own session the
 // whole time. Signed out immediately after each use.
 const secondaryApp = initializeApp(firebaseConfig, "StaffCreation");
+if (APP_CHECK_SITE_KEY && typeof initializeAppCheck === 'function') {
+  try {
+    initializeAppCheck(secondaryApp, { provider: new ReCaptchaV3Provider(APP_CHECK_SITE_KEY), isTokenAutoRefreshEnabled: true });
+  } catch (e) { console.warn('App Check (staff creation) init failed:', e); }
+}
 
 const secondaryAuth = getAuth(secondaryApp);
 

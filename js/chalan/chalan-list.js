@@ -102,7 +102,7 @@ function renderChalanTable(){
     );
   }
   if(!visible.length){
-    tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-12 text-center text-slate-400"><i class="fas fa-file-invoice text-3xl opacity-25 block mb-2"></i>${chalanData.length ? 'No matching Chalans.' : 'No Chalans generated yet.'}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-12 text-center text-slate-400"><i class="fas fa-file-invoice text-3xl opacity-25 block mb-2"></i>${chalanData.length ? 'No matching Chalans.' : 'No Chalans generated yet.'}</td></tr>`;
     updateDeleteSelectedChalanBtn();
     return;
   }
@@ -115,6 +115,7 @@ function renderChalanTable(){
       <td class="px-4 py-3 text-xs font-mono text-slate-500" data-th="Chassis">${escapeHtml(c.chassis||'—')}</td>
       <td class="px-4 py-3 text-sm text-slate-600" data-th="Customer">${escapeHtml(c.custName||'—')}</td>
       <td class="px-4 py-3 text-xs font-mono text-slate-500" data-th="Chalan No">${escapeHtml(c.chalanNo||'—')}</td>
+      <td class="px-4 py-3" data-th="Added by">${userAvatarHtml(c.createdByEmail || c.createdBy)}</td>
       <td class="px-4 py-3 text-right" data-th="Actions"><button type="button" class="kebab-btn" onclick="window._toggleKebab(this,'chalans','${c.id}')" aria-label="Chalan actions"><i class="fas fa-ellipsis-vertical"></i></button></td>
     </tr>`;
   }).join('');

@@ -64,7 +64,15 @@ function renderGreeting(){
 async function loadProfile(uid) {
   try {
     const snap = await getDoc(doc(db,"profiles",uid));
-    const data = snap.exists() ? snap.data() : {};
+    // No profile doc = not a real team member (e.g. someone who self-signed-up
+    // through the public Firebase Auth API). Only a Master ID creates profiles
+    // (Team Members page), so refuse the session instead of guessing a role.
+    if(!snap.exists()){
+      toast('This account is not set up for DOS. Ask a Master ID to add you.', 'err');
+      await signOut(auth);
+      return;
+    }
+    const data = snap.data();
     // A profile disabled from Team Members blocks login immediately, even
     // if the account itself still technically exists in Firebase Auth
     // (client apps can't truly delete other users' accounts — see the
@@ -76,24 +84,10 @@ async function loadProfile(uid) {
     }
     const name = data.name || 'Admin';
     currentUserName = name;
-    if(data.role === undefined){
-      // No role recorded — either a pre-existing account from before Team
-      // Members existed, or a profile doc that's incomplete. This must
-      // NEVER just default to Master ID for everyone with a missing role
-      // field, or any stray/incomplete profile silently becomes an admin.
-      // Instead: only auto-grant Master ID if NO Master ID exists ANYWHERE
-      // in the system yet (the true first-time-setup case) — otherwise it
-      // safely falls back to Normal ID.
-      let ownerExists = true;
-      try{
-        const ownerSnap = await getDocs(query(collection(db,'profiles'), where('role','==','owner')));
-        ownerExists = !ownerSnap.empty;
-      }catch{ /* if this check fails for any reason, fail safe (assume an owner exists) */ }
-      currentUserRole = ownerExists ? 'staff' : 'owner';
-      try{ await setDoc(doc(db,'profiles',uid), { role: currentUserRole }, { merge:true }); }catch{}
-    } else {
-      currentUserRole = data.role;
-    }
+    // Role is NEVER auto-granted or written from the browser. Master ID
+    // ("owner") is set once by hand in the Firebase Console (profiles/{uid}
+    // → role: "owner"); anything else, or a missing role, is a normal ID.
+    currentUserRole = (data.role === 'owner') ? 'owner' : 'staff';
     // Device limit for the concurrent-login guard. Master ID defaults to a
     // single device (so a second login is a leak signal); other IDs default
     // to 3 (showroom staff share a login across a few devices). Either can

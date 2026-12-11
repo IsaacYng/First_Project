@@ -209,7 +209,7 @@ window.printChalanNow = async ()=>{
   // once Print is pressed, never just from previewing it.
   if(pendingChalanRecord){
     try{
-      await addDoc(collection(db,'chalans'), { ...pendingChalanRecord, createdAt: new Date() });
+      await addDoc(collection(db,'chalans'), { ...pendingChalanRecord, createdAt: new Date(), createdBy: currentUserName || '', createdByEmail: currentUserEmail || '' });
       logActivity('Chalan Generated', 'inventory', { model: pendingChalanRecord.model, chassis: pendingChalanRecord.chassis, customerName: pendingChalanRecord.custName });
     }catch(e){ console.error('Failed to save chalan record', e); }
     pendingChalanRecord = null;
