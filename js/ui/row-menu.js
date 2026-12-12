@@ -97,6 +97,7 @@ window._toggleKebab = (btn, type, id) => {
     openKebabMenuFor(btn, [
       { label:'Select', icon:'fa-square-check', onClick:()=>window._selectRow('chalans', id) },
       { label:'Re-print', icon:'fa-print', onClick:()=>window.reprintChalan(id) },
+      { label:'Edit Make Year', icon:'fa-calendar-days', onClick:()=>window.openMakeYearEdit('chalans', id) },
       { label:'Delete', icon:'fa-trash-can', danger:true, onClick:()=>window._deleteChalan(id) }
     ]);
   } else if(type === 'important'){
@@ -153,6 +154,7 @@ window._toggleKebab = (btn, type, id) => {
       ...hhActions,
       ...chalanAction,
       ...transferAction,
+      { label:'Edit Make Year', icon:'fa-calendar-days', onClick:()=>window.openMakeYearEdit('hh_inventory', id) },
       { label:'Edit', icon:'fa-pen', onClick:()=>window._editHHInv(id) },
       { label:'Delete', icon:'fa-trash-can', danger:true, onClick:()=>window._deleteEntry('hh_inventory', id) }
     ]);
@@ -209,6 +211,7 @@ window._toggleKebab = (btn, type, id) => {
       ...hhActions,
       ...chalanAction,
       ...transferAction,
+      { label:'Edit Make Year', icon:'fa-calendar-days', onClick:()=>window.openMakeYearEdit('inventory', id) },
       { label:'Edit', icon:'fa-pen', onClick:()=>window._editInventory(id) },
       { label:'Delete', icon:'fa-trash-can', danger:true, onClick:()=>window._deleteEntry('inventory', id) }
     ]);

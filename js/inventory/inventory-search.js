@@ -31,7 +31,8 @@ function searchInvSuggestions(q){
       matchScore(s.engine, q),
       matchScore(s.regNo, q),
       matchScore(s.model, q),
-      matchScore(s.color, q)
+      matchScore(s.color, q),
+      matchScore(s.makeYear, q)
     ];
     return { s, score: Math.max(...scores) };
   }).filter(x=>x.score>=0);

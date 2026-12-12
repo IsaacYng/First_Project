@@ -232,7 +232,7 @@ function exportUnitsToExcel(units, sheetName, filePrefix){
   if(!units.length){ toast('Nothing selected to export.','err'); return; }
   const rows = units.map(s=>({
     'S.N': s.sn||'', 'Model': s.model||'', 'Chassis No': s.chassis||'', 'Engine No': s.engine||'',
-    'Reg No': s.regNo||'', 'Colour': s.color||'', 'Status': s.status||'Available',
+    'Reg No': s.regNo||'', 'Colour': s.color||'', 'Make Year': s.makeYear||'', 'Status': s.status||'Available',
     'Customer': s.customerName||'', 'Days In Stock': (stockAgeDays(s)??''), 'Owner': s.ownerName||s.owner||''
   }));
   const ws = XLSX.utils.json_to_sheet(rows);

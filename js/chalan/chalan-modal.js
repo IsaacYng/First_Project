@@ -21,9 +21,9 @@ window.openChalanModal = (id, sourceCol='inventory')=>{
   const bike = allMasterBikes.find(b=>b.name===resolveModelName(s.model));
   if(!bike) toast(`"${s.model}" isn't in the Master Price List anymore — fill Price/Insurance in manually.`,'warn');
   document.getElementById('chalanPrice').value = bike?.price || '';
-  // Make Year defaults to the current year — still a plain number field,
-  // so it's a one-tap change for a leftover-stock unit made the year before.
-  document.getElementById('chalanMfdDate').value = new Date().getFullYear();
+  // Make Year comes from the unit (editable on the Inventory row); a unit with
+  // none recorded falls back to the current year. Still a plain number field.
+  document.getElementById('chalanMfdDate').value = normalizeMakeYear(s.makeYear) || currentMakeYear();
   document.getElementById('chalanInsType').value = '1st Party';
   document.getElementById('chalanInsType')?._csSync?.();
   document.getElementById('chalanInsAmount').value = bike?.firstPartyInsurance || '';

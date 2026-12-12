@@ -221,6 +221,7 @@ function buildHHStockReportPage(){
       <td>${i+1}</td>
       <td class="left">${escapeHtml(findMasterBikeByName(s.model)?.name || s.model || '—')}</td>
       <td class="left">${escapeHtml(s.color||'—')}</td>
+      <td class="left">${escapeHtml(String(normalizeMakeYear(s.makeYear)||'—'))}</td>
       <td class="left" style="font-family:'JetBrains Mono',monospace;font-size:10.5px">${escapeHtml(s.chassis||'—')}</td>
       <td class="left">${escapeHtml(s.regNo||'—')}</td>
       <td class="left">${escapeHtml(s.customerName||'—')}</td>
@@ -228,7 +229,7 @@ function buildHHStockReportPage(){
     return `
       <div class="jrp-area-title" style="border-top-color:${chipBg}">${title} <span class="jrp-cat-chip" style="background:${chipBg};color:${chipFg};margin-left:8px">${list.length} unit${list.length!==1?'s':''}</span></div>
       <table class="jrp-table">
-        <thead><tr><th style="width:5%">S.N</th><th>Model</th><th style="width:15%">Colour</th><th style="width:19%">Chassis No</th><th style="width:15%">Reg. No</th><th style="width:18%">Customer</th></tr></thead>
+        <thead><tr><th style="width:5%">S.N</th><th>Model</th><th style="width:15%">Colour</th><th style="width:9%">Make Year</th><th style="width:17%">Chassis No</th><th style="width:15%">Reg. No</th><th style="width:18%">Customer</th></tr></thead>
         <tbody>${bodyRows}</tbody>
       </table>`;
   }

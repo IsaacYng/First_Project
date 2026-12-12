@@ -44,6 +44,7 @@ function renderAllInventoryTable(){
   ];
   if(allInvSourceFilter !== 'all') combined = combined.filter(s=>s.__source===allInvSourceFilter);
   if(allInvModelFilter !== 'all') combined = combined.filter(s=>s.model===allInvModelFilter);
+  if(MY_FILTER.allinv !== 'all') combined = combined.filter(s=>myYearMatch('allinv', s));
   const q = allInvSearchTerm.toLowerCase().trim();
   if(q){
     combined = combined.filter(s=>
@@ -52,6 +53,7 @@ function renderAllInventoryTable(){
       String(s.engine||'').toLowerCase().includes(q) ||
       String(s.regNo||'').toLowerCase().includes(q) ||
       String(s.color||'').toLowerCase().includes(q) ||
+      String(s.makeYear||'').includes(q) ||
       String(s.customerName||'').toLowerCase().includes(q)
     );
   }
@@ -71,7 +73,7 @@ function renderAllInventoryTable(){
     }
   }
   if(!combined.length){
-    tbody.innerHTML = `<tr><td colspan="8"><div class="py-12 text-center text-slate-400"><i class="fas fa-layer-group text-3xl opacity-25 block mb-2"></i><p class="text-sm">${q?'No units match your search.':'No inventory yet.'}</p></div></td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="9"><div class="py-12 text-center text-slate-400"><i class="fas fa-layer-group text-3xl opacity-25 block mb-2"></i><p class="text-sm">${q?'No units match your search.':'No inventory yet.'}</p></div></td></tr>`;
     return;
   }
   const sorted = combined.sort((a,b)=> (a.__source===b.__source ? (Number(a.sn)||9999)-(Number(b.sn)||9999) : (a.__source==='inventory'?-1:1)));
@@ -112,6 +114,7 @@ function renderAllInventoryTable(){
       <td class="px-4 py-3 font-mono text-xs text-slate-500" data-th="Engine No">${escapeHtml(s.engine||'—')}</td>
       <td class="px-4 py-3 text-sm text-slate-700" data-th="Reg. No">${escapeHtml(s.regNo||'—')}</td>
       <td class="px-4 py-3" data-th="Colour"><span class="flex items-center gap-1.5 text-sm text-slate-600"><span class="colour-dot" style="background:${colourHex(s.color||'')}"></span>${escapeHtml(s.color||'—')}</span></td>
+      <td class="px-4 py-3 my-cell" data-th="Make Year">${makeYearChipHTML({ ...s, id:s.id }, s.__source)}</td>
       <td class="px-4 py-3" data-th="Status">
         <div class="flex flex-col items-end gap-1">
         <div class="flex flex-wrap justify-end items-center gap-1.5">${statusHtml}</div>

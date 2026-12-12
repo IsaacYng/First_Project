@@ -66,13 +66,13 @@ window.runGlobalSearch = (q)=>{
   const MAX_PER_GROUP = 5;
   let html = '';
   let total = 0;
-  const invMatches = invData.filter(s => matches(s.model)||matches(s.chassis)||matches(s.engine)||matches(s.regNo)||matches(s.customerName)).slice(0, MAX_PER_GROUP);
+  const invMatches = invData.filter(s => matches(s.model)||matches(s.chassis)||matches(s.engine)||matches(s.regNo)||matches(s.makeYear)||matches(s.customerName)).slice(0, MAX_PER_GROUP);
   if(invMatches.length){
     html += `<div class="px-4 pt-3 pb-1 text-[10px] font-bold text-slate-400 uppercase tracking-wide">Inventory</div>`;
     html += invMatches.map(s => globalSearchResultRow('fa-warehouse','#059669', escapeHtml(s.model||'—'), `${escapeHtml(s.chassis||'')} · ${escapeHtml(s.status||'')}`, `window.jumpToSearchResult('inventory','${s.id}')`)).join('');
     total += invMatches.length;
   }
-  const hhMatches = hhInvData.filter(s => matches(s.model)||matches(s.chassis)||matches(s.engine)||matches(s.regNo)||matches(s.customerName)).slice(0, MAX_PER_GROUP);
+  const hhMatches = hhInvData.filter(s => matches(s.model)||matches(s.chassis)||matches(s.engine)||matches(s.regNo)||matches(s.makeYear)||matches(s.customerName)).slice(0, MAX_PER_GROUP);
   if(hhMatches.length){
     html += `<div class="px-4 pt-3 pb-1 text-[10px] font-bold text-slate-400 uppercase tracking-wide">HH Inventory</div>`;
     html += hhMatches.map(s => globalSearchResultRow('fa-tents','#0EA5E9', escapeHtml(s.model||'—'), `${escapeHtml(s.chassis||'')} · ${escapeHtml(s.status||'')}`, `window.jumpToSearchResult('hh_inventory','${s.id}')`)).join('');
@@ -84,7 +84,7 @@ window.runGlobalSearch = (q)=>{
     html += bikeMatches.map(b => globalSearchResultRow('fa-tags','#0FA4AF', escapeHtml(b.name||'—'), `Rs. ${(b.price||0).toLocaleString('en-IN')}`, `window.jumpToSearchResult('price','${b.id}')`)).join('');
     total += bikeMatches.length;
   }
-  const chalanMatches = chalanData.filter(c => matches(c.model)||matches(c.chassis)||matches(c.custName)||matches(c.chalanNo)).slice(0, MAX_PER_GROUP);
+  const chalanMatches = chalanData.filter(c => matches(c.model)||matches(c.chassis)||matches(c.custName)||matches(c.makeYear)||matches(c.chalanNo)).slice(0, MAX_PER_GROUP);
   if(chalanMatches.length){
     html += `<div class="px-4 pt-3 pb-1 text-[10px] font-bold text-slate-400 uppercase tracking-wide">Chalan Records</div>`;
     html += chalanMatches.map(c => globalSearchResultRow('fa-file-invoice','#0EA5E9', escapeHtml(c.custName||c.model||'—'), `${escapeHtml(c.model||'')} · ${escapeHtml(c.chalanNo||'')}`, `window.jumpToSearchResult('chalans','${c.id}')`)).join('');

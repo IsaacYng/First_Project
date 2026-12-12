@@ -68,7 +68,7 @@ function loadHHInventory(){
     if(document.getElementById('secCustomers')?.classList.contains('active')) renderCustomersPage();
   }, err=>{
     console.error('hh_inventory listener failed', err);
-    tbody.innerHTML = `<tr><td colspan="10"><div class="py-12 text-center text-slate-400">
+    tbody.innerHTML = `<tr><td colspan="11"><div class="py-12 text-center text-slate-400">
       <i class="fas fa-triangle-exclamation text-3xl text-red-300 block mb-2"></i>
       <p class="text-sm mb-3">Couldn't load HH inventory — check your connection.</p>
       <button onclick="loadHHInventory()" class="cta-secondary !py-2 !px-4 !text-xs">Retry</button>
@@ -213,6 +213,7 @@ function hhSearchMatches(s, q){
       || String(s.regNo||'').toLowerCase().includes(q)
       || String(s.color||'').toLowerCase().includes(q)
       || String(s.eventName||'').toLowerCase().includes(q)
+      || String(s.makeYear||'').includes(q)
       || String(s.customerName||'').toLowerCase().includes(q);
 }
 
@@ -229,6 +230,7 @@ function getFilteredHHInv(){
   }
   if(hhInvModelFilter !== 'all') base = base.filter(s=>s.model===hhInvModelFilter);
   if(hhInvMelaFilter !== 'all') base = base.filter(s=>(s.eventName||'')===hhInvMelaFilter);
+  if(MY_FILTER.hh !== 'all') base = base.filter(s=>myYearMatch('hh', s));
   if(!hhInvSearchTerm) return base;
   const q = hhInvSearchTerm.toLowerCase().trim();
   return base.filter(s=>hhSearchMatches(s,q));
@@ -240,7 +242,7 @@ document.getElementById('hhInvSearch').addEventListener('input', e=>{
 });
 
 function renderHHInvTable(){
-  if(!isPageReady('pg_hh')){ renderTableSkeleton('hhInvTableBody', 10, 6); ensurePageReadyTimeout('pg_hh', renderHHInvTable); return; }
+  if(!isPageReady('pg_hh')){ renderTableSkeleton('hhInvTableBody', 11, 6); ensurePageReadyTimeout('pg_hh', renderHHInvTable); return; }
   populateHHMelaFilter();
   const tbody = document.getElementById('hhInvTableBody');
   const list = getFilteredHHInv();
@@ -260,7 +262,7 @@ function renderHHInvTable(){
     }
   }
   if(!list.length){
-    tbody.innerHTML = `<tr><td colspan="10"><div class="py-12 text-center text-slate-400"><i class="fas fa-tents text-3xl opacity-25 block mb-2"></i><p class="text-sm">${hhInvSearchTerm?'No units match your search.':'No HH inventory yet. Add a unit above.'}</p></div></td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="11"><div class="py-12 text-center text-slate-400"><i class="fas fa-tents text-3xl opacity-25 block mb-2"></i><p class="text-sm">${hhInvSearchTerm?'No units match your search.':'No HH inventory yet. Add a unit above.'}</p></div></td></tr>`;
     updateDeleteSelectedHHBtn();
     return;
   }
@@ -282,6 +284,7 @@ function renderHHInvTable(){
       <td class="px-4 py-3 font-mono text-xs text-slate-500" data-th="Engine No">${escapeHtml(s.engine||'—')}</td>
       <td class="px-4 py-3 text-sm text-slate-600" data-th="Reg. No">${escapeHtml(s.regNo||'—')}</td>
       <td class="px-4 py-3" data-th="Colour"><span class="flex items-center gap-1.5 text-sm text-slate-600"><span class="colour-dot" style="background:${colourHex(s.color||'')}"></span>${escapeHtml(s.color||'—')}</span></td>
+      <td class="px-4 py-3 my-cell" data-th="Make Year">${makeYearChipHTML(s,'hh_inventory')}</td>
       <td class="px-4 py-3 text-sm text-slate-600" data-th="Event / Mela">
         ${escapeHtml(s.eventName||'—')}
         <div class="mt-0.5">${s.owner==='other'

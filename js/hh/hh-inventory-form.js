@@ -22,6 +22,7 @@ window._editHHInv = (id)=>{
   document.getElementById('hhEngine').value = s.engine||'';
   document.getElementById('hhRegNo').value = s.regNo||'';
   document.getElementById('hhColor').value = s.color||'';
+  const hmyE = document.getElementById('hhMakeYear'); if(hmyE) hmyE.value = normalizeMakeYear(s.makeYear) || currentMakeYear();
   document.getElementById('hhEventName').value = s.eventName||'';
   document.getElementById('hhOwnerSelect').value = ['dealer','hh','other'].includes(s.owner) ? s.owner : 'dealer';
   document.getElementById('hhOwnerName').value = s.ownerName||'';
@@ -43,6 +44,7 @@ window._editHHInv = (id)=>{
 window.cancelHHInvEdit = ()=>{
   currentEditHHInvId = null;
   ['hhChassis','hhEngine','hhRegNo','hhColor','hhEventName','hhOwnerName'].forEach(id=>document.getElementById(id).value='');
+  const hmyC = document.getElementById('hhMakeYear'); if(hmyC) hmyC.value = currentMakeYear();
   document.getElementById('hhModelInput').value='';
   document.getElementById('hhOwnerSelect').value='hh';
   document.getElementById('hhOwnerNameWrap').style.display='none';

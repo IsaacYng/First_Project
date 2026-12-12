@@ -17,7 +17,7 @@ window.exportInventoryToExcel = ()=>{
     'Chassis No': s.chassis||'',
     'Engine No': s.engine||'',
     'Reg. No': s.regNo||'',
-    'Colour': s.color||'',
+    'Colour': s.color||'', 'Make Year': s.makeYear||'',
     'Status': s.hhFlag==='Hide' ? 'Sold (HH Hide)' : (s.status||'Available'),
     'HH Flag': s.hhFlag||'',
     'Customer': s.customerName||''
@@ -39,7 +39,7 @@ window.exportHHInventoryToExcel = ()=>{
     'Model': s.model||'',
     'Chassis No': s.chassis||'',
     'Reg. No': s.regNo||'',
-    'Colour': s.color||'',
+    'Colour': s.color||'', 'Make Year': s.makeYear||'',
     'Event / Mela': s.eventName||'',
     'Owner': s.owner==='other' ? (s.ownerName||'Other') : (s.owner==='hh' ? 'HH' : 'Dealer'),
     'Status': s.status||'Available',
@@ -66,7 +66,7 @@ window.exportAllInventoryToExcel = ()=>{
     combined = combined.filter(s=>
       String(s.model||'').toLowerCase().includes(q) || String(s.chassis||'').toLowerCase().includes(q) ||
       String(s.engine||'').toLowerCase().includes(q) || String(s.regNo||'').toLowerCase().includes(q) ||
-      String(s.color||'').toLowerCase().includes(q) || String(s.customerName||'').toLowerCase().includes(q)
+      String(s.color||'').toLowerCase().includes(q) || String(s.makeYear||'').includes(q) || String(s.customerName||'').toLowerCase().includes(q)
     );
   }
   if(!combined.length){ toast('Nothing to export in the current view.','warn'); return; }
@@ -79,7 +79,7 @@ window.exportAllInventoryToExcel = ()=>{
     'Chassis No': s.chassis||'',
     'Engine No': s.engine||'',
     'Reg. No': s.regNo||'',
-    'Colour': s.color||'',
+    'Colour': s.color||'', 'Make Year': s.makeYear||'',
     'Status': s.__source==='Inventory' ? (s.hhFlag==='Hide' ? 'Sold (HH Hide)' : (s.status||'Available')) : (s.status||'Available'),
     'Customer': s.customerName||'',
     'Duplicate': s.__isDup ? 'Yes' : ''

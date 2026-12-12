@@ -37,7 +37,7 @@ function buildCustomerIndex(){
   [...invData.map(u=>({...u,_src:'inventory'})), ...hhInvData.map(u=>({...u,_src:'hh_inventory'}))].filter(u=>u.status==='Sold' && u.customerName).forEach(u=>{
     const rec = touch(u.customerName); if(!rec) return;
     const date = toDateSafe(u.soldAt);
-    rec.purchases.push({ model:u.model, chassis:u.chassis, regNo:u.regNo, date, soldFrom:u.soldFrom, id:u.id, source:u._src });
+    rec.purchases.push({ model:u.model, chassis:u.chassis, regNo:u.regNo, makeYear:u.makeYear, date, soldFrom:u.soldFrom, id:u.id, source:u._src });
     bump(rec, date);
   });
   chalanData.forEach(c=>{
@@ -111,7 +111,7 @@ window.openCustomerDetail = (name)=>{
       ${c.contact ? `<div class="flex items-center gap-2 mb-1"><i class="fas fa-phone text-slate-400 text-xs"></i>${escapeHtml(c.contact)}</div>` : ''}
       ${c.address ? `<div class="flex items-center gap-2"><i class="fas fa-location-dot text-slate-400 text-xs"></i>${escapeHtml(c.address)}</div>` : ''}
     </div>` : ''}
-    ${section('Purchases', 'fa-motorcycle', c.purchases, p=>`<div class="flex items-center justify-between px-3 py-2 bg-emerald-50/50 rounded-lg text-sm"><span class="font-semibold text-slate-700">${escapeHtml(p.model||'—')}${p.soldFrom?` <span class="text-[10px] text-slate-400 font-normal">· ${escapeHtml(p.soldFrom)}</span>`:''}</span><span class="text-slate-400 text-xs">${fmt(p.date)}</span></div>`)}
+    ${section('Purchases', 'fa-motorcycle', c.purchases, p=>`<div class="flex items-center justify-between px-3 py-2 bg-emerald-50/50 rounded-lg text-sm"><span class="font-semibold text-slate-700">${escapeHtml(p.model||'—')}${normalizeMakeYear(p.makeYear)?` <span class="text-[10px] text-slate-400 font-normal">· MY ${normalizeMakeYear(p.makeYear)}</span>`:''}${p.soldFrom?` <span class="text-[10px] text-slate-400 font-normal">· ${escapeHtml(p.soldFrom)}</span>`:''}</span><span class="text-slate-400 text-xs">${fmt(p.date)}</span></div>`)}
     ${section('Chalans', 'fa-file-invoice', c.chalans, ch=>`<div class="flex items-center justify-between px-3 py-2 bg-blue-50/50 rounded-lg text-sm"><span class="font-semibold text-slate-700">${escapeHtml(ch.model||'—')} ${ch.chalanNo?'#'+escapeHtml(ch.chalanNo):''}</span><span class="text-slate-400 text-xs">${fmt(ch.date)}</span></div>`)}
   `;
   const modal = document.getElementById('customerDetailModal');

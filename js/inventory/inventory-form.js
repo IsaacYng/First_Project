@@ -54,6 +54,11 @@ document.getElementById('saveStockBtn').addEventListener('click',async()=>{
     }
   }
 
+  // Make Year: blank = current year (new unit) / keep as is (edit); otherwise must be a sane year
+  const myRaw = (document.getElementById('sMakeYear')?.value || '').trim();
+  const makeYear = normalizeMakeYear(myRaw);
+  if(myRaw && !makeYear){ toast('Make Year must be between 2000 and '+(currentMakeYear()+1)+'.','err'); return; }
+
   try {
     if(currentEditInvId){
       // Status and Customer Name are editable here as well as from the row
@@ -63,6 +68,7 @@ document.getElementById('saveStockBtn').addEventListener('click',async()=>{
       const newStatus = document.getElementById('sStatus').value || 'Available';
       const newCustomer = document.getElementById('sCustomerName').value.trim();
       const invPayload = {model:modelName,chassis,engine,regNo,color,status:newStatus,customerName:newCustomer,area:(document.getElementById('sArea').value||'Workshop')};
+      if(makeYear) invPayload.makeYear = makeYear; else if(!normalizeMakeYear(prev.makeYear)) invPayload.makeYear = currentMakeYear();
       // Stamp the sale only on the transition into Sold, so re-saving an
       // already-sold unit never rewrites its original sale date.
       if(newStatus==='Sold' && prev.status!=='Sold'){ invPayload.soldAt = new Date(); invPayload.soldFrom = prev.soldFrom || 'Showroom'; }
@@ -77,7 +83,7 @@ document.getElementById('saveStockBtn').addEventListener('click',async()=>{
       const nextSn = await getAccurateNextSn('inventory');
       const addStatus = document.getElementById('sStatus').value || 'Available';
       const addCustomer = document.getElementById('sCustomerName').value.trim();
-      const newDoc = {sn:nextSn,model:modelName,chassis,engine,regNo,color,status:addStatus,customerName:addCustomer,area:(document.getElementById('sArea').value||'Workshop'),addedAt:new Date()};
+      const newDoc = {sn:nextSn,model:modelName,chassis,engine,regNo,color,status:addStatus,customerName:addCustomer,area:(document.getElementById('sArea').value||'Workshop'),makeYear:(makeYear||currentMakeYear()),addedAt:new Date()};
       if(addStatus==='Sold'){ newDoc.soldAt = new Date(); newDoc.soldFrom = 'Showroom'; }
       await addDoc(collection(db,"inventory"), newDoc);
       logActivity('Added', 'inventory', { model: modelName, chassis, sn: nextSn });
@@ -85,6 +91,7 @@ document.getElementById('saveStockBtn').addEventListener('click',async()=>{
       document.getElementById('sStatus').value='Available';
       document.getElementById('sStatus')?._csSync?.();
       const sa=document.getElementById('sArea'); if(sa){ sa.value='Workshop'; }
+      const smy=document.getElementById('sMakeYear'); if(smy) smy.value=currentMakeYear();
       document.getElementById('stockModelSelect').value='';
       toast('Unit added — S.N '+nextSn+' assigned automatically, marked Available.');
     }
@@ -99,6 +106,7 @@ window._editInventory=(id)=>{
   document.getElementById('sEngine').value=s.engine||'';
   document.getElementById('sRegNo').value=s.regNo||'';
   document.getElementById('sColor').value=s.color||'';
+  const smyE=document.getElementById('sMakeYear'); if(smyE) smyE.value = normalizeMakeYear(s.makeYear) || currentMakeYear();
   document.getElementById('sStatus').value=s.status||'Available';
   document.getElementById('sStatus')?._csSync?.();
   document.getElementById('sCustomerName').value=s.customerName||'';

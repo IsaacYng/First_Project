@@ -29,7 +29,7 @@ function loadLiveStock(){
     if(document.getElementById('secCustomers')?.classList.contains('active')) renderCustomersPage();
   }, err=>{
     console.error('inventory listener failed', err);
-    tbody.innerHTML = `<tr><td colspan="9"><div class="py-12 text-center text-slate-400">
+    tbody.innerHTML = `<tr><td colspan="11"><div class="py-12 text-center text-slate-400">
       <i class="fas fa-triangle-exclamation text-3xl text-red-300 block mb-2"></i>
       <p class="text-sm mb-3">Couldn't load inventory — check your connection.</p>
       <button onclick="loadLiveStock()" class="cta-secondary !py-2 !px-4 !text-xs">Retry</button>

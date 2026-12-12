@@ -107,6 +107,9 @@ document.getElementById('saveHHInvBtn').addEventListener('click', async()=>{
   if(firstErr){ toast(firstErr.error,'err'); return; }
   if(!regNoCheck.ok){ toast(regNoCheck.error,'err'); return; }
   const chassis = chassisCheck.value, engine = engineCheck.value, color = colorCheck.value, regNo = regNoCheck.value, eventName = eventCheck.value;
+  const hhMyRaw = (document.getElementById('hhMakeYear')?.value || '').trim();
+  const hhMakeYear = normalizeMakeYear(hhMyRaw);
+  if(hhMyRaw && !hhMakeYear){ toast('Make Year must be between 2000 and '+(currentMakeYear()+1)+'.','err'); return; }
   const owner = ['dealer','hh','other'].includes(document.getElementById('hhOwnerSelect').value) ? document.getElementById('hhOwnerSelect').value : 'dealer';
   const ownerName = owner==='other' ? document.getElementById('hhOwnerName').value.trim() : '';
   if(owner==='other' && !ownerName){ toast('Enter the owner\'s name for an "Other" unit.','err'); return; }
@@ -144,6 +147,7 @@ document.getElementById('saveHHInvBtn').addEventListener('click', async()=>{
       const hhNewCustomer = document.getElementById('hhCustomerName').value.trim();
       const hhNewSoldFrom = document.getElementById('hhSoldFrom').value.trim();
       const hhPayload = {model:modelName,chassis,engine,regNo,color,eventName,owner,ownerName,status:hhNewStatus,customerName:hhNewCustomer};
+      if(hhMakeYear) hhPayload.makeYear = hhMakeYear; else if(!normalizeMakeYear(prevHH.makeYear)) hhPayload.makeYear = currentMakeYear();
       // Sold From is only meaningful on a sold unit; stamp the date only on
       // the transition into Sold so re-saving never rewrites the original.
       if(hhNewStatus==='Sold'){
@@ -159,7 +163,7 @@ document.getElementById('saveHHInvBtn').addEventListener('click', async()=>{
       const hhAddStatus = document.getElementById('hhStatus').value || 'Available';
       const hhAddCustomer = document.getElementById('hhCustomerName').value.trim();
       const hhAddSoldFrom = document.getElementById('hhSoldFrom').value.trim();
-      const hhNewDoc = {sn:nextSn,model:modelName,chassis,engine,regNo,color,eventName,owner,ownerName,status:hhAddStatus,customerName:hhAddCustomer,addedAt:new Date()};
+      const hhNewDoc = {sn:nextSn,model:modelName,chassis,engine,regNo,color,eventName,owner,ownerName,status:hhAddStatus,customerName:hhAddCustomer,makeYear:(hhMakeYear||currentMakeYear()),addedAt:new Date()};
       if(hhAddStatus==='Sold'){ hhNewDoc.soldAt = new Date(); hhNewDoc.soldFrom = hhAddSoldFrom || 'Mela/Event'; }
       await addDoc(collection(db,"hh_inventory"), hhNewDoc);
       logActivity('Added', 'hh_inventory', { model: modelName, chassis, sn: nextSn });
@@ -167,6 +171,7 @@ document.getElementById('saveHHInvBtn').addEventListener('click', async()=>{
       const evField = document.getElementById('hhEventName');
       if(evField) evField.value = getActiveMelaEventName();
       document.getElementById('hhStatus').value='Available';
+      const hmy=document.getElementById('hhMakeYear'); if(hmy) hmy.value=currentMakeYear();
       document.getElementById('hhStatus')?._csSync?.();
       document.getElementById('hhModelInput').value='';
       document.getElementById('hhOwnerSelect').value='hh';

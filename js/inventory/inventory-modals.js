@@ -34,6 +34,7 @@ window.closeInvFormModal = ()=>{
 window.cancelInvEdit=()=>{
   currentEditInvId=null;
   ['sRegNo','sChassis','sEngine','sColor'].forEach(id=>document.getElementById(id).value='');
+  const smyC=document.getElementById('sMakeYear'); if(smyC) smyC.value=currentMakeYear();
   document.getElementById('stockModelSelect').value='';
   const btn=document.getElementById('saveStockBtn');
   btn.innerHTML='<i class="fas fa-floppy-disk"></i> Save Unit';

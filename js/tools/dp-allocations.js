@@ -937,6 +937,7 @@ function applyChassisData(data,fallbackChassis){
   document.getElementById('manualEngine').value=data.engine||"";
   document.getElementById('manualReg').value=data.regNo||"";
   document.getElementById('manualColor').value=data.color||"";
+  { const my=document.getElementById('makeYearInput'); const y=(typeof normalizeMakeYear==='function')?normalizeMakeYear(data.makeYear):null; if(my) my.value=y||new Date().getFullYear(); }
   window._lastChassisModel=data.model||'';
   window._lastChassisStatus=data.status||'';
   window._lastChassisHH=data.hhFlag||'';

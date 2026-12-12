@@ -11,8 +11,10 @@
   const root = document.getElementById('peRoot');
   if(!root) return;
 
-  const DEF = { mode:'emi', basis:'price', dpType:'pct', feeType:'pct', tUnit:'m', rType:'reducing', tab:'cmp' };
-  const S = Object.assign({ vals:{ price:'', loan:'', budget:'' } }, DEF);
+  const DEF = { mode:'emi', basis:'price', dpType:'pct', feeType:'pct', tUnit:'m', rType:'reducing', tab:'cmp', schedMode:'m' };
+  // A ready-made example so the page opens with a real calculation (price 3,00,000 · 50 % DP · 9.99 % · 60 months)
+  const EXAMPLE = { price:'3,00,000', loan:'1,50,000', budget:'8,000', dp:'50', rate:'9.99', tenure:'60' };
+  const S = Object.assign({ vals:{ price:EXAMPLE.price, loan:EXAMPLE.loan, budget:EXAMPLE.budget }, example:true }, DEF);
   const TENURES = [12, 24, 36, 48, 60, 72, 84];
   const DP_CHIPS = [0, 10, 20, 30, 40, 50, 60];
   const C = 2 * Math.PI * 48;                          // donut circumference
@@ -97,6 +99,7 @@
           <div class="ctr"><b id="peCtr">—</b><span id="peCtrS">tenure</span></div>
         </div>
         <div style="min-width:0">
+          <div class="pe-ex" id="peEx"><i class="fas fa-lightbulb"></i> Example — type your own numbers</div>
           <div class="pe-h-k" id="peHK">Monthly EMI</div>
           <div class="pe-h-big" id="peBig">—</div>
           <div class="pe-h-sub" id="peSub">Fill in the details to see the result.</div>
@@ -113,7 +116,9 @@
         <button type="button" data-tab="sched">Payment schedule</button>
       </div>
       <div id="peTabCmp"><div class="pe-tw"><table class="pe-t"><thead id="peCmpHead"></thead><tbody id="peCmpBody"></tbody></table></div></div>
-      <div id="peTabSched" style="display:none"><div class="pe-tw"><table class="pe-t"><thead><tr><th>#</th><th>EMI</th><th>Principal</th><th>Interest</th><th>Balance</th></tr></thead><tbody id="peSchedBody"></tbody></table></div></div>
+      <div id="peTabSched" style="display:none">
+        <div style="margin-bottom:10px"><span class="pe-seg" id="peSchedMode"><button type="button" data-v="m" class="on">Monthly</button><button type="button" data-v="y">Yearly</button></span></div>
+        <div class="pe-tw"><table class="pe-t"><thead><tr><th id="peSchedTh">#</th><th>EMI</th><th>Principal</th><th>Interest</th><th>Balance</th></tr></thead><tbody id="peSchedBody"></tbody></table></div></div>
     </div>
   </div>`;
 
@@ -192,7 +197,7 @@
     document.querySelectorAll('#peModes button').forEach(b => b.classList.toggle('on', b.dataset.mode === S.mode));
     document.querySelectorAll('#peTabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab));
     show('peTabCmp', S.tab === 'cmp'); show('peTabSched', S.tab === 'sched');
-    [['peBasis','basis'],['peDpType','dpType'],['peFeeType','feeType'],['peTUnit','tUnit'],['peRType','rType']].forEach(([id,k2]) =>
+    [['peBasis','basis'],['peDpType','dpType'],['peFeeType','feeType'],['peTUnit','tUnit'],['peRType','rType'],['peSchedMode','schedMode']].forEach(([id,k2]) =>
       document.querySelectorAll('#' + id + ' button').forEach(b => b.classList.toggle('on', b.dataset.v === S[k2])));
     $('peChips').innerHTML = TENURES.map(t => `<button type="button" class="pe-chip" data-t="${t}">${t >= 12 && t % 12 === 0 ? (t / 12) + ' yr' : t + ' mo'}</button>`).join('');
     const dpv = num('pe_dp');
@@ -213,6 +218,7 @@
     const dpv = num('pe_dp');
     document.querySelectorAll('#peDpChips .pe-chip').forEach(c => c.classList.toggle('on', S.dpType === 'pct' && dpv === Number(c.dataset.dp)));
     $('peHK').textContent = emiMode ? 'Monthly EMI' : 'Maximum loan you can afford';
+    $('peEx').style.display = S.example ? '' : 'none';
     $('peInfo').textContent = (emiMode && S.basis === 'price' && r.price > 0) ? `Down payment ${fmt(r.dp)}  ·  Loan ${fmt(r.loan - num('pe_extra'))}` : '';
 
     if(!ok){
@@ -261,17 +267,24 @@
         return `<tr${t === r.n ? ' class="hl"' : ''}><td>${t} mo</td><td>${fmt(L)}</td><td>${fmt(tot - L)}</td><td>${fmt(P)}</td></tr>`; }).join('');
     }
 
-    /* schedule */
-    const rows = []; let bal = r.loan; const mr = r.a / 1200;
+    /* schedule (monthly rows, or rolled up per year) */
+    const data = []; let bal = r.loan; const mr = r.a / 1200;
     for(let m = 1; m <= r.n; m++){
       let interest, principal;
       if(r.type === 'flat'){ interest = r.interest / r.n; principal = r.loan / r.n; }
       else { interest = bal * mr; principal = r.emi - interest; }
       if(m === r.n) principal = bal;
       bal = Math.max(0, bal - principal);
-      rows.push(`<tr><td>${m}</td><td>${fmt(principal + interest)}</td><td>${fmt(principal)}</td><td>${fmt(interest)}</td><td>${fmt(bal)}</td></tr>`);
+      data.push({ m, principal, interest, bal });
     }
-    $('peSchedBody').innerHTML = rows.join('');
+    $('peSchedTh').textContent = S.schedMode === 'y' ? 'Year' : '#';
+    if(S.schedMode === 'y'){
+      const years = [];
+      data.forEach(d => { const y = Math.ceil(d.m / 12); const o = years[y - 1] || (years[y - 1] = { y, principal: 0, interest: 0, bal: 0 }); o.principal += d.principal; o.interest += d.interest; o.bal = d.bal; });
+      $('peSchedBody').innerHTML = years.map(o => `<tr><td>${o.y}</td><td>${fmt(o.principal + o.interest)}</td><td>${fmt(o.principal)}</td><td>${fmt(o.interest)}</td><td>${fmt(o.bal)}</td></tr>`).join('');
+    } else {
+      $('peSchedBody').innerHTML = data.map(d => `<tr><td>${d.m}</td><td>${fmt(d.principal + d.interest)}</td><td>${fmt(d.principal)}</td><td>${fmt(d.interest)}</td><td>${fmt(d.bal)}</td></tr>`).join('');
+    }
   }
 
   const update = () => { applyView(); render(); };
@@ -280,6 +293,7 @@
   /* ── events ── */
   root.addEventListener('input', e => {
     const t = e.target;
+    S.example = false;
     if(t.id === 'pe_amtS'){ $('pe_amt').value = Number(t.value).toLocaleString('en-IN'); }
     else if(t.id === 'pe_rateS'){ $('pe_rate').value = t.value; }
     else if(t.id === 'pe_tenureS'){ $('pe_tenure').value = t.value; }
@@ -298,20 +312,20 @@
     const b = e.target.closest('button'); if(!b) return;
     if(b.dataset.mode){ if(b.dataset.mode !== S.mode) setKeyAndSwitch(() => { S.mode = b.dataset.mode; }); return; }
     if(b.dataset.tab){ S.tab = b.dataset.tab; update(); return; }
-    if(b.dataset.dp !== undefined){ S.dpType = 'pct'; $('pe_dp').value = b.dataset.dp; update(); return; }
-    if(b.dataset.t){ S.tUnit = 'm'; $('pe_tenure').value = b.dataset.t; update(); return; }
+    if(b.dataset.dp !== undefined){ S.example = false; S.dpType = 'pct'; $('pe_dp').value = b.dataset.dp; update(); return; }
+    if(b.dataset.t){ S.example = false; S.tUnit = 'm'; $('pe_tenure').value = b.dataset.t; update(); return; }
     const seg = b.closest('.pe-seg');
     if(seg){
-      const map = { peBasis:'basis', peDpType:'dpType', peFeeType:'feeType', peTUnit:'tUnit', peRType:'rType' };
+      const map = { peBasis:'basis', peDpType:'dpType', peFeeType:'feeType', peTUnit:'tUnit', peRType:'rType', peSchedMode:'schedMode' };
       const k = map[seg.id]; if(!k || S[k] === b.dataset.v) return;
       if(k === 'basis') return setKeyAndSwitch(() => { S.basis = b.dataset.v; });
       if(k === 'tUnit'){ const t = num('pe_tenure'); $('pe_tenure').value = b.dataset.v === 'y' ? String(+(t / 12).toFixed(2)) : String(Math.round(t * 12)); }
       S[k] = b.dataset.v; update(); return;
     }
     if(b.id === 'peReset'){
-      Object.assign(S, DEF); S.vals = { price:'', loan:'', budget:'' };
-      ['pe_amt','pe_extra','pe_adv'].forEach(i => { $(i).value = ''; });
-      $('pe_dp').value = '50'; $('pe_rate').value = '12'; $('pe_tenure').value = '60'; $('pe_fee').value = '0';
+      Object.assign(S, DEF); S.example = true; S.vals = { price:EXAMPLE.price, loan:EXAMPLE.loan, budget:EXAMPLE.budget };
+      $('pe_amt').value = S.vals.price; $('pe_extra').value = ''; $('pe_adv').value = '';
+      $('pe_dp').value = EXAMPLE.dp; $('pe_rate').value = EXAMPLE.rate; $('pe_tenure').value = EXAMPLE.tenure; $('pe_fee').value = '0';
       update(); return;
     }
     if(b.id === 'peCopy'){
@@ -326,7 +340,8 @@
     }
   });
 
-  /* defaults: 50 % down payment, 60 months */
-  $('pe_dp').value = '50'; $('pe_rate').value = '12'; $('pe_tenure').value = '60'; $('pe_fee').value = '0';
+  /* opens with the example filled in: 50 % down payment, 60 months */
+  $('pe_amt').value = S.vals.price;
+  $('pe_dp').value = EXAMPLE.dp; $('pe_rate').value = EXAMPLE.rate; $('pe_tenure').value = EXAMPLE.tenure; $('pe_fee').value = '0';
   update();
 })();

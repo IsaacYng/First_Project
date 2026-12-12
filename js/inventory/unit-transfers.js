@@ -48,7 +48,7 @@ window.transferToHH = async (id) => {
   try{
     const nextSn = await getAccurateNextSn('hh_inventory');
     const payload = {
-      sn: nextSn, model: s.model||'', chassis: s.chassis||'', engine: s.engine||'', regNo: s.regNo||'', color: s.color||'',
+      sn: nextSn, model: s.model||'', chassis: s.chassis||'', engine: s.engine||'', regNo: s.regNo||'', color: s.color||'', makeYear: normalizeMakeYear(s.makeYear) || currentMakeYear(),
       eventName: '', owner: 'dealer', ownerName: '',
       status: isSold ? 'Sold' : 'Available', customerName: isSold ? (s.customerName||'') : '', addedAt: new Date()
     };
@@ -76,7 +76,7 @@ async function autoTransferSoldHHToInventory(id, s){
   try{
     const nextSn = await getAccurateNextSn('inventory');
     const payload = {
-      sn: nextSn, model: s.model||'', chassis: s.chassis||'', engine: s.engine||'', regNo: s.regNo||'', color: s.color||'',
+      sn: nextSn, model: s.model||'', chassis: s.chassis||'', engine: s.engine||'', regNo: s.regNo||'', color: s.color||'', makeYear: normalizeMakeYear(s.makeYear) || currentMakeYear(),
       status: 'Sold', customerName: s.customerName||'', addedAt: new Date(),
       soldAt: s.soldAt || new Date(), soldFrom: s.soldFrom || 'Mela/Event'
     };
@@ -105,7 +105,7 @@ window.transferToInventory = async (id) => {
   try{
     const nextSn = await getAccurateNextSn('inventory');
     const payload = {
-      sn: nextSn, model: s.model||'', chassis: s.chassis||'', engine: s.engine||'', regNo: s.regNo||'', color: s.color||'',
+      sn: nextSn, model: s.model||'', chassis: s.chassis||'', engine: s.engine||'', regNo: s.regNo||'', color: s.color||'', makeYear: normalizeMakeYear(s.makeYear) || currentMakeYear(),
       status: isSold ? 'Sold' : 'Available', customerName: isSold ? (s.customerName||'') : '', addedAt: new Date()
     };
     if(isSold){ payload.soldAt = s.soldAt || new Date(); payload.soldFrom = s.soldFrom || 'Mela/Event'; }

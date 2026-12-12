@@ -146,7 +146,7 @@
 
 
   /* ── 5. Mouse drag-to-scroll for the swipe rows (touch scrolls natively) ── */
-  const ROW_SEL = '#secDashboard .dash2-stats, #storageQuotaCards, #secDocs .dv-stats, .fc-grid';
+  const ROW_SEL = '#storageQuotaCards, #secDocs .dv-stats, .fc-grid';
   const ROW_SEL_HAS = '.grid:has(> .stock-tile), #secPrice .grid:has(> .stat-chip)';
   function rowOf(t){
     if(!t || !t.closest) return null;

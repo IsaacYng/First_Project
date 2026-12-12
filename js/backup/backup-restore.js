@@ -21,12 +21,12 @@ window.downloadFullBackup = ()=>{
 
     addSheet('Inventory', invData.map(s=>({
       'S.N':s.sn||'', 'Model':s.model||'', 'Chassis':s.chassis||'', 'Engine':s.engine||'', 'RegNo':s.regNo||'',
-      'Colour':s.color||'', 'Status':s.status||'', 'Customer':s.customerName||'', 'Sold From':s.soldFrom||'',
+      'Colour':s.color||'', 'Make Year':s.makeYear||'', 'Status':s.status||'', 'Customer':s.customerName||'', 'Sold From':s.soldFrom||'',
       'Sold Date':fmtDate(s.soldAt), 'Added Date':fmtDate(s.addedAt), 'HH Flag':s.hhFlag||''
     })));
     addSheet('HH Inventory', hhInvData.map(s=>({
       'S.N':s.sn||'', 'Model':s.model||'', 'Chassis':s.chassis||'', 'Engine':s.engine||'', 'RegNo':s.regNo||'',
-      'Colour':s.color||'', 'Event':s.eventName||'', 'Owner':s.owner==='other'?'Other':(s.owner==='hh'?'HH':'Dealer'),
+      'Colour':s.color||'', 'Make Year':s.makeYear||'', 'Event':s.eventName||'', 'Owner':s.owner==='other'?'Other':(s.owner==='hh'?'HH':'Dealer'),
       'Owner Name':s.owner==='other'?(s.ownerName||''):'', 'Status':s.status||'', 'HH Flag':s.hhFlag||'', 'Customer':s.customerName||'',
       'Sold From':s.soldFrom||'', 'Sold Date':fmtDate(s.soldAt), 'Added Date':fmtDate(s.addedAt)
     })));
@@ -154,13 +154,13 @@ document.getElementById('restoreBackupBtn')?.addEventListener('click', async ()=
   try{
     await importSnCollection('Inventory', 'inventory', r => ({
       model:String(r['Model']||''), chassis:String(r['Chassis']||''), engine:String(r['Engine']||''), regNo:String(r['RegNo']||''),
-      color:String(r['Colour']||''), status:String(r['Status']||'Available'), customerName:String(r['Customer']||''),
+      color:String(r['Colour']||''), makeYear:(normalizeMakeYear(r['Make Year'])||currentMakeYear()), status:String(r['Status']||'Available'), customerName:String(r['Customer']||''),
       soldFrom:String(r['Sold From']||''), hhFlag: (r['HH Flag']==='Sales'||r['HH Flag']==='Hide') ? r['HH Flag'] : null
     }), ()=>invData.length < MAX_TOTAL_INVENTORY_UNITS);
 
     await importSnCollection('HH Inventory', 'hh_inventory', r => ({
       model:String(r['Model']||''), chassis:String(r['Chassis']||''), engine:String(r['Engine']||''), regNo:String(r['RegNo']||''),
-      color:String(r['Colour']||''), eventName:String(r['Event']||''),
+      color:String(r['Colour']||''), makeYear:(normalizeMakeYear(r['Make Year'])||currentMakeYear()), eventName:String(r['Event']||''),
       owner: String(r['Owner']||'').toLowerCase()==='hh' ? 'hh' : (String(r['Owner']||'').toLowerCase()==='other' ? 'other' : 'dealer'),
       ownerName:String(r['Owner Name']||''), status:String(r['Status']||'Available'),
       hhFlag: (r['HH Flag']==='Sales'||r['HH Flag']==='Hide') ? r['HH Flag'] : null,

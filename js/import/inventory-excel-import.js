@@ -45,6 +45,7 @@ document.getElementById('excelFileInput').addEventListener('change', function(e)
         chassis: findCol(['chassis','vin']),
         engine:  findCol(['enginenumber','engine']),
         regNo:   findCol(['registrationnumber','regno','regd','registration']),
+        makeYear: findCol(['makeyear','mfgyear','mfdyear','manufacturingyear','modelyear','mfd','year']),
         color:   findCol(['color','colour'])
       };
 
@@ -58,6 +59,7 @@ document.getElementById('excelFileInput').addEventListener('change', function(e)
         chassis: colIdx.chassis!==-1 ? (r[colIdx.chassis]||'').toString().trim() : '',
         engine:  colIdx.engine!==-1  ? (r[colIdx.engine]||'').toString().trim()  : '',
         regNo:   colIdx.regNo!==-1   ? (r[colIdx.regNo]||'').toString().trim()   : '',
+        makeYear: colIdx.makeYear!==-1 ? (r[colIdx.makeYear]||'').toString().trim() : '',
         color:   colIdx.color!==-1   ? (r[colIdx.color]||'').toString().trim()   : ''
       })).filter(r=>r.model || r.chassis || r.engine); // drop fully blank rows
 
@@ -138,6 +140,7 @@ document.getElementById('importExcelBtn').addEventListener('click', async ()=>{
         chassis: row.chassis,
         engine: row.engine,
         regNo: row.regNo || '',
+        makeYear: normalizeMakeYear(row.makeYear) || currentMakeYear(),
         color: row.color,
         status: 'Available',
         customerName: '',

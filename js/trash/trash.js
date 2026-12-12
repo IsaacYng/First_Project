@@ -161,7 +161,7 @@ function renderTrashTable(){
         return `<span class="badge badge-blue"><i class="fas ${ic.icon} mr-1" style="color:${ic.color}"></i>${lbl}</span>`;
       })()}</td>
       <td class="px-4 py-3 font-bold text-slate-800 text-sm" data-th="Model / Item">${escapeHtml(d.model || d.name || d.title || '—')}</td>
-      <td class="px-4 py-3 text-xs text-slate-500 font-mono" data-th="Chassis / Info">${escapeHtml(d.chassis || d.regNo || '—')}${d.customerName?`<div class="text-slate-400">${escapeHtml(d.customerName)}</div>`:''}</td>
+      <td class="px-4 py-3 text-xs text-slate-500 font-mono" data-th="Chassis / Info">${escapeHtml(d.chassis || d.regNo || '—')}${normalizeMakeYear(d.makeYear)?` <span class="text-slate-400">· MY ${normalizeMakeYear(d.makeYear)}</span>`:''}${d.customerName?`<div class="text-slate-400">${escapeHtml(d.customerName)}</div>`:''}</td>
       <td class="px-4 py-3" data-th="Expires">${left<=1 ? `<span class="badge badge-red">${left===0?'Today':'1 day'}</span>` : `<span class="text-xs text-slate-500">${left} days</span>`}</td>
       <td class="px-4 py-3" data-th="Actions">
         <div class="flex items-center gap-2 justify-end sm:justify-start">

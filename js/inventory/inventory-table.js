@@ -40,6 +40,7 @@ function getFilteredInv(){
   }
   if(invModelFilter !== 'all') base = base.filter(s => s.model === invModelFilter);
   if(invAreaFilter !== 'all') base = base.filter(s => (s.area || 'Workshop') === invAreaFilter);
+  if(MY_FILTER.inv !== 'all') base = base.filter(s => myYearMatch('inv', s));
   if(!invSearchTerm) return base;
   const q = invSearchTerm.toLowerCase().trim();
   return base.filter(s=>{
@@ -48,18 +49,19 @@ function getFilteredInv(){
         || String(s.engine||'').toLowerCase().includes(q)
         || String(s.regNo||'').toLowerCase().includes(q)
         || String(s.color||'').toLowerCase().includes(q)
+        || String(s.makeYear||'').includes(q)
         || String(s.customerName||'').toLowerCase().includes(q);
   });
 }
 
 function renderInvTable(list){
   const tbody=document.getElementById('stockTableBody');
-  if(!isPageReady('pg_inv')){ renderTableSkeleton('stockTableBody', 9, 6); ensurePageReadyTimeout('pg_inv', ()=>renderInvTable(getFilteredInv())); return; }
+  if(!isPageReady('pg_inv')){ renderTableSkeleton('stockTableBody', 11, 6); ensurePageReadyTimeout('pg_inv', ()=>renderInvTable(getFilteredInv())); return; }
   document.getElementById('invCount').textContent=list.length+' unit'+(list.length!==1?'s':'')+(invSearchTerm?' found':'');
   populateModelFilterDropdown('inv', invData, invModelFilter);
   renderInvAreaFilter();
   if(!list.length){
-    tbody.innerHTML=`<tr><td colspan="9"><div class="py-12 text-center text-slate-400"><i class="fas fa-warehouse text-3xl opacity-25 block mb-2"></i><p class="text-sm">${invSearchTerm?'No units match your search.':'No inventory yet. Add a unit using the form above.'}</p></div></td></tr>`;
+    tbody.innerHTML=`<tr><td colspan="11"><div class="py-12 text-center text-slate-400"><i class="fas fa-warehouse text-3xl opacity-25 block mb-2"></i><p class="text-sm">${invSearchTerm?'No units match your search.':'No inventory yet. Add a unit using the form above.'}</p></div></td></tr>`;
     updateDeleteSelectedBtn();
     return;
   }
@@ -91,8 +93,8 @@ function renderInvTable(list){
         ${highlightMatch(s.model, q)}
         ${isDup ? `<span class="ml-1.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-red-100 text-red-600 text-[9px] font-extrabold uppercase tracking-wide align-middle"><i class="fas fa-triangle-exclamation text-[8px]"></i> Duplicate</span>` : ''}
         ${agingBadgeHTML(s)}
-        <span class="ml-1.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-600 text-[9px] font-bold uppercase tracking-wide align-middle" title="Area"><i class="fas fa-location-dot text-[8px]"></i> ${escapeHtml(s.area||'Workshop')}</span>
       </td>
+      <td class="px-4 py-3" data-th="Area"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-600 text-[10px] font-bold uppercase tracking-wide" title="Area"><i class="fas fa-location-dot text-[8px]"></i> ${escapeHtml(s.area||'Workshop')}</span></td>
       <td class="px-4 py-3" data-th="Chassis No"><code class="${isDup?'bg-red-50 text-red-700 border-red-200':'bg-slate-50 text-slate-600 border-slate-200'} text-xs px-2 py-0.5 rounded-md border font-mono">${highlightMatch(s.chassis, q)}</code></td>
       <td class="px-4 py-3" data-th="Engine No"><code class="${isDup?'bg-red-50 text-red-700 border-red-200':'bg-slate-50 text-slate-600 border-slate-200'} text-xs px-2 py-0.5 rounded-md border font-mono">${highlightMatch(s.engine, q)}</code></td>
       <td class="px-4 py-3" data-th="Reg. No">${s.regNo
@@ -104,6 +106,7 @@ function renderInvTable(list){
           <span class="colour-dot" style="background:${colourHex(s.color||'')}"></span>${highlightMatch(s.color, q)}
         </span>
       </td>
+      <td class="px-4 py-3 my-cell" data-th="Make Year">${makeYearChipHTML(s,'inventory')}</td>
       <td class="px-4 py-3" data-th="Status">
         <div class="flex flex-col items-end gap-1">
         <div class="flex flex-wrap justify-end items-center gap-1.5">
