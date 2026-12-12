@@ -95,24 +95,24 @@ input:focus, select:focus { outline: none; border-color: #0FA4AF !important; box
 
   /* Tables collapse into stacked "cards" on phones — each <td> becomes a
      labelled row instead of forcing horizontal scroll across 6-8 columns. */
-  .responsive-table thead { display: none; }
-  .responsive-table, .responsive-table tbody { display: block; width: 100%; }
-  .responsive-table tbody tr {
+  .responsive-table:not(.no-cards) thead { display: none; }
+  .responsive-table:not(.no-cards), .responsive-table:not(.no-cards) tbody { display: block; width: 100%; }
+  .responsive-table:not(.no-cards) tbody tr {
     display: block; border: 1px solid #E2E8F0; border-radius: 14px;
     margin: 0 4px 10px; background: #fff; overflow: hidden;
   }
-  .responsive-table tbody tr:last-child { margin-bottom: 4px; }
-  .responsive-table tbody td {
+  .responsive-table:not(.no-cards) tbody tr:last-child { margin-bottom: 4px; }
+  .responsive-table:not(.no-cards) tbody td {
     display: flex; align-items: center; justify-content: space-between; gap: 14px;
     padding: 9px 14px !important; border-bottom: 1px solid #F1F5F9 !important;
     text-align: right; white-space: normal !important;
   }
-  .responsive-table tbody td:last-child { border-bottom: none !important; }
-  .responsive-table tbody td::before {
+  .responsive-table:not(.no-cards) tbody td:last-child { border-bottom: none !important; }
+  .responsive-table:not(.no-cards) tbody td::before {
     content: attr(data-th); font-size: 10px; font-weight: 800; text-transform: uppercase;
     letter-spacing: .06em; color: #94A3B8; text-align: left; flex-shrink: 0;
   }
-  .responsive-table tbody td[data-th="Actions"] { justify-content: flex-end; }
+  .responsive-table:not(.no-cards) tbody td[data-th="Actions"] { justify-content: flex-end; }
   /* On the stacked mobile card layout, the checkbox cell (once select-mode
      reveals it) should sit as a flex row like every other cell, not the
      desktop table-cell display used above 640px. !important guarantees

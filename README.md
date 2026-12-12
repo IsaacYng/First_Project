@@ -122,3 +122,7 @@ Rules, App Check, CSP and library changes are described in `SECURITY-SETUP.md`. 
 - **Personal EMI** (`js/tools/personal-emi.js`, `css/tools/personal-emi.css`, section `secPersonalEmi`): free-form calculator open to all team members — price + down payment (% or Rs) or loan only, any rate (reducing / flat), tenure in months/years, processing fee, extra financed charges, advance EMIs, "What can I afford?" mode, tenure comparison, full schedule, copy / WhatsApp summary. Defaults: 50 % down payment, 60 months.
 - EMI Rate Sheet now defaults the tenure to 60 months when the scheme offers it (DP Allocations already did).
 - **All Inventory** is Master-only (nav hidden + redirect). **Accessories** is open to every team member (`firestore.rules` updated — re-publish them).
+
+## Price List + Personal EMI redesign (build 20261211f)
+- **Price List** is no longer frozen: the page scrolls normally and only the table scrolls left-right (a mirrored scrollbar stays at the top while the table is wide). On phones it shows the real table (class `no-cards`) instead of stacked cards. Changed: `js/ui/frozen-tables.js`, `css/base/tokens-and-base.css`, `css/theme/drive-style.css`.
+- **Personal EMI** redesigned (`js/tools/personal-emi.js`, `css/tools/personal-emi.css`): result hero with donut chart, sliders linked to the typed values, DP % chips, reducing/flat switch, extras in a collapsible, tabs for tenure comparison / schedule.

@@ -34,9 +34,15 @@
 }
 #secDashboard .dash2-stat.is-hero[style*="--fill"]::after{ background:linear-gradient(90deg,#FF8A00,#FFB13D) 0 0 / var(--fill) 100% no-repeat, rgba(255,255,255,.14); }
 /* stock report tiles */
-.sec-panel .stock-tile .k{ color:rgba(255,255,255,.7) !important; }
+.sec-panel .stock-tile .k,
+#secStock .stock-tile .k, #secHHStock .stock-tile .k{ color:rgba(255,255,255,.82) !important; }
 .sec-panel .stock-tile .v{ color:#fff !important; text-shadow:0 1px 2px rgba(0,0,0,.3); }
-.sec-panel .stock-tile i[class*="text-"]{ color:rgba(255,255,255,.28) !important; }
+/* bike / scooter icon on the category tiles: one bright teal, same size */
+.sec-panel .stock-tile > i, #secStock .stock-tile > i, #secHHStock .stock-tile > i{
+  color:#7DE3EE !important; opacity:.95; font-size:34px !important; line-height:1;
+  width:56px; height:56px; display:flex !important; align-items:center; justify-content:center; flex:0 0 auto;
+  background:rgba(255,255,255,.1); border-radius:16px;
+}
 /* price list tiles */
 #secPrice .stat-chip > div:first-child{ background:rgba(255,255,255,.14) !important; color:#fff !important; }
 #secPrice .stat-chip > div:first-child i{ color:#fff !important; }
@@ -132,17 +138,71 @@ html.sidebar-collapsed .ds-side-storage{ display:none; }
 #storageFolderGrid .folder-tile{ background:#fff !important; border:1px solid var(--ds-line) !important; border-radius:18px !important; box-shadow:0 1px 2px rgba(11,27,43,.05), 0 12px 24px -18px rgba(11,27,43,.3) !important; transition:box-shadow .2s, border-color .2s, transform .2s; }
 #storageFolderGrid .folder-tile:hover{ border-color:rgba(15,164,175,.45) !important; box-shadow:0 18px 30px -16px rgba(15,164,175,.4) !important; transform:translateY(-1px); }
 #storageFolderGrid .folder-tile .ft-icon{ border-radius:14px !important; width:44px; height:44px; display:flex; align-items:center; justify-content:center; }
-/* EMI sheet summary strip → dark pills */
-#secSheetTool .summary-strip .sum-pill{
-  background:linear-gradient(160deg,var(--ds-dark-a),var(--ds-dark-b)) !important; border:1px solid rgba(255,255,255,.07) !important; border-radius:16px !important;
-  box-shadow:0 14px 26px -18px rgba(0,49,53,.8), inset 0 1px 0 rgba(255,255,255,.09) !important; color:#fff;
-}
-#secSheetTool .summary-strip .sum-pill .k{ color:rgba(255,255,255,.7) !important; }
-#secSheetTool .summary-strip .sum-pill .v{ color:#fff !important; }
-/* EMI sheet + DP allocations: calmer rounded cards, teal title icon, pill rate chips */
-#secSheetTool .calc-card, #secFinanceTool .calc-card{ border-radius:22px !important; border:1px solid var(--ds-line) !important; box-shadow:0 1px 2px rgba(11,27,43,.05), 0 16px 32px -22px rgba(11,27,43,.3) !important; }
-#secSheetTool .calc-card-title .icon, #secFinanceTool .calc-card-title .icon{ background:linear-gradient(145deg,var(--ds-teal-1),var(--ds-teal-2)) !important; color:#fff !important; border-radius:12px !important; }
+/* DP allocations: calmer rounded cards, teal title icon, pill rate chips (EMI Rate Sheet keeps its original look) */
+#secFinanceTool .calc-card{ border-radius:22px !important; border:1px solid var(--ds-line) !important; box-shadow:0 1px 2px rgba(11,27,43,.05), 0 16px 32px -22px rgba(11,27,43,.3) !important; }
+#secFinanceTool .calc-card-title .icon{ background:linear-gradient(145deg,var(--ds-teal-1),var(--ds-teal-2)) !important; color:#fff !important; border-radius:12px !important; }
 #secFinanceTool .rate-chip{ border-radius:99px !important; }
-#secSheetTool .mode-btn, #secSheetTool .acc-add-btn{ border-radius:12px !important; }
-#secSheetTool .mode-btn.active{ background:linear-gradient(90deg,var(--ds-teal-1),var(--ds-teal-2)) !important; color:#fff !important; border-color:transparent !important; }
+}
+
+/* ==========================================================================
+   Swipe / drag rows: dark stat cards + folder cards scroll left-right.
+   Phone = finger swipe · PC = drag with the mouse, shift+wheel / trackpad,
+   or the thin scrollbar. On a wide PC screen the cards simply stretch to fill
+   the row, and it only scrolls when they no longer fit.
+   ========================================================================== */
+@media screen{
+  #secDashboard .dash2-stats,
+  .grid:has(> .stock-tile),
+  #secPrice .grid:has(> .stat-chip),
+  #storageQuotaCards,
+  #secDocs .dv-stats,
+  .fc-grid{
+    display:flex !important; flex-wrap:nowrap !important; gap:12px !important;
+    overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch;
+    scroll-snap-type:x proximity; overscroll-behavior-x:contain;
+    padding:2px 2px 16px;
+  }
+  #secDashboard .dash2-stats > *,
+  .grid:has(> .stock-tile) > *,
+  #secPrice .grid:has(> .stat-chip) > *,
+  #storageQuotaCards > *,
+  #secDocs .dv-stats > *,
+  .fc-grid > *{
+    flex:1 0 220px !important; width:auto !important; min-width:0; scroll-snap-align:start;
+  }
+}
+/* PC: visible thin scrollbar, grab cursor, no snapping while dragging */
+@media screen and (min-width:761px){
+  #secDashboard .dash2-stats, .grid:has(> .stock-tile), #secPrice .grid:has(> .stat-chip),
+  #storageQuotaCards, #secDocs .dv-stats, .fc-grid{
+    scrollbar-width:thin; scrollbar-color:#9DB4BA transparent; cursor:grab;
+  }
+  #secDashboard .dash2-stats::-webkit-scrollbar, .grid:has(> .stock-tile)::-webkit-scrollbar,
+  #secPrice .grid:has(> .stat-chip)::-webkit-scrollbar, #storageQuotaCards::-webkit-scrollbar,
+  #secDocs .dv-stats::-webkit-scrollbar, .fc-grid::-webkit-scrollbar{ height:8px; }
+  #secDashboard .dash2-stats::-webkit-scrollbar-thumb, .grid:has(> .stock-tile)::-webkit-scrollbar-thumb,
+  #secPrice .grid:has(> .stat-chip)::-webkit-scrollbar-thumb, #storageQuotaCards::-webkit-scrollbar-thumb,
+  #secDocs .dv-stats::-webkit-scrollbar-thumb, .fc-grid::-webkit-scrollbar-thumb{ background:#9DB4BA; border-radius:99px; }
+  .ds-dragging{ cursor:grabbing !important; scroll-snap-type:none !important; user-select:none; }
+  .ds-dragging *{ cursor:grabbing !important; }
+}
+/* Phone: finger swipe, hide the scrollbar, cards ~64% wide so the next one peeks in */
+@media screen and (max-width:760px){
+  #secDashboard .dash2-stats, .grid:has(> .stock-tile), #secPrice .grid:has(> .stat-chip),
+  #storageQuotaCards, #secDocs .dv-stats, .fc-grid{ scrollbar-width:none; scroll-snap-type:x mandatory; }
+  #secDashboard .dash2-stats::-webkit-scrollbar, .grid:has(> .stock-tile)::-webkit-scrollbar,
+  #secPrice .grid:has(> .stat-chip)::-webkit-scrollbar, #storageQuotaCards::-webkit-scrollbar,
+  #secDocs .dv-stats::-webkit-scrollbar, .fc-grid::-webkit-scrollbar{ display:none; }
+  #secDashboard .dash2-stats > *, .grid:has(> .stock-tile) > *, #secPrice .grid:has(> .stat-chip) > *,
+  #storageQuotaCards > *, #secDocs .dv-stats > *, .fc-grid > *{ flex:0 0 min(64vw, 250px) !important; }
+}
+
+/* ==========================================================================
+   Price List: NOT frozen — the page scrolls normally, the table only scrolls
+   left-right (a mirrored scrollbar stays at the top while the table is wide).
+   ========================================================================== */
+#secPrice .yng-card-shell > .overflow-x-auto{ max-height:none !important; min-height:0 !important; overflow-x:auto; overflow-y:visible; -webkit-overflow-scrolling:touch; }
+#secPrice .overflow-x-auto thead th{ position:static !important; box-shadow:none !important; }
+@media screen and (min-width:769px){
+  #secPrice .yng-card-shell > .top-hscroll[style*="display: block"]{ display:block !important; }
 }
