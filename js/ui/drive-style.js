@@ -121,7 +121,7 @@
   }
 
   /* ── 4. Grid / List toggle on the big record tables ── */
-  const VIEW_SECTIONS = ['secPrice','secInv','secHHInv','secAllInv','secAcc','secChalans'];
+  const VIEW_SECTIONS = ['secInv','secHHInv','secAllInv','secAcc','secChalans'];
   function setupViewToggles(){
     VIEW_SECTIONS.forEach(secId => {
       const sec = $(secId); if(!sec || sec.dataset.dsView) return;
@@ -143,6 +143,43 @@
       sec.dataset.dsView = '1';
     });
   }
+
+
+  /* ── 5. Mouse drag-to-scroll for the swipe rows (touch scrolls natively) ── */
+  const ROW_SEL = '#secDashboard .dash2-stats, #storageQuotaCards, #secDocs .dv-stats, .fc-grid';
+  const ROW_SEL_HAS = '.grid:has(> .stock-tile), #secPrice .grid:has(> .stat-chip)';
+  function rowOf(t){
+    if(!t || !t.closest) return null;
+    let r = t.closest(ROW_SEL);
+    if(!r){ try{ r = t.closest(ROW_SEL_HAS); }catch(e){ r = null; } }
+    return r;
+  }
+  let drag = null;
+  document.addEventListener('mousedown', e => {
+    if(e.button !== 0) return;
+    const row = rowOf(e.target);
+    if(!row || row.scrollWidth <= row.clientWidth + 2) return;
+    drag = { row, x: e.clientX, left: row.scrollLeft, moved: false };
+  });
+  document.addEventListener('mousemove', e => {
+    if(!drag) return;
+    const dx = e.clientX - drag.x;
+    if(!drag.moved && Math.abs(dx) > 5){ drag.moved = true; drag.row.classList.add('ds-dragging'); }
+    if(drag.moved){ drag.row.scrollLeft = drag.left - dx; e.preventDefault(); }
+  });
+  function endDrag(){
+    if(!drag) return;
+    const d = drag; drag = null;
+    if(d.moved){
+      // swallow the click that follows a drag so a card isn't opened by accident
+      const stop = ev => { ev.stopPropagation(); ev.preventDefault(); };
+      window.addEventListener('click', stop, { capture:true, once:true });
+      setTimeout(() => window.removeEventListener('click', stop, true), 0);
+      setTimeout(() => d.row.classList.remove('ds-dragging'), 30);
+    }
+  }
+  document.addEventListener('mouseup', endDrag);
+  document.addEventListener('mouseleave', endDrag);
 
   function tick(){
     try{ applyDashFills(); updateSideStorage(); updatePriceFolders(); updateAreaFolders(); setupViewToggles(); }

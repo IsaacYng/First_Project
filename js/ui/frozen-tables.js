@@ -25,7 +25,7 @@
     });
     if(!phone) document.querySelectorAll(SELECTOR).forEach(w=>{
       if(!w.querySelector('table')) return;
-      if(w.closest('#secStock, #secHHStock')){ w.style.maxHeight = ''; return; }   // Stock Report pages: normal page scroll, nothing frozen
+      if(w.closest('#secStock, #secHHStock, #secPrice')){ w.style.maxHeight = ''; return; }   // Stock Report + Price List: normal page scroll, nothing frozen (left-right scroll only)
       const top = w.getBoundingClientRect().top - ms.getBoundingClientRect().top + ms.scrollTop;
       const host = w.closest('.sec-panel'); const pb = host && host.parentElement ? (parseFloat(getComputedStyle(host.parentElement).paddingBottom) || 0) : 0;
       let h = Math.max(MIN_H, Math.floor(ms.clientHeight - top - pb - 8));
