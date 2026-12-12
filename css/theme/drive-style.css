@@ -151,7 +151,6 @@ html.sidebar-collapsed .ds-side-storage{ display:none; }
    the row, and it only scrolls when they no longer fit.
    ========================================================================== */
 @media screen{
-  #secDashboard .dash2-stats,
   .grid:has(> .stock-tile),
   #secPrice .grid:has(> .stat-chip),
   #storageQuotaCards,
@@ -162,7 +161,6 @@ html.sidebar-collapsed .ds-side-storage{ display:none; }
     scroll-snap-type:x proximity; overscroll-behavior-x:contain;
     padding:2px 2px 16px;
   }
-  #secDashboard .dash2-stats > *,
   .grid:has(> .stock-tile) > *,
   #secPrice .grid:has(> .stat-chip) > *,
   #storageQuotaCards > *,
@@ -173,14 +171,14 @@ html.sidebar-collapsed .ds-side-storage{ display:none; }
 }
 /* PC: visible thin scrollbar, grab cursor, no snapping while dragging */
 @media screen and (min-width:761px){
-  #secDashboard .dash2-stats, .grid:has(> .stock-tile), #secPrice .grid:has(> .stat-chip),
+  .grid:has(> .stock-tile), #secPrice .grid:has(> .stat-chip),
   #storageQuotaCards, #secDocs .dv-stats, .fc-grid{
     scrollbar-width:thin; scrollbar-color:#9DB4BA transparent; cursor:grab;
   }
-  #secDashboard .dash2-stats::-webkit-scrollbar, .grid:has(> .stock-tile)::-webkit-scrollbar,
+  .grid:has(> .stock-tile)::-webkit-scrollbar,
   #secPrice .grid:has(> .stat-chip)::-webkit-scrollbar, #storageQuotaCards::-webkit-scrollbar,
   #secDocs .dv-stats::-webkit-scrollbar, .fc-grid::-webkit-scrollbar{ height:8px; }
-  #secDashboard .dash2-stats::-webkit-scrollbar-thumb, .grid:has(> .stock-tile)::-webkit-scrollbar-thumb,
+  .grid:has(> .stock-tile)::-webkit-scrollbar-thumb,
   #secPrice .grid:has(> .stat-chip)::-webkit-scrollbar-thumb, #storageQuotaCards::-webkit-scrollbar-thumb,
   #secDocs .dv-stats::-webkit-scrollbar-thumb, .fc-grid::-webkit-scrollbar-thumb{ background:#9DB4BA; border-radius:99px; }
   .ds-dragging{ cursor:grabbing !important; scroll-snap-type:none !important; user-select:none; }
@@ -188,12 +186,12 @@ html.sidebar-collapsed .ds-side-storage{ display:none; }
 }
 /* Phone: finger swipe, hide the scrollbar, cards ~64% wide so the next one peeks in */
 @media screen and (max-width:760px){
-  #secDashboard .dash2-stats, .grid:has(> .stock-tile), #secPrice .grid:has(> .stat-chip),
+  .grid:has(> .stock-tile), #secPrice .grid:has(> .stat-chip),
   #storageQuotaCards, #secDocs .dv-stats, .fc-grid{ scrollbar-width:none; scroll-snap-type:x mandatory; }
-  #secDashboard .dash2-stats::-webkit-scrollbar, .grid:has(> .stock-tile)::-webkit-scrollbar,
+  .grid:has(> .stock-tile)::-webkit-scrollbar,
   #secPrice .grid:has(> .stat-chip)::-webkit-scrollbar, #storageQuotaCards::-webkit-scrollbar,
   #secDocs .dv-stats::-webkit-scrollbar, .fc-grid::-webkit-scrollbar{ display:none; }
-  #secDashboard .dash2-stats > *, .grid:has(> .stock-tile) > *, #secPrice .grid:has(> .stat-chip) > *,
+  .grid:has(> .stock-tile) > *, #secPrice .grid:has(> .stat-chip) > *,
   #storageQuotaCards > *, #secDocs .dv-stats > *, .fc-grid > *{ flex:0 0 min(64vw, 250px) !important; }
 }
 
@@ -206,3 +204,43 @@ html.sidebar-collapsed .ds-side-storage{ display:none; }
 @media screen and (min-width:769px){
   #secPrice .yng-card-shell > .top-hscroll[style*="display: block"]{ display:block !important; }
 }
+
+/* ==========================================================================
+   Make Year — chip on inventory rows, quick-edit modal, Master banner
+   ========================================================================== */
+.my-chip{ display:inline-flex !important; align-items:center; gap:4px; margin-left:0; padding:2px 9px !important; height:auto !important; min-height:0 !important; min-width:0 !important; width:auto !important; line-height:1.25 !important; border-radius:99px !important; border:1px solid rgba(15,164,175,.35) !important; background:rgba(15,164,175,.09) !important; color:#00646C !important; font-size:10.5px !important; font-weight:800 !important; letter-spacing:.03em; cursor:pointer; vertical-align:middle; font-family:inherit; white-space:nowrap; box-shadow:none !important; text-transform:none; }
+.my-chip:hover{ background:rgba(15,164,175,.18); }
+.my-chip i{ font-size:9px; }
+.my-chip.my-empty{ border-style:dashed; border-color:#E0A33C; background:#FFF6E5; color:#8A5200; }
+.my-banner{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:0 0 14px; padding:11px 14px; border-radius:16px; background:#FFF6E5; border:1px solid #F0D29A; color:#7A4A00; font-size:13px; font-weight:700; }
+.my-banner i{ font-size:15px; }
+.my-banner button{ margin-left:auto; height:34px; padding:0 14px; border:none; border-radius:11px; background:linear-gradient(90deg,#0B8790,#35BFD3); color:#fff; font-weight:800; font-size:12.5px; cursor:pointer; min-height:0; font-family:inherit; }
+.my-overlay{ position:fixed; inset:0; z-index:9999; background:rgba(8,28,33,.55); display:flex; align-items:center; justify-content:center; padding:18px; }
+.my-box{ width:min(380px,100%); background:#fff; border-radius:22px; padding:20px; box-shadow:0 30px 70px -20px rgba(0,30,34,.6); }
+.my-title{ font-size:17px; font-weight:800; color:#0F1B2D; margin-bottom:6px; }
+.my-sub{ font-size:13px; color:#5B6B7B; margin-bottom:12px; line-height:1.5; }
+.my-input{ width:100%; height:50px; border:1.5px solid #D5DEE5; border-radius:14px; padding:0 14px; font-size:20px; font-weight:800; color:#0F1B2D; background:#F8FAFB; font-family:inherit; text-align:center; outline:none; }
+.my-input:focus{ border-color:#0B8790; box-shadow:0 0 0 4px rgba(15,164,175,.14); background:#fff; }
+.my-quick{ display:flex; gap:6px; margin-top:10px; justify-content:center; }
+.my-quick button{ padding:5px 14px; border-radius:99px; border:1.5px solid #D5DEE5; background:#fff; font-weight:800; font-size:12.5px; color:#3C4A5A; cursor:pointer; min-height:0; font-family:inherit; }
+.my-actions{ display:flex; gap:8px; justify-content:flex-end; margin-top:18px; }
+.my-btn{ height:40px; padding:0 18px; border-radius:12px; border:1.5px solid #D5DEE5; background:#fff; font-weight:800; font-size:13px; color:#334155; cursor:pointer; min-height:0; font-family:inherit; }
+.my-btn.pri{ border:none; color:#fff; background:linear-gradient(90deg,#0B8790,#35BFD3); }
+.my-btn:disabled{ opacity:.6; cursor:default; }
+
+/* Make Year filter select + stock-report year cards */
+select.my-year-filter{ height:38px; padding:0 30px 0 12px; border:1.5px solid #D5DEE5; border-radius:12px; background:#fff; color:#0F1B2D; font-weight:700; font-size:12.5px; font-family:inherit; cursor:pointer; min-height:0; }
+select.my-year-filter:focus{ outline:none; border-color:#0B8790; box-shadow:0 0 0 3px rgba(15,164,175,.14); }
+.my-year-card{ margin:0 0 20px; }
+.my-year-row{ display:flex; flex-wrap:wrap; gap:8px; }
+.my-year-pill{ display:inline-flex; align-items:center; gap:10px; padding:8px 8px 8px 14px; border-radius:99px; background:#fff; border:1px solid rgba(11,27,43,.09); box-shadow:0 1px 2px rgba(11,27,43,.05); font-size:13px; font-weight:700; color:#334155; }
+.my-year-pill b{ min-width:28px; padding:2px 9px; border-radius:99px; background:linear-gradient(90deg,#0B8790,#35BFD3); color:#fff; text-align:center; font-weight:800; }
+.my-year-pill.is-none{ border-style:dashed; border-color:#E0A33C; background:#FFF6E5; color:#8A5200; }
+.my-year-pill.is-none b{ background:#E0A33C; }
+
+/* Make Year as a plain value (edit from the row's 3-dot menu) */
+.my-val{ font-size:13px; font-weight:800; color:#0F1B2D; font-variant-numeric:tabular-nums; }
+.my-val.my-none{ font-size:11px; font-weight:700; color:#B7791F; background:#FFF6E5; border:1px dashed #E0A33C; padding:1px 8px; border-radius:99px; }
+
+.my-check{ display:flex; align-items:center; gap:8px; margin-top:14px; font-size:13px; font-weight:700; color:#334155; cursor:pointer; }
+.my-check input{ width:17px; height:17px; accent-color:#0B8790; }

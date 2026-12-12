@@ -126,3 +126,28 @@ Rules, App Check, CSP and library changes are described in `SECURITY-SETUP.md`. 
 ## Price List + Personal EMI redesign (build 20261211f)
 - **Price List** is no longer frozen: the page scrolls normally and only the table scrolls left-right (a mirrored scrollbar stays at the top while the table is wide). On phones it shows the real table (class `no-cards`) instead of stacked cards. Changed: `js/ui/frozen-tables.js`, `css/base/tokens-and-base.css`, `css/theme/drive-style.css`.
 - **Personal EMI** redesigned (`js/tools/personal-emi.js`, `css/tools/personal-emi.css`): result hero with donut chart, sliders linked to the typed values, DP % chips, reducing/flat switch, extras in a collapsible, tabs for tenure comparison / schedule.
+
+## Make Year on inventory (build 20261211g)
+- New field `makeYear` on `inventory` and `hh_inventory` units. Helpers + quick-edit modal + Master banner: `js/inventory/make-year.js`.
+- New units (form, Excel import, backup restore, transfers between Inventory and HH) get the current year by default; the form has a Make Year field, and every row has a clickable "MY 2026" chip.
+- Excel import also reads an optional Make Year / MFD / Year column; blank or invalid = current year.
+- Chalan and DP Allocations pick the unit's make year (fallback: current year).
+- Existing units without a year: Master sees a banner on Inventory / HH Inventory with a one-tap "Set to <year>" (batch write, one time).
+
+## Make Year everywhere + organised Inventory columns (build 20261211h)
+- **Inventory** table is now: S.N · Model · **Make Year** · **Area** · Chassis · Engine · Reg · Colour · Status · Actions (Make Year and Area moved out of the crowded Model cell). **HH Inventory**, **All Inventory** and **Chalan Records** got a Make Year column too.
+- **Make Year filter** (select next to the Model filter) on Inventory / HH / All Inventory — options are built from the years that exist, plus "Year not set".
+- Make year is searchable (Inventory, HH, All Inventory, Chalan, global search), included in the selected-units Excel export and the full backup, and shown as "By make year" cards on Stock Report and HH Stock Report.
+- Chalan and DP Allocations take the make year from the unit (fallback: current year).
+
+## Dashboard grid restored + Personal EMI example (build 20261211i)
+- Dashboard stat cards are back to the normal grid (no swipe row). Swipe/drag rows remain on Stock Report, Price List, Storage and Document Vault.
+- Personal EMI opens with a ready example (price 3,00,000 · 50 % DP · 9.99 % · 60 months) marked "Example — type your own numbers"; typing, sliders or chips clear the marker; Reset returns to the example. Payment schedule can be viewed Monthly or Yearly.
+
+## Make Year: 3-dot edit + full audit (build 20261211j)
+- Make Year is now a plain value in its own column **right of Colour, left of Status** (Inventory, HH Inventory, All Inventory). Editing: row 3-dot menu → **Edit Make Year** (Inventory + HH Inventory). All Inventory has no row menu — edit from Inventory / HH.
+- Audit: every file that handles a unit (`regNo`) now also handles `makeYear` — added to the stock-report and HH-stock-report detail tables (the JPG report), all Excel exports, quick search, customer purchase list, and the Trash list.
+
+## Chalan make year (build 20261211k)
+- Chalan Records: 3-dot menu → **Edit Make Year**. If the chalan's unit still exists, a tick-box "Also update the unit in Inventory / HH Inventory" (on by default) keeps both in step. Chalan years stay stored as text, as before; the backup keeps using the "MFD Date" column.
+- Chalan table columns: Date · Model · Chassis · **Make Year** · Customer · Chalan No · Added by · Actions.
