@@ -103,7 +103,7 @@ function renderDashWeek(){
   const toDate = v => v?.toDate ? v.toDate() : new Date(v);
   const now = new Date();
   const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  start.setDate(start.getDate() - ((start.getDay()+6)%7) + dashWeekOffset*7);
+  start.setDate(start.getDate() - start.getDay() + dashWeekOffset*7);   // weeks start on Sunday
   const sameDay = (a,b)=> a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate();
   const soldDates = [...invData, ...hhInvData].filter(u=>u.status==='Sold' && u.soldAt).map(u=>toDate(u.soldAt));
   const chalanDates = chalanData.map(c=>toDate(c.createdAt)).filter(d=>!isNaN(d));

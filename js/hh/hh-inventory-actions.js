@@ -109,7 +109,7 @@ document.getElementById('saveHHInvBtn').addEventListener('click', async()=>{
   const chassis = chassisCheck.value, engine = engineCheck.value, color = colorCheck.value, regNo = regNoCheck.value, eventName = eventCheck.value;
   const hhMyRaw = (document.getElementById('hhMakeYear')?.value || '').trim();
   const hhMakeYear = normalizeMakeYear(hhMyRaw);
-  if(hhMyRaw && !hhMakeYear){ toast('Make Year must be between 2000 and '+(currentMakeYear()+1)+'.','err'); return; }
+  if(hhMyRaw && !hhMakeYear){ toast(makeYearHint(),'warn'); return; }
   const owner = ['dealer','hh','other'].includes(document.getElementById('hhOwnerSelect').value) ? document.getElementById('hhOwnerSelect').value : 'dealer';
   const ownerName = owner==='other' ? document.getElementById('hhOwnerName').value.trim() : '';
   if(owner==='other' && !ownerName){ toast('Enter the owner\'s name for an "Other" unit.','err'); return; }

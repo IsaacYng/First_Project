@@ -9,11 +9,13 @@
 'use strict';
 const MAKE_YEAR_MIN = 2000;
 function currentMakeYear(){ return new Date().getFullYear(); }
-// Accepts 2026 / "2026" / "2026.0"; anything outside 2000..(this year + 1) is "not set".
+// A vehicle can't be made in the future: valid = 2000 .. THIS year (earlier years are fine).
+// Accepts 2026 / "2026"; anything else (blank, 1999, next year...) returns null = "not valid".
 function normalizeMakeYear(v){
   const n = parseInt(String(v == null ? '' : v).trim(), 10);
-  return (n >= MAKE_YEAR_MIN && n <= currentMakeYear() + 1) ? n : null;
+  return (n >= MAKE_YEAR_MIN && n <= currentMakeYear()) ? n : null;
 }
+function makeYearHint(){ return 'Enter a year from ' + MAKE_YEAR_MIN + ' to ' + currentMakeYear() + ' — a future year is not allowed.'; }
 /* Year filter state shared with the Inventory / HH Inventory / All Inventory filters */
 const MY_FILTER = { inv:'all', hh:'all', allinv:'all' };
 function myYearMatch(key, u){
@@ -23,7 +25,10 @@ function myYearMatch(key, u){
 }
 function makeYearChipHTML(u){            // display only — edit via the row's 3-dot menu ("Edit Make Year")
   const y = normalizeMakeYear(u && u.makeYear);
-  return y ? `<span class="my-val">${y}</span>` : '<span class="my-val my-none" title="Not set — use the 3-dot menu → Edit Make Year">Not set</span>';
+  if(y) return `<span class="my-val">${y}</span>`;
+  const raw = u && u.makeYear != null && String(u.makeYear).trim() !== '' ? escapeHtml(String(u.makeYear)) : '';
+  return raw ? `<span class="my-val my-none" title="Make Year ${raw} is not valid (future / out of range) — fix it from the 3-dot menu">Invalid</span>`
+             : '<span class="my-val my-none" title="Not set — use the 3-dot menu → Edit Make Year">Not set</span>';
 }
 
 /* ── tiny modal ── */
@@ -60,13 +65,13 @@ window.openMakeYearEdit = function(col, id){
   const ov = myModal({
     title: 'Make Year',
     bodyHTML: `<div class="my-sub">${escapeHtml(u.model || '')} · ${escapeHtml(u.chassis || '')}${isChalan ? '<br>Chalan ' + escapeHtml(u.chalanNo || '') : ''}</div>
-      <input id="myYearInput" type="number" inputmode="numeric" min="${MAKE_YEAR_MIN}" max="${currentMakeYear() + 1}" value="${cur}" class="my-input">
+      <input id="myYearInput" type="number" inputmode="numeric" min="${MAKE_YEAR_MIN}" max="${currentMakeYear()}" value="${cur}" class="my-input">
       <div class="my-quick"><button type="button" data-y="${currentMakeYear()}">${currentMakeYear()}</button><button type="button" data-y="${currentMakeYear() - 1}">${currentMakeYear() - 1}</button><button type="button" data-y="${currentMakeYear() - 2}">${currentMakeYear() - 2}</button></div>
       ${unit ? `<label class="my-check"><input type="checkbox" id="myAlsoUnit" checked> Also update the unit in ${unitCol === 'inventory' ? 'Inventory' : 'HH Inventory'}</label>` : ''}`,
     okText: 'Save',
     onOk: async o => {
       const y = normalizeMakeYear(o.querySelector('#myYearInput').value);
-      if(!y){ toast('Enter a year between ' + MAKE_YEAR_MIN + ' and ' + (currentMakeYear() + 1), 'err'); return false; }
+      if(!y){ toast(makeYearHint(),'warn'); return false; }
       // chalan records keep the year as text (same as when the chalan was made)
       await updateDoc(doc(db, col, id), { makeYear: isChalan ? String(y) : y });
       if(isChalan && unit && o.querySelector('#myAlsoUnit')?.checked) await updateDoc(doc(db, unitCol, unit.id), { makeYear: y });
@@ -90,7 +95,7 @@ window.fillMakeYearForOldUnits = async function(){
   if(!missing.length){ toast('Every unit already has a Make Year.'); refreshMyBanner(); return; }
   myModal({
     title: 'Fill Make Year',
-    bodyHTML: `<div class="my-sub"><b>${missing.length}</b> unit(s) have no Make Year. Set them all to <b>${year}</b>? You can still change any unit afterwards.</div>`,
+    bodyHTML: `<div class="my-sub"><b>${missing.length}</b> unit(s) have no valid Make Year (missing or in the future). Set them all to <b>${year}</b>? You can still change any unit afterwards.</div>`,
     okText: 'Set to ' + year,
     onOk: async () => {
       for(let i = 0; i < missing.length; i += 400){
@@ -118,13 +123,13 @@ function refreshMyBanner(){
       b.innerHTML = '<i class="fas fa-calendar-days"></i><span></span><button type="button" onclick="fillMakeYearForOldUnits()">Set to ' + currentMakeYear() + '</button>';
       sec.insertBefore(b, sec.firstChild);
     }
-    b.querySelector('span').textContent = need + ' unit(s) have no Make Year.';
+    b.querySelector('span').textContent = need + ' unit(s) have no valid Make Year (missing or in the future).';
   });
 }
 setInterval(refreshMyBanner, 3000);
 
 /* default for the "add unit" forms */
-['sMakeYear', 'hhMakeYear'].forEach(id => { const el = document.getElementById(id); if(el && !el.value) el.value = currentMakeYear(); });
+['sMakeYear', 'hhMakeYear', 'chalanMfdDate'].forEach(id => { const el = document.getElementById(id); if(!el) return; el.min = MAKE_YEAR_MIN; el.max = currentMakeYear(); if(id !== 'chalanMfdDate' && !el.value) el.value = currentMakeYear(); });
 
 /* ── Make Year filter (native select next to the Model filter) + Stock Report year cards ── */
 const MY_FILTER_SPEC = [
@@ -133,24 +138,42 @@ const MY_FILTER_SPEC = [
   { key:'allinv', after:'allInvModelFilterWrap', data:() => invData.concat(hhInvData),        render:() => renderAllInventoryTable() }
 ];
 const _mySig = {};
+const myYearLabel = v => v === 'all' ? 'All years' : (v === 'none' ? 'Year not set' : 'MY ' + v);
+function closeYearMenus(except){
+  document.querySelectorAll('.my-year-wrap .model-filter-menu').forEach(m => { if(m !== except) m.classList.add('hidden'); });
+}
+document.addEventListener('click', e => { if(!e.target.closest('.my-year-wrap')) closeYearMenus(); });
 function syncYearFilters(){
   MY_FILTER_SPEC.forEach(spec => {
     const anchor = document.getElementById(spec.after); if(!anchor) return;
     let list = []; try{ list = spec.data(); }catch(e){ return; }
     const years = Array.from(new Set(list.map(u => normalizeMakeYear(u.makeYear)).filter(Boolean))).sort((a, b) => b - a);
     const hasNone = list.some(u => !normalizeMakeYear(u.makeYear));
-    const sig = years.join(',') + '|' + hasNone + '|' + MY_FILTER[spec.key];
-    let sel = anchor.parentNode.querySelector('select.my-year-filter[data-key="' + spec.key + '"]');
-    if(!sel){
-      sel = document.createElement('select'); sel.className = 'my-year-filter'; sel.dataset.key = spec.key; sel.title = 'Filter by make year';
-      sel.addEventListener('change', () => { MY_FILTER[spec.key] = sel.value; try{ spec.render(); }catch(e){} });
-      anchor.insertAdjacentElement('afterend', sel);
+    const allowed = ['all'].concat(years.map(String), hasNone ? ['none'] : []);
+    if(!allowed.includes(MY_FILTER[spec.key])) MY_FILTER[spec.key] = 'all';
+    const sig = allowed.join(',') + '|' + MY_FILTER[spec.key];
+    let wrap = document.getElementById('myYearWrap_' + spec.key);
+    if(!wrap){
+      wrap = document.createElement('div'); wrap.id = 'myYearWrap_' + spec.key; wrap.className = 'relative flex-shrink-0 my-year-wrap';
+      wrap.innerHTML = '<button type="button" class="model-filter-btn" title="Filter by make year"><i class="fas fa-calendar-days text-slate-400 text-xs flex-shrink-0"></i><span class="truncate" data-l></span><i class="fas fa-chevron-down text-slate-400 text-[10px] flex-shrink-0 ml-auto"></i></button><div class="model-filter-menu hidden"></div>';
+      anchor.insertAdjacentElement('afterend', wrap);
+      wrap.querySelector('button').addEventListener('click', e => {
+        e.stopPropagation(); const m = wrap.querySelector('.model-filter-menu');
+        closeYearMenus(m); m.classList.toggle('hidden');
+      });
+      wrap.querySelector('.model-filter-menu').addEventListener('click', e => {
+        const o = e.target.closest('.model-filter-option'); if(!o) return;
+        MY_FILTER[spec.key] = o.dataset.v; _mySig[spec.key] = null;
+        closeYearMenus(); syncYearFilters(); try{ spec.render(); }catch(err){}
+      });
     }
     if(_mySig[spec.key] === sig) return;
     _mySig[spec.key] = sig;
-    sel.innerHTML = '<option value="all">All years</option>' + years.map(y => '<option value="' + y + '">MY ' + y + '</option>').join('') + (hasNone ? '<option value="none">Year not set</option>' : '');
-    if(![ 'all', 'none' ].concat(years.map(String)).includes(MY_FILTER[spec.key])) MY_FILTER[spec.key] = 'all';
-    sel.value = MY_FILTER[spec.key];
+    wrap.querySelector('[data-l]').textContent = myYearLabel(MY_FILTER[spec.key]);
+    wrap.querySelector('.model-filter-menu').innerHTML = allowed.map(v => {
+      const on = v === MY_FILTER[spec.key];
+      return '<div class="model-filter-option' + (on ? ' active' : '') + '" data-v="' + v + '"><span class="check-slot">' + (on ? '<i class="fas fa-check"></i>' : '') + '</span><span class="truncate">' + myYearLabel(v) + '</span></div>';
+    }).join('');
   });
 }
 function yearCardHTML(title, units){

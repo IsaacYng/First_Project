@@ -28,6 +28,18 @@ onFinReady(() => {
 
 const makeYearEl=document.getElementById('makeYearInput');
 if(makeYearEl && !makeYearEl.value) makeYearEl.value=new Date().getFullYear();
+// A year typed by hand is never overwritten by the live inventory sync below.
+if(makeYearEl){
+  makeYearEl.addEventListener('input',()=>{ makeYearEl.dataset.touched='1'; });
+  // A future year is never accepted: fall back to this year and say why.
+  makeYearEl.addEventListener('change',()=>{
+    const v=(makeYearEl.value||'').trim();
+    if(typeof normalizeMakeYear==='function' && !normalizeMakeYear(v)){
+      makeYearEl.value=new Date().getFullYear();
+      if(typeof toast==='function') toast(makeYearHint(),'warn');
+    }
+  });
+}
 
 const CUSTOM_SELECT_IDS=['modelSelect','fin_dpPercent','fin_tenure'];
 function buildCustomSelect(selectId){
@@ -578,6 +590,7 @@ onAuthStateChanged(auth, u=>{
   _finChassisSubbed = true;
   onSnapshot(collection(db,"hh_inventory"), snap=>{
     hhInvList = snap.docs.map(d=>({id:d.id,...d.data(),_source:'hh'}));
+    syncDpMakeYearFromInventory();
     const activeInput=document.getElementById('chassisSearch');
     if(activeInput && document.activeElement===activeInput && activeInput.value.trim()){
       renderChassisDropdown(searchChassisSuggestions(activeInput.value.trim()));
@@ -585,6 +598,7 @@ onAuthStateChanged(auth, u=>{
   });
   onSnapshot(collection(db,"inventory"), snap=>{
     invList = snap.docs.map(d=>({id:d.id,...d.data(),_source:'main'}));
+    syncDpMakeYearFromInventory();
     const activeInput=document.getElementById('chassisSearch');
     if(activeInput && document.activeElement===activeInput && activeInput.value.trim()){
       renderChassisDropdown(searchChassisSuggestions(activeInput.value));
@@ -932,12 +946,23 @@ window.showChassisStatusWarning=function(status,hhFlag,targetId='chassisStatusWa
   el.style.display='flex';
 }
 
+// The unit loaded into the form (matched by chassis) can have its Make Year edited
+// in Inventory / HH Inventory afterwards — keep the form in step unless the year was typed by hand.
+function syncDpMakeYearFromInventory(){
+  const my=document.getElementById('makeYearInput'), ch=document.getElementById('manualChassis');
+  if(!my || !ch || my.dataset.touched==='1' || typeof normalizeMakeYear!=='function') return;
+  const c=(ch.value||'').trim().toUpperCase(); if(!c) return;
+  const u=allInventoryRecords().find(x=>String(x.chassis||'').trim().toUpperCase()===c);
+  const y=u?normalizeMakeYear(u.makeYear):null;
+  if(y && String(my.value)!==String(y)) my.value=y;
+}
+
 function applyChassisData(data,fallbackChassis){
   document.getElementById('manualChassis').value=data.chassis||fallbackChassis||"";
   document.getElementById('manualEngine').value=data.engine||"";
   document.getElementById('manualReg').value=data.regNo||"";
   document.getElementById('manualColor').value=data.color||"";
-  { const my=document.getElementById('makeYearInput'); const y=(typeof normalizeMakeYear==='function')?normalizeMakeYear(data.makeYear):null; if(my) my.value=y||new Date().getFullYear(); }
+  { const my=document.getElementById('makeYearInput'); const y=(typeof normalizeMakeYear==='function')?normalizeMakeYear(data.makeYear):null; if(my){ my.value=y||new Date().getFullYear(); my.dataset.touched=''; } }
   window._lastChassisModel=data.model||'';
   window._lastChassisStatus=data.status||'';
   window._lastChassisHH=data.hhFlag||'';

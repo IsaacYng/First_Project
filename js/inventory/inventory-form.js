@@ -57,7 +57,7 @@ document.getElementById('saveStockBtn').addEventListener('click',async()=>{
   // Make Year: blank = current year (new unit) / keep as is (edit); otherwise must be a sane year
   const myRaw = (document.getElementById('sMakeYear')?.value || '').trim();
   const makeYear = normalizeMakeYear(myRaw);
-  if(myRaw && !makeYear){ toast('Make Year must be between 2000 and '+(currentMakeYear()+1)+'.','err'); return; }
+  if(myRaw && !makeYear){ toast(makeYearHint(),'warn'); return; }
 
   try {
     if(currentEditInvId){

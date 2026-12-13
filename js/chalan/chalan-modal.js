@@ -93,7 +93,9 @@ window.previewChalan = ()=>{
   const insAmount = parseFloat(document.getElementById('chalanInsAmount').value) || 0;
   const commission = parseFloat(document.getElementById('chalanCommission').value) || 0;
   const priceAfterCom = insAmount - commission;
-  const makeYear = document.getElementById('chalanMfdDate').value.trim();
+  const makeYearRaw = document.getElementById('chalanMfdDate').value.trim();
+  if(makeYearRaw && !normalizeMakeYear(makeYearRaw)){ toast(makeYearHint(),'warn'); document.getElementById('chalanMfdDate').focus(); return; }
+  const makeYear = String(normalizeMakeYear(makeYearRaw) || currentMakeYear());
   const insType = document.getElementById('chalanInsType').value;
   const chalanNo = document.getElementById('chalanNo').value.trim();
   const deliveryDate = document.getElementById('chalanDeliveryDate').value.trim();

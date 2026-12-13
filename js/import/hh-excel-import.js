@@ -129,6 +129,8 @@ document.getElementById('hhImportExcelBtn').addEventListener('click', async ()=>
     const masterBike = findMasterBikeByName(modelCheck.value);
     row.model = masterBike ? masterBike.name : modelCheck.value;
     row.chassis = chassisCheck.value; row.engine = engineCheck.value; row.color = colorCheck.value;
+    const myRaw = String(row.makeYear||'').trim();
+    if(myRaw && !normalizeMakeYear(myRaw)){ results.failed.push({row, reason: escapeHtml('Make Year "'+myRaw+'" is not valid — use 2000 to '+currentMakeYear()+' (no future years)')}); continue; }
     const dupExisting = hhInvData.find(x=>normId(x.chassis)===normId(row.chassis) || normId(x.engine)===normId(row.engine));
     const dupInv = findInvCrossDuplicate(row.chassis, row.engine);
     const dupBatch = seenInBatch.find(r=>normId(r.chassis)===normId(row.chassis) || normId(r.engine)===normId(row.engine));

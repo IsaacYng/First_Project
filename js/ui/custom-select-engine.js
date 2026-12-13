@@ -18,7 +18,7 @@ function enhanceNativeSelect(select, opts={}){
   const placeholder = opts.placeholder || 'Select…';
 
   const wrap = document.createElement('div');
-  wrap.className = 'cs-wrap';
+  wrap.className = 'cs-wrap' + (opts.inline ? ' cs-inline' : '');
   select.parentNode.insertBefore(wrap, select);
   wrap.appendChild(select);
 
@@ -127,6 +127,8 @@ function enhanceNativeSelect(select, opts={}){
 
   syncLabel();
   select._csSync = syncLabel;
+  // Options that get (re)built by the app after load (categories, models...) refresh the label too.
+  new MutationObserver(syncLabel).observe(select, { childList:true });
 }
 
 function initCustomSelects(){
@@ -140,5 +142,9 @@ function initCustomSelects(){
   enhanceNativeSelect(document.getElementById('sArea'), { placeholder:'Area / Location' });
   enhanceNativeSelect(document.getElementById('hhStatus'), { placeholder:'Status' });
   enhanceNativeSelect(document.getElementById('newStaffRole'), { placeholder:'Role' });
+  // Remaining native dropdowns (Finance category, service-charge status, storage limit units)
+  [['fCategory', { placeholder:'Category' }], ['scOnSelect', { placeholder:'Status', inline:true }],
+   ['storageCapUnit', { placeholder:'Unit', inline:true }], ['fileSizeCapUnit', { placeholder:'Unit', inline:true }]
+  ].forEach(([id, o]) => { const el = document.getElementById(id); if(el) enhanceNativeSelect(el, o); });
 }
 document.addEventListener('DOMContentLoaded', initCustomSelects);

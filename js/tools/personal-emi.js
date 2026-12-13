@@ -11,7 +11,7 @@
   const root = document.getElementById('peRoot');
   if(!root) return;
 
-  const DEF = { mode:'emi', basis:'price', dpType:'pct', feeType:'pct', tUnit:'m', rType:'reducing', tab:'cmp', schedMode:'m' };
+  const DEF = { mode:'emi', basis:'price', dpType:'pct', feeType:'pct', tUnit:'m', rType:'reducing', tab:'cmp', schedMode:'y' };
   // A ready-made example so the page opens with a real calculation (price 3,00,000 · 50 % DP · 9.99 % · 60 months)
   const EXAMPLE = { price:'3,00,000', loan:'1,50,000', budget:'8,000', dp:'50', rate:'9.99', tenure:'60' };
   const S = Object.assign({ vals:{ price:EXAMPLE.price, loan:EXAMPLE.loan, budget:EXAMPLE.budget }, example:true }, DEF);
@@ -117,8 +117,8 @@
       </div>
       <div id="peTabCmp"><div class="pe-tw"><table class="pe-t"><thead id="peCmpHead"></thead><tbody id="peCmpBody"></tbody></table></div></div>
       <div id="peTabSched" style="display:none">
-        <div style="margin-bottom:10px"><span class="pe-seg" id="peSchedMode"><button type="button" data-v="m" class="on">Monthly</button><button type="button" data-v="y">Yearly</button></span></div>
-        <div class="pe-tw"><table class="pe-t"><thead><tr><th id="peSchedTh">#</th><th>EMI</th><th>Principal</th><th>Interest</th><th>Balance</th></tr></thead><tbody id="peSchedBody"></tbody></table></div></div>
+        <div style="margin-bottom:10px"><span class="pe-seg" id="peSchedMode"><button type="button" data-v="y" class="on">Yearly</button><button type="button" data-v="m">Monthly</button></span><span class="pe-sched-note" id="peSchedNote"></span></div>
+        <div class="pe-tw"><table class="pe-t"><thead><tr><th id="peSchedTh">#</th><th>EMI</th><th>Principal</th><th>Interest</th><th>Balance</th></tr></thead><tbody id="peSchedBody"></tbody><tfoot id="peSchedFoot"></tfoot></table></div></div>
     </div>
   </div>`;
 
@@ -225,7 +225,7 @@
       $('peBig').textContent = '—'; $('peSub').textContent = 'Fill in the details to see the result.';
       $('peArc').setAttribute('stroke-dasharray', '0 ' + C.toFixed(2)); $('peCtr').textContent = '—';
       $('peLeg').innerHTML = ''; $('peStats').innerHTML = '';
-      $('peCmpHead').innerHTML = ''; $('peCmpBody').innerHTML = ''; $('peSchedBody').innerHTML = '';
+      $('peCmpHead').innerHTML = ''; $('peCmpBody').innerHTML = ''; $('peSchedBody').innerHTML = ''; $('peSchedFoot').innerHTML = ''; $('peSchedNote').textContent = '';
       lastSummary = ''; return;
     }
     const pShare = Math.max(0, Math.min(100, r.loan / (r.loan + r.interest) * 100));
@@ -277,7 +277,10 @@
       bal = Math.max(0, bal - principal);
       data.push({ m, principal, interest, bal });
     }
-    $('peSchedTh').textContent = S.schedMode === 'y' ? 'Year' : '#';
+    $('peSchedTh').textContent = S.schedMode === 'y' ? 'Year' : 'Month';
+    const totP = data.reduce((a, d) => a + d.principal, 0), totI = data.reduce((a, d) => a + d.interest, 0);
+    $('peSchedFoot').innerHTML = `<tr><td>Total</td><td>${fmt(totP + totI)}</td><td>${fmt(totP)}</td><td>${fmt(totI)}</td><td>—</td></tr>`;
+    $('peSchedNote').textContent = S.schedMode === 'y' ? Math.ceil(r.n / 12) + ' year' + (r.n > 12 ? 's' : '') : r.n + ' months';
     if(S.schedMode === 'y'){
       const years = [];
       data.forEach(d => { const y = Math.ceil(d.m / 12); const o = years[y - 1] || (years[y - 1] = { y, principal: 0, interest: 0, bal: 0 }); o.principal += d.principal; o.interest += d.interest; o.bal = d.bal; });
