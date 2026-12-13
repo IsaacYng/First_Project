@@ -215,7 +215,7 @@ html.sidebar-collapsed .ds-side-storage{ display:none; }
 .my-banner{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:0 0 14px; padding:11px 14px; border-radius:16px; background:#FFF6E5; border:1px solid #F0D29A; color:#7A4A00; font-size:13px; font-weight:700; }
 .my-banner i{ font-size:15px; }
 .my-banner button{ margin-left:auto; height:34px; padding:0 14px; border:none; border-radius:11px; background:linear-gradient(90deg,#0B8790,#35BFD3); color:#fff; font-weight:800; font-size:12.5px; cursor:pointer; min-height:0; font-family:inherit; }
-.my-overlay{ position:fixed; inset:0; z-index:9999; background:rgba(8,28,33,.55); display:flex; align-items:center; justify-content:center; padding:18px; }
+.my-overlay{ position:fixed; inset:0; z-index:900; background:rgba(8,28,33,.55); display:flex; align-items:center; justify-content:center; padding:18px; }
 .my-box{ width:min(380px,100%); background:#fff; border-radius:22px; padding:20px; box-shadow:0 30px 70px -20px rgba(0,30,34,.6); }
 .my-title{ font-size:17px; font-weight:800; color:#0F1B2D; margin-bottom:6px; }
 .my-sub{ font-size:13px; color:#5B6B7B; margin-bottom:12px; line-height:1.5; }
@@ -244,3 +244,33 @@ select.my-year-filter:focus{ outline:none; border-color:#0B8790; box-shadow:0 0 
 
 .my-check{ display:flex; align-items:center; gap:8px; margin-top:14px; font-size:13px; font-weight:700; color:#334155; cursor:pointer; }
 .my-check input{ width:17px; height:17px; accent-color:#0B8790; }
+
+/* ==========================================================================
+   Styled dropdowns: inline custom selects + Sunday-first calendar
+   ========================================================================== */
+.cs-wrap.cs-inline{ width:auto; flex:0 0 auto; min-width:104px; }
+.dp-wrap .cs-trigger .cs-chev{ font-size:13px; color:#0B8790; }
+.dp-pop{ position:absolute; z-index:60; top:calc(100% + 6px); left:0; width:292px; max-width:calc(100vw - 32px); padding:12px; border-radius:18px; background:#fff; border:1px solid rgba(11,27,43,.1); box-shadow:0 24px 50px -16px rgba(0,30,34,.4); }
+.dp-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+.dp-title{ font-size:14px; font-weight:800; color:#0F1B2D; }
+.dp-nav{ width:32px; height:32px; border:none; border-radius:10px; background:#EEF3F5; color:#334155; cursor:pointer; min-height:0; font-size:11px; }
+.dp-nav:hover{ background:#DDEBEE; }
+.dp-dow, .dp-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:2px; }
+.dp-dow span{ text-align:center; font-size:10.5px; font-weight:800; letter-spacing:.04em; color:#7B8B99; padding:4px 0; }
+.dp-dow span.sat, .dp-d.sat{ color:#C2410C; }
+.dp-d{ height:34px; border:none; border-radius:10px; background:transparent; color:#1F2937; font-size:13px; font-weight:700; cursor:pointer; min-height:0; min-width:0; padding:0; font-family:inherit; }
+.dp-d:hover{ background:#E6F4F6; }
+.dp-d.out{ color:#B6C1CA; font-weight:600; }
+.dp-d.today{ box-shadow:inset 0 0 0 1.5px #0B8790; }
+.dp-d.sel{ background:linear-gradient(135deg,#0B8790,#35BFD3); color:#fff; box-shadow:none; }
+.dp-d:disabled{ opacity:.3; cursor:default; }
+.dp-foot{ display:flex; justify-content:space-between; margin-top:8px; padding-top:8px; border-top:1px solid #EEF2F5; }
+.dp-foot button{ border:none; background:transparent; color:#0B8790; font-weight:800; font-size:12.5px; cursor:pointer; padding:4px 8px; min-height:0; font-family:inherit; }
+
+/* ==========================================================================
+   Stacking: toasts / validation messages always sit above every modal & overlay
+   (modals use z-index 400-800, loaders and my pop-ups 9999). Before this, a toast
+   fired while a modal was open (z 500 < 600+) showed up dimmed BEHIND it.
+   ========================================================================== */
+#toast{ z-index:10050 !important; }
+#secFinanceTool .validation-toast, #validationToast{ z-index:10050 !important; }

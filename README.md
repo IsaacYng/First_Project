@@ -151,3 +151,20 @@ Rules, App Check, CSP and library changes are described in `SECURITY-SETUP.md`. 
 ## Chalan make year (build 20261211k)
 - Chalan Records: 3-dot menu → **Edit Make Year**. If the chalan's unit still exists, a tick-box "Also update the unit in Inventory / HH Inventory" (on by default) keeps both in step. Chalan years stay stored as text, as before; the backup keeps using the "MFD Date" column.
 - Chalan table columns: Date · Model · Chassis · **Make Year** · Customer · Chalan No · Added by · Actions.
+
+## Dropdowns + Sunday weeks (build 20261211l)
+- Native dropdowns replaced by the app's styled ones: Make Year filter (now the same pill + menu as "All Models"), Finance category, Service-charge status, Storage / file-size limit units. Only the visually-hidden `sr-only-select` helpers (DP / tenure / model chips) stay native. The select engine now re-syncs its label when options are rebuilt later.
+- `js/ui/date-picker.js`: styled calendar for the Events start/end date fields (`enhanceDateInput(input)`), weeks start on **Sunday**.
+- Dashboard week strip starts on Sunday (was Monday).
+
+## DP Allocations follows the unit's Make Year live (build 20261211m)
+- If a unit's Make Year is edited in Inventory / HH Inventory while that chassis is loaded in DP Allocations, the form's Make Year updates by itself (live inventory subscription). A year typed by hand in the DP form is never overwritten; loading a unit again (Find / dropdown) re-takes the unit's year.
+
+## No future Make Year (build 20261211n)
+- Rule: Make Year must be **2000 … this year**. Earlier years are fine; a future year is never accepted (`normalizeMakeYear` / `makeYearHint()` in `js/inventory/make-year.js`, used everywhere).
+- Enforced in: Inventory + HH forms, the Edit Make Year pop-up (Inventory, HH, Chalan), Chalan preview/print, DP Allocations year box, Excel imports (a given-but-invalid year fails that row; a blank cell = this year), backup restore (invalid → this year). Input boxes carry `max = this year`.
+- A stored year that is no longer valid (e.g. 2027) shows as **Invalid**; the Master banner counts it and "Set to <year>" fixes it. The rule is client-side; Firestore rules do not check it.
+
+## Toast stacking + EMI schedule (build 20261211o)
+- **Bug fixed:** `#toast` had `z-index:500` while every modal uses 600–750, so any toast fired while a modal was open appeared dimmed *behind* it. Toasts (`#toast`, DP `#validationToast`) are now `z-index:10050`; the Make-Year pop-up is 900 (above app modals, below toasts). Validation messages use the amber "Heads up" toast instead of the red "Something went wrong".
+- **Personal EMI schedule:** opens as **Yearly** (5 rows for 60 months), Monthly one tap away; compact rows, zebra stripes, a sticky **Total** row, shorter scroll area.
