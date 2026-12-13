@@ -158,7 +158,7 @@ function syncYearFilters(){
       wrap.innerHTML = '<button type="button" class="model-filter-btn" title="Filter by make year"><i class="fas fa-calendar-days text-slate-400 text-xs flex-shrink-0"></i><span class="truncate" data-l></span><i class="fas fa-chevron-down text-slate-400 text-[10px] flex-shrink-0 ml-auto"></i></button><div class="model-filter-menu hidden"></div>';
       anchor.insertAdjacentElement('afterend', wrap);
       wrap.querySelector('button').addEventListener('click', e => {
-        e.stopPropagation(); const m = wrap.querySelector('.model-filter-menu');
+        const m = wrap.querySelector('.model-filter-menu');
         closeYearMenus(m); m.classList.toggle('hidden');
       });
       wrap.querySelector('.model-filter-menu').addEventListener('click', e => {

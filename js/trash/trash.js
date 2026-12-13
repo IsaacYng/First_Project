@@ -58,25 +58,27 @@ const SOLD_UNIT_ARCHIVE_DAYS = 365; // ~12 months
 async function autoArchiveOldSoldUnits(){
   try{
     const cutoff = Date.now() - SOLD_UNIT_ARCHIVE_DAYS*24*60*60*1000;
-    const snap = await getDocs(query(collection(db,'inventory'), where('status','==','Sold')));
-    const stale = snap.docs
-      .map(d=>({id:d.id, ...d.data()}))
-      .filter(u=>{
-        const soldAt = u.soldAt?.toDate ? u.soldAt.toDate() : (u.soldAt ? new Date(u.soldAt) : null);
-        return soldAt && soldAt.getTime() < cutoff;
-      });
-    if(!stale.length) return;
-    for(const u of stale){
-      await moveToTrash('inventory', u.id, u);
-      await deleteDoc(doc(db,'inventory', u.id));
+    // Sold units stay in whichever inventory they were sold from (HH Sold units no longer jump to
+    // showroom Inventory), so both collections get the same 12-month sweep.
+    for(const col of ['inventory','hh_inventory']){
+      const snap = await getDocs(query(collection(db,col), where('status','==','Sold')));
+      const stale = snap.docs
+        .map(d=>({id:d.id, ...d.data()}))
+        .filter(u=>{
+          const soldAt = u.soldAt?.toDate ? u.soldAt.toDate() : (u.soldAt ? new Date(u.soldAt) : null);
+          return soldAt && soldAt.getTime() < cutoff;
+        });
+      if(!stale.length) continue;
+      for(const u of stale){
+        await moveToTrash(col, u.id, u);
+        await deleteDoc(doc(db,col, u.id));
+      }
+      const names = stale.slice(0,5).map(u=>u.model||'Unit').join(', ') + (stale.length>5 ? ` +${stale.length-5} more` : '');
+      // Logged rather than just toasted — a Master ID sees this in their notification feed
+      // regardless of which staff member's login happened to trigger the sweep.
+      logActivity('Auto-Archived', col, { model: `${stale.length} sold unit(s) — ${names}` });
+      toast(`${stale.length} Sold unit${stale.length!==1?'s':''} (12+ months old) moved to Trash: ${names}`, 'warn');
     }
-    const names = stale.slice(0,5).map(u=>u.model||'Unit').join(', ') + (stale.length>5 ? ` +${stale.length-5} more` : '');
-    // Logged rather than just toasted — a Master ID sees this in their
-    // notification feed regardless of which staff member's login happened
-    // to trigger the sweep, so it's never missed just because Isaac wasn't
-    // the one signed in at the time.
-    logActivity('Auto-Archived', 'inventory', { model: `${stale.length} sold unit(s) — ${names}` });
-    toast(`${stale.length} Sold unit${stale.length!==1?'s':''} (12+ months old) moved to Trash: ${names}`, 'warn');
   }catch(e){ console.error('autoArchiveOldSoldUnits failed', e); }
 }
 
@@ -86,8 +88,8 @@ const HH_MELA_EXPIRE_DAYS = 7;
 // as Available and tagged to that mela moves to Trash on its own — stock
 // that didn't sell at an event isn't meant to linger under that event's
 // name indefinitely once it's long over. Sold units are untouched here
-// (autoTransferSoldHHToInventory already moves those out the moment
-// they're marked Sold) and Booked/HHSales/HHHide are left alone too —
+// (they stay in HH Inventory as Sold and are archived after 12 months by
+// autoArchiveOldSoldUnits above) and Booked/HHSales/HHHide are left alone too —
 // only stock still genuinely sitting Available. Uses fresh reads rather
 // than the local events/hhInvData arrays, since those come from listeners
 // that may not have delivered their first snapshot yet at login time.

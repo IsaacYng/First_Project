@@ -181,6 +181,63 @@
   document.addEventListener('mouseup', endDrag);
   document.addEventListener('mouseleave', endDrag);
 
+
+  /* ── 6. Dropdown manager: ONE open dropdown at a time, and menus stay on-screen ──
+     Every dropdown system in the app (filter pills, custom selects, tab dropdowns, kebab row menus,
+     notification / profile menus, DP & EMI panels, the date picker...) closes itself only when
+     a click lands outside it AND that click reaches its document listener — a few buttons stop the
+     click, so two menus could stay open together. This listens first (capture) and, after the clicked
+     dropdown has opened, closes every other one. */
+  const DM = [
+    { sel:'.model-filter-menu:not(.hidden)', close:m => { m.classList.add('hidden'); m.parentElement?.querySelector('.model-filter-btn')?.classList.remove('menu-open'); } },
+    { sel:'.cs-trigger.open', wrap:t => t.parentElement, close:t => t.click() },     // custom select + date picker (toggle closes cleanly)
+    { sel:'.tabdd-menu.open', close:m => { m.classList.remove('open'); m.parentElement?.querySelector('.tabdd-btn')?.setAttribute('aria-expanded','false'); } },
+    { sel:'#notifMenu.open, #profileMenu.open', close:m => m.classList.remove('open') },
+    { sel:'.custom-select-panel.open', close:p => { p.classList.remove('open'); document.getElementById(p.id.replace(/Panel$/, 'Trigger'))?.classList.remove('open'); } },
+    { sel:'.cdrop-menu:not(.hidden)', close:m => m.classList.add('hidden') },
+    { sel:'.kebab-menu', owns:(m, t) => m.contains(t) || (typeof openKebabBtn !== 'undefined' && openKebabBtn && openKebabBtn.contains(t)),
+      close:() => { if(typeof closeKebabMenu === 'function') closeKebabMenu(); } }
+  ];
+  let dmBusy = false;
+  function dmOpenItems(){
+    const out = [];
+    DM.forEach(a => document.querySelectorAll(a.sel).forEach(el => {
+      const wrap = a.wrap ? a.wrap(el) : (el.parentElement && el.parentElement !== document.body ? el.parentElement : el);
+      out.push({ a, el, owns: t => a.owns ? a.owns(el, t) : (wrap && wrap.contains(t)) });
+    }));
+    return out;
+  }
+  function dmCloseAll(except){
+    dmBusy = true;
+    try{ dmOpenItems().forEach(i => { if(i !== except) { try{ i.a.close(i.el); }catch(e){} } }); }finally{ dmBusy = false; }
+  }
+  // Keep a menu inside the screen: prefer the app's default side, flip, else clamp.
+  function dmFit(menu, defaultRight){
+    const wrap = menu.parentElement; if(!wrap) return;
+    menu.style.left = ''; menu.style.right = '';
+    const vw = document.documentElement.clientWidth, pad = 8, w = menu.offsetWidth, r = wrap.getBoundingClientRect();
+    if(!w) return;
+    let left;                                    // viewport x of the menu's left edge
+    if(defaultRight){ left = r.right - w; if(left >= pad) return; left = (r.left + w <= vw - pad) ? r.left : Math.max(pad, vw - pad - w); }
+    else { left = r.left; if(left + w <= vw - pad) return; left = Math.max(pad, vw - pad - w); }
+    menu.style.left = (left - r.left) + 'px'; menu.style.right = 'auto';
+  }
+  function dmFitAll(){
+    document.querySelectorAll('.model-filter-menu:not(.hidden)').forEach(m => dmFit(m, true));
+    document.querySelectorAll('.dp-pop').forEach(m => dmFit(m, false));
+  }
+  document.addEventListener('click', e => {
+    if(dmBusy) return;
+    const t = e.target;
+    setTimeout(() => {                           // after the clicked control has toggled its own menu
+      const items = dmOpenItems(), keep = items.filter(i => i.owns(t));
+      if(keep.length) items.filter(i => !keep.includes(i)).forEach(i => { dmBusy = true; try{ i.a.close(i.el); }catch(err){} dmBusy = false; });
+      dmFitAll();
+    }, 0);
+  }, true);
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') dmCloseAll(); });
+  window.addEventListener('resize', dmFitAll);
+
   function tick(){
     try{ applyDashFills(); updateSideStorage(); updatePriceFolders(); updateAreaFolders(); setupViewToggles(); }
     catch(e){ console.warn('drive-style tick skipped', e); }

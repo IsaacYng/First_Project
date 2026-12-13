@@ -234,8 +234,8 @@ window._setHHInvStatus = async (id, status) => {
     logActivity(status==='Sold' ? 'Marked Sold' : 'Status: '+status, 'hh_inventory', {...s, customerName});
     if(status==='Sold'){
       await maybePromptChalan(id, 'hh_inventory');
-      toast(`Unit marked as Sold${customerName?' — '+customerName:''} — moving to Inventory…`);
-      await autoTransferSoldHHToInventory(id, {...s, ...payload});
+      // Stays in HH Inventory (Sold tab). Use the row menu's "Transfer to Inventory" if you ever want it moved by hand.
+      toast(`Unit marked as Sold${customerName?' — '+customerName:''} — it stays in HH Inventory.`);
     } else {
       toast('Unit marked as '+status+(customerName?' — '+customerName:'')+'.');
     }

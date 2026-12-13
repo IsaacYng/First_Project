@@ -67,27 +67,6 @@ window.transferToHH = async (id) => {
   }catch(e){ toast('Error: '+friendlyError(e),'err'); }
 };
 
-// Same core steps as the manual transferToInventory() button above — proper
-// server-side S.N, Sold status/customer/soldAt/soldFrom carried over — just
-// without the confirm dialog, since this runs automatically right after
-// _setHHInvStatus marks a unit Sold rather than from a person clicking a
-// "Transfer" button on purpose.
-async function autoTransferSoldHHToInventory(id, s){
-  try{
-    const nextSn = await getAccurateNextSn('inventory');
-    const payload = {
-      sn: nextSn, model: s.model||'', chassis: s.chassis||'', engine: s.engine||'', regNo: s.regNo||'', color: s.color||'', makeYear: normalizeMakeYear(s.makeYear) || currentMakeYear(),
-      status: 'Sold', customerName: s.customerName||'', addedAt: new Date(),
-      soldAt: s.soldAt || new Date(), soldFrom: s.soldFrom || 'Mela/Event'
-    };
-    await addDoc(collection(db,'inventory'), payload);
-    await deleteDoc(doc(db,'hh_inventory', id));
-    logActivity('Auto-Transferred to Inventory', 'hh_inventory', { model: s.model, chassis: s.chassis, customerName: s.customerName });
-    invPageLimit = Math.max(invPageLimit, nextSn + 5);
-    loadLiveStock();
-  }catch(e){ console.error('autoTransferSoldHHToInventory failed', e); }
-}
-
 window.transferToInventory = async (id) => {
   const s = hhInvData.find(x=>x.id===id);
   if(!s){ toast('Unit not found.','err'); return; }
