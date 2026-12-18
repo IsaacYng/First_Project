@@ -187,6 +187,9 @@ window.restoreFromTrash = async (trashId)=>{
   });
   if(!ok) return;
   try{
+    if(typeof isUnitCol === 'function' && isUnitCol(t.originalCollection) && (await getDoc(doc(db, t.originalCollection, t.originalId))).exists()){
+      toast('Cannot restore: a unit with this chassis number is already in ' + label + '.', 'warn'); return;
+    }
     await setDoc(doc(db, t.originalCollection, t.originalId), t.data);
     await deleteDoc(doc(db,'trash',trashId));
     logActivity('Restored', t.originalCollection, t.data);

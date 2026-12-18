@@ -163,7 +163,7 @@ document.getElementById('priceImportExcelBtn').addEventListener('click', async (
   body.innerHTML = results.failed.map(f=>`
     <div class="px-4 py-2 flex items-center justify-between gap-3">
       <span class="text-slate-600 truncate">${escapeHtml(f.row.model || '(no model)')} — Price ${f.row.price || '(none)'}</span>
-      <span class="text-red-500 font-medium whitespace-nowrap">${f.reason}</span>
+      <span class="text-red-500 font-medium whitespace-nowrap">${escapeHtml(f.reason)}</span>
     </div>`).join('') || `<div class="px-4 py-3 text-slate-400">All rows imported successfully.</div>`;
   summary.classList.remove('hidden');
 

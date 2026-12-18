@@ -130,7 +130,7 @@ document.getElementById('hhImportExcelBtn').addEventListener('click', async ()=>
     row.model = masterBike ? masterBike.name : modelCheck.value;
     row.chassis = chassisCheck.value; row.engine = engineCheck.value; row.color = colorCheck.value;
     const myRaw = String(row.makeYear||'').trim();
-    if(myRaw && !normalizeMakeYear(myRaw)){ results.failed.push({row, reason: escapeHtml('Make Year "'+myRaw+'" is not valid — use 2000 to '+currentMakeYear()+' (no future years)')}); continue; }
+    if(myRaw && !normalizeMakeYear(myRaw)){ results.failed.push({row, reason: 'Make Year "'+myRaw+'" is not valid — use 2000 to '+currentMakeYear()+' (no future years)'}); continue; }
     const dupExisting = hhInvData.find(x=>normId(x.chassis)===normId(row.chassis) || normId(x.engine)===normId(row.engine));
     const dupInv = findInvCrossDuplicate(row.chassis, row.engine);
     const dupBatch = seenInBatch.find(r=>normId(r.chassis)===normId(row.chassis) || normId(r.engine)===normId(row.engine));
@@ -142,7 +142,7 @@ document.getElementById('hhImportExcelBtn').addEventListener('click', async ()=>
       continue;
     }
     try{
-      await addDoc(collection(db,"hh_inventory"),{
+      await createUnitDoc("hh_inventory",{
         sn: nextSn,
         model: row.model,
         chassis: row.chassis,
@@ -174,7 +174,7 @@ document.getElementById('hhImportExcelBtn').addEventListener('click', async ()=>
   body.innerHTML = results.failed.map(f=>`
     <div class="px-4 py-2 flex items-center justify-between gap-3">
       <span class="text-slate-600 truncate">${escapeHtml(f.row.model || '(no model)')} — ${escapeHtml(f.row.chassis || '(no chassis)')}</span>
-      <span class="text-red-500 font-medium whitespace-nowrap">${f.reason}</span>
+      <span class="text-red-500 font-medium whitespace-nowrap">${escapeHtml(f.reason)}</span>
     </div>`).join('') || `<div class="px-4 py-3 text-slate-400">All rows imported successfully.</div>`;
   summary.classList.remove('hidden');
 

@@ -53,7 +53,8 @@ window.transferToHH = async (id) => {
       status: isSold ? 'Sold' : 'Available', customerName: isSold ? (s.customerName||'') : '', addedAt: new Date()
     };
     if(isSold){ payload.soldAt = s.soldAt || new Date(); payload.soldFrom = s.soldFrom || 'Showroom'; }
-    await addDoc(collection(db,'hh_inventory'), payload);
+    const newRef = await createUnitDoc('hh_inventory', payload);
+    await relinkChalansToUnit(id, s.chassis, newRef.id);
     await deleteDoc(doc(db,'inventory', id));
     logActivity('Transferred to HH Inventory', 'inventory', { model: s.model, chassis: s.chassis, customerName: s.customerName });
     toast(`"${s.model}" moved to HH Inventory — S.N ${nextSn} assigned${isSold?' (Sold carried over)':''}.`);
@@ -88,7 +89,8 @@ window.transferToInventory = async (id) => {
       status: isSold ? 'Sold' : 'Available', customerName: isSold ? (s.customerName||'') : '', addedAt: new Date()
     };
     if(isSold){ payload.soldAt = s.soldAt || new Date(); payload.soldFrom = s.soldFrom || 'Mela/Event'; }
-    await addDoc(collection(db,'inventory'), payload);
+    const newRef = await createUnitDoc('inventory', payload);
+    await relinkChalansToUnit(id, s.chassis, newRef.id);
     await deleteDoc(doc(db,'hh_inventory', id));
     logActivity('Transferred to Inventory', 'hh_inventory', { model: s.model, chassis: s.chassis, customerName: s.customerName });
     toast(`"${s.model}" moved back to showroom Inventory — S.N ${nextSn} assigned${isSold?' (Sold carried over)':''}.`);

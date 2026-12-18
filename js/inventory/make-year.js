@@ -32,12 +32,12 @@ function makeYearChipHTML(u){            // display only — edit via the row's 
 }
 
 /* ── tiny modal ── */
-function myModal({ title, bodyHTML, okText, onOk }){
+function myModal({ title, bodyHTML, okText, onOk, cancelText = 'Cancel', wide = false }){
   const ov = document.createElement('div');
   ov.className = 'my-overlay';
-  ov.innerHTML = `<div class="my-box" role="dialog" aria-modal="true">
+  ov.innerHTML = `<div class="my-box${wide ? ' wide' : ''}" role="dialog" aria-modal="true">
     <div class="my-title">${title}</div><div class="my-body">${bodyHTML}</div>
-    <div class="my-actions"><button type="button" class="my-btn" data-x="cancel">Cancel</button><button type="button" class="my-btn pri" data-x="ok">${okText}</button></div></div>`;
+    <div class="my-actions"><button type="button" class="my-btn" data-x="cancel">${cancelText}</button><button type="button" class="my-btn pri" data-x="ok">${okText}</button></div></div>`;
   const close = () => ov.remove();
   ov.addEventListener('click', async e => {
     if(e.target === ov || e.target.dataset.x === 'cancel') return close();
@@ -58,9 +58,11 @@ window.openMakeYearEdit = function(col, id){
   const cur = normalizeMakeYear(u.makeYear) || currentMakeYear();
   // A chalan was made from a unit: offer to keep that unit's year in step with the corrected one.
   let unit = null, unitCol = null;
-  if(isChalan && u.unitId){
-    unit = invData.find(x => x.id === u.unitId); unitCol = unit ? 'inventory' : null;
-    if(!unit){ unit = hhInvData.find(x => x.id === u.unitId); unitCol = unit ? 'hh_inventory' : null; }
+  if(isChalan){
+    const ck = chalanChassisKey(u.chassis);
+    const hit = x => (u.unitId && x.id === u.unitId) || (ck && chalanChassisKey(x.chassis) === ck);
+    unit = invData.find(hit); unitCol = unit ? 'inventory' : null;
+    if(!unit){ unit = hhInvData.find(hit); unitCol = unit ? 'hh_inventory' : null; }
   }
   const ov = myModal({
     title: 'Make Year',
@@ -126,7 +128,7 @@ function refreshMyBanner(){
     b.querySelector('span').textContent = need + ' unit(s) have no valid Make Year (missing or in the future).';
   });
 }
-setInterval(refreshMyBanner, 3000);
+setInterval(() => { if(!document.hidden) refreshMyBanner(); }, 3000);
 
 /* default for the "add unit" forms */
 ['sMakeYear', 'hhMakeYear', 'chalanMfdDate'].forEach(id => { const el = document.getElementById(id); if(!el) return; el.min = MAKE_YEAR_MIN; el.max = currentMakeYear(); if(id !== 'chalanMfdDate' && !el.value) el.value = currentMakeYear(); });
@@ -195,4 +197,4 @@ function syncStockYearCards(){
     if(box.dataset.h !== html){ box.dataset.h = html; box.innerHTML = html; box.style.display = html ? '' : 'none'; }
   });
 }
-setInterval(() => { try{ syncYearFilters(); syncStockYearCards(); }catch(e){} }, 1500);
+setInterval(() => { if(document.hidden) return; try{ syncYearFilters(); syncStockYearCards(); }catch(e){} }, 1500);

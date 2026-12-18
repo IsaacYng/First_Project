@@ -137,7 +137,7 @@ window._toggleKebab = (btn, type, id) => {
     // If this exact unit already has a Chalan on file, offer Re-print
     // instead of opening a fresh form — that form would otherwise let
     // staff generate a second, duplicate Chalan record for the same bike.
-    const existingChalanHH = chalanData.find(c=>c.unitId===id);
+    const existingChalanHH = findChalanForUnit(id, 'hh_inventory');
     const chalanAction = isFinalized
       ? [existingChalanHH
           ? { label:'Re-print Delivery Challan', icon:'fa-print', onClick:()=>window.reprintChalan(existingChalanHH.id) }
@@ -154,6 +154,7 @@ window._toggleKebab = (btn, type, id) => {
       ...hhActions,
       ...chalanAction,
       ...transferAction,
+      ...(lastEditLabel(hhInvData.find(x=>x.id===id)) ? [{ label: lastEditLabel(hhInvData.find(x=>x.id===id)), icon:'fa-clock-rotate-left', onClick:()=>{} }] : []),
       { label:'Edit Make Year', icon:'fa-calendar-days', onClick:()=>window.openMakeYearEdit('hh_inventory', id) },
       { label:'Edit', icon:'fa-pen', onClick:()=>window._editHHInv(id) },
       { label:'Delete', icon:'fa-trash-can', danger:true, onClick:()=>window._deleteEntry('hh_inventory', id) }
@@ -195,7 +196,7 @@ window._toggleKebab = (btn, type, id) => {
     // the floor as Available or Booked.
     // Same duplicate-prevention as HH Inventory — if a Chalan already
     // exists for this unit, jump straight to reprinting it.
-    const existingChalanInv = chalanData.find(c=>c.unitId===id);
+    const existingChalanInv = findChalanForUnit(id, 'inventory');
     const chalanAction = isFinalized
       ? [existingChalanInv
           ? { label:'Re-print Delivery Challan', icon:'fa-print', onClick:()=>window.reprintChalan(existingChalanInv.id) }
@@ -211,6 +212,7 @@ window._toggleKebab = (btn, type, id) => {
       ...hhActions,
       ...chalanAction,
       ...transferAction,
+      ...(lastEditLabel(invData.find(x=>x.id===id)) ? [{ label: lastEditLabel(invData.find(x=>x.id===id)), icon:'fa-clock-rotate-left', onClick:()=>{} }] : []),
       { label:'Edit Make Year', icon:'fa-calendar-days', onClick:()=>window.openMakeYearEdit('inventory', id) },
       { label:'Edit', icon:'fa-pen', onClick:()=>window._editInventory(id) },
       { label:'Delete', icon:'fa-trash-can', danger:true, onClick:()=>window._deleteEntry('inventory', id) }

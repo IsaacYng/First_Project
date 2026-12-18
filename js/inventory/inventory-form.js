@@ -72,7 +72,12 @@ document.getElementById('saveStockBtn').addEventListener('click',async()=>{
       // Stamp the sale only on the transition into Sold, so re-saving an
       // already-sold unit never rewrites its original sale date.
       if(newStatus==='Sold' && prev.status!=='Sold'){ invPayload.soldAt = new Date(); invPayload.soldFrom = prev.soldFrom || 'Showroom'; }
-      await updateDoc(doc(db,"inventory",currentEditInvId), invPayload);
+      // Chassis-keyed unit + the chassis was edited -> the document moves to the new id (chalans re-linked).
+      if(currentEditInvId === unitDocId(prev.chassis) && unitDocId(chassis) && unitDocId(chassis) !== currentEditInvId){
+        await renameUnitDoc('inventory', currentEditInvId, invPayload, prev.chassis);
+      } else {
+        await updateDoc(doc(db,"inventory",currentEditInvId), invPayload);
+      }
       logActivity('Updated', 'inventory', { model: modelName, chassis });
       toast('Unit updated!');
       window.cancelInvEdit();
@@ -85,7 +90,7 @@ document.getElementById('saveStockBtn').addEventListener('click',async()=>{
       const addCustomer = document.getElementById('sCustomerName').value.trim();
       const newDoc = {sn:nextSn,model:modelName,chassis,engine,regNo,color,status:addStatus,customerName:addCustomer,area:(document.getElementById('sArea').value||'Workshop'),makeYear:(makeYear||currentMakeYear()),addedAt:new Date()};
       if(addStatus==='Sold'){ newDoc.soldAt = new Date(); newDoc.soldFrom = 'Showroom'; }
-      await addDoc(collection(db,"inventory"), newDoc);
+      await createUnitDoc("inventory", newDoc);
       logActivity('Added', 'inventory', { model: modelName, chassis, sn: nextSn });
       ['sRegNo','sChassis','sEngine','sColor','sCustomerName'].forEach(id=>document.getElementById(id).value='');
       document.getElementById('sStatus').value='Available';

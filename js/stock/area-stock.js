@@ -286,63 +286,6 @@ function renderAreaStockTable(){
   body.innerHTML = rows.join('');
 }
 
-function _oldAreaStockRenderUnused(){
-  const workshopArea = findWorkshopArea();
-  const models = [], byModel = {}, rows = [], pendingAreaFocus = null;
-  models.forEach(m=>{
-    Object.entries(byModel[m].colours).sort((a,b)=>b[1]-a[1]).forEach(([c,available])=>{
-      const key = areaStockKey(m,c);
-      const saved = areaStockMap[key]?.areas || {};
-      const sumEnteredNonWorkshop = stockAreas.reduce((s,a)=> (workshopArea && a.id===workshopArea.id) ? s : s + (Number(saved[a.name])||0), 0);
-      // Any stock not explicitly assigned elsewhere defaults to Workshop — nothing
-      // gets silently lost, and no area combo can ever exceed the real stock count.
-      const unallocated = Math.max(0, available - sumEnteredNonWorkshop);
-      // View-only display uses the capped/scaled breakdown so a unit that
-      // just got Sold / HH Hidden elsewhere doesn't keep showing as sitting
-      // in an area it's no longer actually in.
-      const { perArea: displayPerArea } = computeAreaBreakdown(available, saved, workshopArea);
-
-      const cells = stockAreas.map(a=>{
-        const raw = Number(saved[a.name])||0;
-        const isWorkshop = workshopArea && a.id===workshopArea.id;
-        const thLabel = escapeHtml(a.name||'');
-        if(isWorkshop){
-          // Workshop is always the computed leftover — shown, never typed into.
-          return `<td class="px-3 py-2 text-center text-sm font-semibold text-slate-700" data-th="${thLabel}">${displayPerArea[a.name] ?? unallocated}</td>`;
-        }
-        if(areaEditMode){
-          const maxForThis = Math.max(raw, available - sumEnteredNonWorkshop + raw);
-          const mEsc = escapeJsAttr(m), cEsc = escapeJsAttr(c), aEsc = escapeJsAttr(a.name);
-          return `<td class="px-3 py-2 text-center" data-th="${thLabel}">
-            <input type="number" min="0" max="${maxForThis}" class="area-qty-input" value="${raw}"
-              data-model="${escapeHtml(m)}" data-color="${escapeHtml(c)}" data-area="${escapeHtml(a.name||'')}"
-              onfocus="this.select()" onkeydown="handleAreaKey(event,this)"
-              onchange="saveAreaQty('${mEsc}','${cEsc}','${aEsc}', this.value, this);">
-          </td>`;
-        }
-        return `<td class="px-3 py-2 text-center text-sm font-semibold text-slate-700" data-th="${thLabel}">${displayPerArea[a.name] ?? raw}</td>`;
-      }).join('');
-
-      rows.push(`<tr class="border-b border-slate-100">
-        <td class="px-4 py-2.5 font-bold text-slate-800 text-sm whitespace-nowrap" data-th="Model">${escapeHtml(m)}</td>
-        <td class="px-4 py-2.5" data-th="Colour"><span class="flex items-center gap-1.5 text-sm text-slate-600"><span class="colour-dot" style="background:${colourHex(c)}"></span>${escapeHtml(c)}</span></td>
-        ${cells}
-        <td class="px-3 py-2 text-center" data-th="Row Total"><span class="area-total-chip">${available}</span></td>
-      </tr>`);
-    });
-  });
-  body.innerHTML = rows.join('');
-
-  if(pendingAreaFocus){
-    try{
-      const sel = `.area-qty-input[data-model="${CSS.escape(pendingAreaFocus.model)}"][data-color="${CSS.escape(pendingAreaFocus.color)}"][data-area="${CSS.escape(pendingAreaFocus.area)}"]`;
-      const el = body.querySelector(sel);
-      if(el){ el.focus(); el.select(); }
-    }catch(e){ /* ignore selector edge cases */ }
-    pendingAreaFocus = null;
-  }
-}
-
 let pendingAreaFocus = null;
 
 window.handleAreaKey = function(e, el){

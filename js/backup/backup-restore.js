@@ -63,6 +63,7 @@ window.downloadFullBackup = ()=>{
     XLSX.writeFile(wb, `dos_full_backup_${new Date().toISOString().slice(0,10)}.xlsx`);
     logActivity('Full Backup Downloaded', 'settings', { model: `${wb.SheetNames.length} sheet(s)` });
     toast(`Backup downloaded — ${wb.SheetNames.length} sheet(s).`);
+    if(typeof recordBackupDone === 'function') recordBackupDone();
   }catch(e){
     toast('Backup failed: '+friendlyError(e),'err');
   }finally{
@@ -133,7 +134,8 @@ document.getElementById('restoreBackupBtn')?.addEventListener('click', async ()=
     for(const row of rows){
       if(limitCheck && !limitCheck()){ failed += rows.length - added - failed; break; }
       try{
-        await addDoc(collection(db, colName), {...mapRow(row), sn: nextSn, addedAt: new Date()});
+        const rec = {...mapRow(row), sn: nextSn, addedAt: new Date()};
+        if(isUnitCol(colName)) await createUnitDoc(colName, rec); else await addDoc(collection(db, colName), rec);
         nextSn++; added++;
       }catch(e){ failed++; }
     }

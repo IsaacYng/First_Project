@@ -239,6 +239,7 @@
   window.addEventListener('resize', dmFitAll);
 
   function tick(){
+    if(document.hidden) return;                       // nothing to refresh while the tab is in the background
     try{ applyDashFills(); updateSideStorage(); updatePriceFolders(); updateAreaFolders(); setupViewToggles(); }
     catch(e){ console.warn('drive-style tick skipped', e); }
   }

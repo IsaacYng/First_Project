@@ -13,6 +13,29 @@ let chalanData = [];
 
 let chalanUnsub = null;
 
+/* ── Which chalan(s) belong to a unit? ─────────────────────────────────────
+   A transfer between Inventory and HH Inventory creates a NEW document (new id), so a chalan's
+   `unitId` goes stale. The chassis number never changes, so it is the second key. */
+function chalanChassisKey(v){ return String(v == null ? '' : v).trim().toUpperCase(); }
+function chalansForUnit(unit){
+  if(!unit) return [];
+  const ck = chalanChassisKey(unit.chassis);
+  return chalanData.filter(c => (unit.id && c.unitId === unit.id) || (ck && chalanChassisKey(c.chassis) === ck));
+}
+// chalanData is newest-first, so the first match is the latest chalan; an exact id match wins over a chassis match.
+function findChalanForUnit(unitId, col){
+  const list = col === 'hh_inventory' ? hhInvData : invData;
+  const unit = list.find(x => x.id === unitId);
+  return chalanData.find(c => c.unitId === unitId) || chalansForUnit(unit)[0] || null;
+}
+// After a transfer: point the unit's chalan(s) at the new document.
+async function relinkChalansToUnit(oldId, chassis, newId){
+  try{
+    const hits = chalansForUnit({ id: oldId, chassis }).filter(c => c.unitId !== newId);
+    for(const c of hits) await updateDoc(doc(db, 'chalans', c.id), { unitId: newId });
+  }catch(e){ console.warn('relinkChalansToUnit failed (the chassis match still finds the chalan)', e); }
+}
+
 const CHALAN_RETENTION_DAYS = 365;
 
 function loadChalans(){

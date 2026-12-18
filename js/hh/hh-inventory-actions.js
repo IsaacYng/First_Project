@@ -154,7 +154,11 @@ document.getElementById('saveHHInvBtn').addEventListener('click', async()=>{
         hhPayload.soldFrom = hhNewSoldFrom || prevHH.soldFrom || 'Mela/Event';
         if(prevHH.status!=='Sold') hhPayload.soldAt = new Date();
       }
-      await updateDoc(doc(db,"hh_inventory",currentEditHHInvId), hhPayload);
+      if(currentEditHHInvId === unitDocId(prevHH.chassis) && unitDocId(chassis) && unitDocId(chassis) !== currentEditHHInvId){
+        await renameUnitDoc('hh_inventory', currentEditHHInvId, hhPayload, prevHH.chassis);
+      } else {
+        await updateDoc(doc(db,"hh_inventory",currentEditHHInvId), hhPayload);
+      }
       logActivity('Updated', 'hh_inventory', { model: modelName, chassis });
       toast('HH unit updated!');
       window.cancelHHInvEdit();
@@ -165,7 +169,7 @@ document.getElementById('saveHHInvBtn').addEventListener('click', async()=>{
       const hhAddSoldFrom = document.getElementById('hhSoldFrom').value.trim();
       const hhNewDoc = {sn:nextSn,model:modelName,chassis,engine,regNo,color,eventName,owner,ownerName,status:hhAddStatus,customerName:hhAddCustomer,makeYear:(hhMakeYear||currentMakeYear()),addedAt:new Date()};
       if(hhAddStatus==='Sold'){ hhNewDoc.soldAt = new Date(); hhNewDoc.soldFrom = hhAddSoldFrom || 'Mela/Event'; }
-      await addDoc(collection(db,"hh_inventory"), hhNewDoc);
+      await createUnitDoc("hh_inventory", hhNewDoc);
       logActivity('Added', 'hh_inventory', { model: modelName, chassis, sn: nextSn });
       ['hhChassis','hhEngine','hhRegNo','hhColor','hhOwnerName','hhCustomerName','hhSoldFrom'].forEach(id=>document.getElementById(id).value='');
       const evField = document.getElementById('hhEventName');

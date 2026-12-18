@@ -76,6 +76,7 @@ function setPrintPageOrientation(orientation){
 
 function friendlyError(e){
   const code = (e && e.code) || '';
+  if(code === 'duplicate-chassis') return e.message;
   const map = {
     'auth/wrong-password': 'That password is incorrect.',
     'auth/user-not-found': 'No account found with that email.',

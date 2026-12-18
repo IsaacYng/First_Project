@@ -95,20 +95,28 @@ window.bulkTransferSelectedInv = async ()=>{
   try{
     const targets = ids.map(id=>invData.find(x=>x.id===id)).filter(Boolean);
     let nextSn = await getAccurateNextSn('hh_inventory');
-    for(let i=0;i<targets.length;i+=200){
-      const chunk = targets.slice(i, i+200);
+    let skippedDup = 0;
+    for(let i=0;i<targets.length;i+=100){
+      const raw = targets.slice(i, i+100);
+      // a chassis that already has a document in the target list would be overwritten -> skip + report it
+      const hits = await Promise.all(raw.map(s => unitDocId(s.chassis) ? getDoc(doc(db,'hh_inventory', unitDocId(s.chassis))) : null));
+      const chunk = raw.filter((s, j) => !(hits[j] && hits[j].exists()));
+      skippedDup += raw.length - chunk.length;
       const batch = writeBatch(db);
       chunk.forEach((s, j)=>{
         // Copy the WHOLE unit so status/soldAt/customer/price all survive;
         // only the S.N changes to fit the target list.
         const { id, ...rest } = s;
-        batch.set(doc(collection(db,'hh_inventory')), { ...rest, sn: nextSn + i + j });
+        const nref = unitDocId(rest.chassis) ? doc(db,'hh_inventory', unitDocId(rest.chassis)) : doc(collection(db,'hh_inventory'));
+        batch.set(nref, { ...rest, sn: nextSn + i + j });
+        chalansForUnit(s).forEach(c => batch.update(doc(db,'chalans', c.id), { unitId: nref.id }));   // keep the chalan linked
         batch.delete(doc(db,'inventory', s.id));
       });
       await batch.commit();
     }
-    logActivity('Bulk Transferred to HH Inventory', 'inventory', { model: `${targets.length} unit(s)` });
-    toast(`${targets.length} unit(s) moved to HH Inventory.`);
+    const movedN = targets.length - skippedDup;
+    logActivity('Bulk Transferred to HH Inventory', 'inventory', { model: `${movedN} unit(s)` });
+    toast(`${movedN} unit(s) moved to HH Inventory.` + (skippedDup ? ` ${skippedDup} skipped — that chassis already exists in HH Inventory.` : ''), skippedDup ? 'warn' : undefined);
     selectedInvIds.clear(); setInvSelectMode(false);
     hhPageLimit = Math.max(hhPageLimit, nextSn + targets.length + 5);
     loadHHInventory();
@@ -129,21 +137,29 @@ window.bulkTransferSelectedHH = async ()=>{
   try{
     const targets = ids.map(id=>hhInvData.find(x=>x.id===id)).filter(Boolean);
     let nextSn = await getAccurateNextSn('inventory');
-    for(let i=0;i<targets.length;i+=200){
-      const chunk = targets.slice(i, i+200);
+    let skippedDup = 0;
+    for(let i=0;i<targets.length;i+=100){
+      const raw = targets.slice(i, i+100);
+      // a chassis that already has a document in the target list would be overwritten -> skip + report it
+      const hits = await Promise.all(raw.map(s => unitDocId(s.chassis) ? getDoc(doc(db,'inventory', unitDocId(s.chassis))) : null));
+      const chunk = raw.filter((s, j) => !(hits[j] && hits[j].exists()));
+      skippedDup += raw.length - chunk.length;
       const batch = writeBatch(db);
       chunk.forEach((s, j)=>{
         // Copy the WHOLE unit (status, soldAt, soldFrom, customer, price,
         // everything) — only the S.N changes so it slots into the target
         // list. Cherry-picking fields here is what dropped sold details.
         const { id, ...rest } = s;
-        batch.set(doc(collection(db,'inventory')), { ...rest, sn: nextSn + i + j });
+        const nref = unitDocId(rest.chassis) ? doc(db,'inventory', unitDocId(rest.chassis)) : doc(collection(db,'inventory'));
+        batch.set(nref, { ...rest, sn: nextSn + i + j });
+        chalansForUnit(s).forEach(c => batch.update(doc(db,'chalans', c.id), { unitId: nref.id }));   // keep the chalan linked
         batch.delete(doc(db,'hh_inventory', s.id));
       });
       await batch.commit();
     }
-    logActivity('Bulk Transferred to Inventory', 'hh_inventory', { model: `${targets.length} unit(s)` });
-    toast(`${targets.length} unit(s) moved to Inventory.`);
+    const movedN = targets.length - skippedDup;
+    logActivity('Bulk Transferred to Inventory', 'hh_inventory', { model: `${movedN} unit(s)` });
+    toast(`${movedN} unit(s) moved to Inventory.` + (skippedDup ? ` ${skippedDup} skipped — that chassis already exists in Inventory.` : ''), skippedDup ? 'warn' : undefined);
     selectedHHInvIds.clear(); setHHInvSelectMode(false);
     invPageLimit = Math.max(invPageLimit, nextSn + targets.length + 5);
     loadLiveStock();
