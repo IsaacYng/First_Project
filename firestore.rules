@@ -55,6 +55,17 @@ service cloud.firestore {
                     || (isActive() && resource.data.at < request.time - duration.value(6, 'd'));
     }
 
+
+    // ── App error log (written by the safety net in js/core/safety-net.js) ──
+    match /client_errors/{id} {
+      allow create: if isActive()
+                    && request.resource.data.keys().hasOnly(['kind','message','source','line','col','stack','page','version','uid','email','user','ua','at'])
+                    && request.resource.data.message is string && request.resource.data.message.size() <= 400
+                    && request.resource.data.uid == request.auth.uid;
+      allow read, delete: if isOwner();
+      allow update: if false;
+    }
+
     // ── Master-only sections (UI already hides them from normal IDs) ──
     // (Accessories is open to every active team member.)
     match /finance_schemes/{id}    { allow read: if isActive(); allow write: if isOwner(); }

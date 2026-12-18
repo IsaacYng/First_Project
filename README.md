@@ -175,3 +175,16 @@ Rules, App Check, CSP and library changes are described in `SECURITY-SETUP.md`. 
 
 ## PDF preview fix (build 20261211q)
 - Document Vault previews PDFs with an `<embed>`, which is governed by the CSP's `object-src` — it was `'none'`, so PDFs previewed blank. `object-src` / `frame-src` now allow Firebase Storage URLs (`firebasestorage.googleapis.com`, `*.firebasestorage.app`) and `data:` / `blob:` (older inline files). Anything else stays blocked.
+
+## Pre-publish audit (build 20261213a)
+See `PUBLISH-CHECKLIST.md`. Audit fixes: removed a stray file (`indow.cancelInvEdit=()=>{p`) and a dead 56-line function from `area-stock.js`; import failure reasons are escaped where displayed; background polling pauses while the tab is hidden; `robots.txt` + `noindex` (admin panel must not be indexed); `tools/bump-version.js` for the cache-busting version.
+
+## Chalan stays linked after a transfer (build see version.json)
+- A transfer between Inventory and HH Inventory creates a new document (new id), so a chalan's `unitId` went stale and the unit's menu offered "Delivery Challan" (new) instead of "Re-print". Now: `findChalanForUnit()` / `chalansForUnit()` (js/chalan/chalan-data.js) match a unit's chalan by id **or chassis number**; single and bulk transfers also re-point the chalan's `unitId` at the new document (`relinkChalansToUnit`, or inside the bulk batch). Already-transferred units work immediately through the chassis match.
+
+## Safety net + chassis ids + tests (this release)
+1. **Backup reminder** — Master sees a banner on the Dashboard when the last backup is missing or 7+ days old (red at 14+). Date kept in `settings/backup`; shown on the Storage page too. (`js/core/safety-net.js`)
+2. **App error log** — uncaught errors / failed promises are written to `client_errors` (max 20 per session, noise filtered, 30-day auto-clean); Master reads them under Activity Log → *App errors*. Needs the updated `firestore.rules`.
+3. **Edit stamps** — every write to `inventory` / `hh_inventory` records `updatedBy` + `updatedAt` (new units also `createdBy`). Wrapper around `updateDoc/setDoc/addDoc/writeBatch`; the unit's 3-dot menu shows "Last edit: Ram · 3 days ago".
+4. **Chassis = document id** (`js/inventory/unit-ids.js`) — new units are created in a transaction under their chassis number, so the same chassis can't exist twice in one list; transfers keep the id; editing a chassis moves the document and re-links chalans; trash restore refuses to overwrite. Old units convert via the Master banner (backup first; chalans re-linked; conflicts skipped).
+5. **Tests** — `npm install && npm test` (node:test + jsdom, in-memory Firestore in `tests/_helpers.js`).
