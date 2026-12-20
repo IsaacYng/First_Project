@@ -22,7 +22,7 @@ window.downloadFullBackup = ()=>{
     addSheet('Inventory', invData.map(s=>({
       'S.N':s.sn||'', 'Model':s.model||'', 'Chassis':s.chassis||'', 'Engine':s.engine||'', 'RegNo':s.regNo||'',
       'Colour':s.color||'', 'Make Year':s.makeYear||'', 'Status':s.status||'', 'Customer':s.customerName||'', 'Sold From':s.soldFrom||'',
-      'Sold Date':fmtDate(s.soldAt), 'Added Date':fmtDate(s.addedAt), 'HH Flag':s.hhFlag||''
+      'Sold Date':fmtDate(s.soldAt), 'Added Date':fmtDate(s.addedAt), 'HH Flag':s.hhFlag||'', 'Area':s.area||'Workshop', 'Days in Stock':_xlDaysInStock(s)
     })));
     addSheet('HH Inventory', hhInvData.map(s=>({
       'S.N':s.sn||'', 'Model':s.model||'', 'Chassis':s.chassis||'', 'Engine':s.engine||'', 'RegNo':s.regNo||'',

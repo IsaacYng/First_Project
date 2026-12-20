@@ -140,7 +140,9 @@ function lastEditLabel(unit){
 (function(){
   const isUnitPath = p => typeof p === 'string' && /^(inventory|hh_inventory)(\/[^/]+)?$/.test(p);
   const plain = d => d && typeof d === 'object' && !Array.isArray(d);
-  const stamped = (path, data, isNew) => (!window.__noStamp && isUnitPath(path) && plain(data) && !('updatedAt' in data)) ? { ...data, ...unitStamp(isNew) } : data;
+  // Renumbering (S.N shifts after a delete / Fix Numbering) writes { sn } only — that is not somebody editing the unit.
+  const onlySn = d => Object.keys(d).every(k => k === 'sn');
+  const stamped = (path, data, isNew) => (!window.__noStamp && isUnitPath(path) && plain(data) && !('updatedAt' in data) && !onlySn(data)) ? { ...data, ...unitStamp(isNew) } : data;
   function patch(){
     if(!window.updateDoc || !window.setDoc || !window.addDoc || !window.writeBatch) return false;
     if(window.updateDoc.__stamped) return true;

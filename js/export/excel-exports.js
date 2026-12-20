@@ -6,6 +6,26 @@
    ========================================================================== */
 'use strict';
 
+/* ─── Shared helpers for export columns (Entry Date / Days in Stock / Area) ─── */
+function _xlToDate(v){
+  if(!v) return null;
+  const d = v.toDate ? v.toDate() : new Date(v);
+  return isNaN(d.getTime()) ? null : d;
+}
+function _xlEntryDate(u){
+  const d = _xlToDate(u.addedAt);
+  return d ? d.toLocaleDateString('en-GB') : '';
+}
+// Days in stock: for sold units, counts from entry to the sold date (if known);
+// otherwise from entry to today.
+function _xlDaysInStock(u){
+  const added = _xlToDate(u.addedAt);
+  if(!added) return '';
+  const isSold = u.status==='Sold' || u.hhFlag==='Hide';
+  const end = (isSold && _xlToDate(u.soldAt)) || new Date();
+  return Math.max(0, Math.floor((end.getTime() - added.getTime()) / 86400000));
+}
+
 /* ─── Excel Export (current view — respects active filter/search) ─── */
 window.exportInventoryToExcel = ()=>{
   const list = getFilteredInv();
@@ -18,12 +38,15 @@ window.exportInventoryToExcel = ()=>{
     'Engine No': s.engine||'',
     'Reg. No': s.regNo||'',
     'Colour': s.color||'', 'Make Year': s.makeYear||'',
+    'Area': s.area||'Workshop',
     'Status': s.hhFlag==='Hide' ? 'Sold (HH Hide)' : (s.status||'Available'),
     'HH Flag': s.hhFlag||'',
-    'Customer': s.customerName||''
+    'Customer': s.customerName||'',
+    'Entry Date': _xlEntryDate(s),
+    'Days in Stock': _xlDaysInStock(s)
   }));
   const ws = XLSX.utils.json_to_sheet(rows);
-  ws['!cols'] = [{wch:6},{wch:26},{wch:20},{wch:16},{wch:18},{wch:16},{wch:16},{wch:10},{wch:22}];
+  ws['!cols'] = [{wch:6},{wch:26},{wch:20},{wch:16},{wch:18},{wch:12},{wch:10},{wch:14},{wch:12},{wch:14},{wch:22},{wch:12},{wch:13}];
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Inventory');
   XLSX.writeFile(wb, `inventory_export_${new Date().toISOString().slice(0,10)}.xlsx`);
@@ -43,10 +66,12 @@ window.exportHHInventoryToExcel = ()=>{
     'Event / Mela': s.eventName||'',
     'Owner': s.owner==='other' ? (s.ownerName||'Other') : (s.owner==='hh' ? 'HH' : 'Dealer'),
     'Status': s.status||'Available',
-    'Customer': s.customerName||''
+    'Customer': s.customerName||'',
+    'Entry Date': _xlEntryDate(s),
+    'Days in Stock': _xlDaysInStock(s)
   }));
   const ws = XLSX.utils.json_to_sheet(rows);
-  ws['!cols'] = [{wch:6},{wch:26},{wch:20},{wch:18},{wch:16},{wch:20},{wch:18},{wch:12},{wch:22}];
+  ws['!cols'] = [{wch:6},{wch:26},{wch:20},{wch:18},{wch:12},{wch:10},{wch:20},{wch:14},{wch:12},{wch:22},{wch:12},{wch:13}];
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'HH Inventory');
   XLSX.writeFile(wb, `hh_inventory_export_${new Date().toISOString().slice(0,10)}.xlsx`);
@@ -82,10 +107,13 @@ window.exportAllInventoryToExcel = ()=>{
     'Colour': s.color||'', 'Make Year': s.makeYear||'',
     'Status': s.__source==='Inventory' ? (s.hhFlag==='Hide' ? 'Sold (HH Hide)' : (s.status||'Available')) : (s.status||'Available'),
     'Customer': s.customerName||'',
+    'Area': s.__source==='Inventory' ? (s.area||'Workshop') : '',
+    'Entry Date': _xlEntryDate(s),
+    'Days in Stock': _xlDaysInStock(s),
     'Duplicate': s.__isDup ? 'Yes' : ''
   }));
   const ws = XLSX.utils.json_to_sheet(rows);
-  ws['!cols'] = [{wch:12},{wch:6},{wch:10},{wch:26},{wch:20},{wch:16},{wch:18},{wch:16},{wch:18},{wch:22},{wch:10}];
+  ws['!cols'] = [{wch:12},{wch:6},{wch:10},{wch:26},{wch:20},{wch:16},{wch:18},{wch:12},{wch:10},{wch:14},{wch:22},{wch:12},{wch:12},{wch:13},{wch:10}];
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'All Inventory');
   XLSX.writeFile(wb, `all_inventory_export_${new Date().toISOString().slice(0,10)}.xlsx`);

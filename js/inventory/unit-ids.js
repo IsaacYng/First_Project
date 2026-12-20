@@ -19,6 +19,12 @@ function unitDocId(chassis){
   if(!k || k === '.' || k === '..' || /^__.*__$/.test(k) || k.length > 200) return null;
   return k;
 }
+function offlineError(e){
+  if(e && (e.code === 'unavailable' || e.code === 'failed-precondition' || /offline|network|unavailable/i.test(e.message || ''))){
+    const o = new Error('No internet connection — nothing was saved. Reconnect and try again.'); o.code = 'offline'; return o;
+  }
+  return e;
+}
 function duplicateChassisError(chassis, col){
   const e = new Error('Chassis ' + String(chassis).trim() + ' already exists in ' + unitColLabel(col) + '.');
   e.code = 'duplicate-chassis'; return e;
@@ -30,11 +36,13 @@ async function createUnitDoc(col, payload){
   const data = { ...payload, ...unitStamp(true) };
   if(!id) return addDoc(collection(db, col), data);                // no chassis typed -> old behaviour (random id)
   const ref = doc(db, col, id);
-  await runTransaction(db, async tx => {
-    const snap = await tx.get(ref);
-    if(snap.exists()) throw duplicateChassisError(payload.chassis, col);
-    tx.set(ref, data);
-  });
+  try{
+    await runTransaction(db, async tx => {
+      const snap = await tx.get(ref);
+      if(snap.exists()) throw duplicateChassisError(payload.chassis, col);
+      tx.set(ref, data);
+    });
+  }catch(e){ throw offlineError(e); }
   return ref;
 }
 
@@ -43,13 +51,15 @@ async function renameUnitDoc(col, oldId, changes, oldChassis){
   const newId = unitDocId(changes.chassis);
   if(!newId || newId === oldId){ await updateDoc(doc(db, col, oldId), changes); return doc(db, col, oldId); }
   const oldRef = doc(db, col, oldId), newRef = doc(db, col, newId);
-  await runTransaction(db, async tx => {
-    const [o, n] = [await tx.get(oldRef), await tx.get(newRef)];
-    if(!o.exists()) throw new Error('That unit no longer exists.');
-    if(n.exists()) throw duplicateChassisError(changes.chassis, col);
-    tx.set(newRef, { ...o.data(), ...changes, ...unitStamp(false) });
-    tx.delete(oldRef);
-  });
+  try{
+    await runTransaction(db, async tx => {
+      const [o, n] = [await tx.get(oldRef), await tx.get(newRef)];
+      if(!o.exists()) throw new Error('That unit no longer exists.');
+      if(n.exists()) throw duplicateChassisError(changes.chassis, col);
+      tx.set(newRef, { ...o.data(), ...changes, ...unitStamp(false) });
+      tx.delete(oldRef);
+    });
+  }catch(e){ throw offlineError(e); }
   await relinkChalansToUnit(oldId, oldChassis, newId);
   return newRef;
 }
@@ -71,19 +81,31 @@ async function planUnitIdConversion(){
   }
   return { plan, skipped, already };
 }
+// A Firestore batch holds at most 500 operations; each unit costs 2 (set + delete) + 1 per chalan to re-link.
+function chunkPlanByOps(plan, maxOps = 400){
+  const chunks = []; let cur = [], ops = 0;
+  plan.forEach(p => {
+    const cost = 2 + chalansForUnit({ id: p.id, chassis: p.data.chassis }).length;
+    if(cur.length && ops + cost > maxOps){ chunks.push(cur); cur = []; ops = 0; }
+    cur.push(p); ops += cost;
+  });
+  if(cur.length) chunks.push(cur);
+  return chunks;
+}
 async function runUnitIdConversion(plan, onProgress){
   window.__noStamp = true;                                         // a housekeeping move is not somebody's "edit"
+  let done = 0;
   try{
-    for(let i = 0; i < plan.length; i += 100){
+    for(const chunk of chunkPlanByOps(plan)){
       const batch = writeBatch(db);
-      plan.slice(i, i + 100).forEach(p => {
+      chunk.forEach(p => {
         const { id, ...rest } = p.data;
         batch.set(doc(db, p.col, p.key), rest);
         chalansForUnit({ id: p.id, chassis: p.data.chassis }).forEach(c => batch.update(doc(db, 'chalans', c.id), { unitId: p.key }));
         batch.delete(doc(db, p.col, p.id));
       });
       await batch.commit();
-      if(onProgress) onProgress(Math.min(plan.length, i + 100), plan.length);
+      done += chunk.length; if(onProgress) onProgress(done, plan.length);
     }
   }finally{ window.__noStamp = false; }
 }

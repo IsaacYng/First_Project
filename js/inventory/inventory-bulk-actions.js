@@ -249,7 +249,7 @@ function exportUnitsToExcel(units, sheetName, filePrefix){
   const rows = units.map(s=>({
     'S.N': s.sn||'', 'Model': s.model||'', 'Chassis No': s.chassis||'', 'Engine No': s.engine||'',
     'Reg No': s.regNo||'', 'Colour': s.color||'', 'Make Year': s.makeYear||'', 'Status': s.status||'Available',
-    'Customer': s.customerName||'', 'Days In Stock': (stockAgeDays(s)??''), 'Owner': s.ownerName||s.owner||''
+    'Area': s.area||'', 'Customer': s.customerName||'', 'Entry Date': _xlEntryDate(s), 'Days In Stock': _xlDaysInStock(s), 'Owner': s.ownerName||s.owner||''
   }));
   const ws = XLSX.utils.json_to_sheet(rows);
   const wb = XLSX.utils.book_new();

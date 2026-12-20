@@ -100,11 +100,14 @@ window.fillMakeYearForOldUnits = async function(){
     bodyHTML: `<div class="my-sub"><b>${missing.length}</b> unit(s) have no valid Make Year (missing or in the future). Set them all to <b>${year}</b>? You can still change any unit afterwards.</div>`,
     okText: 'Set to ' + year,
     onOk: async () => {
-      for(let i = 0; i < missing.length; i += 400){
-        const batch = writeBatch(db);
-        missing.slice(i, i + 400).forEach(m => batch.update(doc(db, m.col, m.id), { makeYear: year }));
-        await batch.commit();
-      }
+      window.__noStamp = true;                                   // a bulk fill is housekeeping, not 200 individual edits
+      try{
+        for(let i = 0; i < missing.length; i += 400){
+          const batch = writeBatch(db);
+          missing.slice(i, i + 400).forEach(m => batch.update(doc(db, m.col, m.id), { makeYear: year }));
+          await batch.commit();
+        }
+      }finally{ window.__noStamp = false; }
       logActivity('Make year filled', 'inventory', { units: missing.length, makeYear: year });
       toast(missing.length + ' unit(s) set to ' + year);
       refreshMyBanner();
