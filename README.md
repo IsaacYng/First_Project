@@ -188,3 +188,10 @@ See `PUBLISH-CHECKLIST.md`. Audit fixes: removed a stray file (`indow.cancelInvE
 3. **Edit stamps** — every write to `inventory` / `hh_inventory` records `updatedBy` + `updatedAt` (new units also `createdBy`). Wrapper around `updateDoc/setDoc/addDoc/writeBatch`; the unit's 3-dot menu shows "Last edit: Ram · 3 days ago".
 4. **Chassis = document id** (`js/inventory/unit-ids.js`) — new units are created in a transaction under their chassis number, so the same chassis can't exist twice in one list; transfers keep the id; editing a chassis moves the document and re-links chalans; trash restore refuses to overwrite. Old units convert via the Master banner (backup first; chalans re-linked; conflicts skipped).
 5. **Tests** — `npm install && npm test` (node:test + jsdom, in-memory Firestore in `tests/_helpers.js`).
+
+## Post-publish review fixes
+- Events date picker: the real `<input type="date">` was visible next to the styled button (CSS only hid `<select>`); now hidden.
+- Edit stamps: renumbering (`{ sn }` only) and the bulk Make-Year fill no longer count as someone editing a unit.
+- Id conversion: batches are cut by operation count (≤ 400), not by unit count, so a unit with many chalans can't exceed Firestore's 500-op limit.
+- Adding / renaming a unit offline now says "No internet connection — nothing was saved" (transactions need a connection).
+- `tests/regressions.test.js` has one test per bug above.

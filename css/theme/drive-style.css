@@ -287,3 +287,7 @@ select.my-year-filter:focus{ outline:none; border-color:#0B8790; box-shadow:0 0 
 .ce-meta{ font-size:11.5px; color:#5B6B7B; margin-top:2px; word-break:break-all; }
 .ce-btn{ display:inline-flex; align-items:center; gap:8px; height:40px; padding:0 14px; border-radius:12px; border:1.5px solid #E7C3C3; background:#FFF5F5; color:#9B1C1C; font-weight:800; font-size:13px; cursor:pointer; min-height:0; font-family:inherit; }
 .ce-count{ min-width:22px; padding:1px 7px; border-radius:99px; background:#D92D20; color:#fff; font-size:11px; text-align:center; }
+
+/* The date picker keeps the real <input type="date"> as the source of truth — it must be invisible, like the <select> in a .cs-wrap
+   (custom-select.css only hides <select>, so without this the native input showed up next to the styled button). */
+.dp-wrap > input[type="date"]{ position:absolute; inset:0; width:100%; height:100%; opacity:0; pointer-events:none; }
